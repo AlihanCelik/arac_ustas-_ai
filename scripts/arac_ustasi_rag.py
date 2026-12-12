@@ -254,6 +254,7 @@ class AracUstasiRAG:
 
         # 2. Kesin Araç / Motor Verisi + Çapraz Yakıt Uyum Kontrolü
         motor = self.motor_eslestir(soru)
+        yakit_uyumsuzlugu = False
         if motor:
             yakit = motor["fuel_category"]
             sat = [
@@ -267,12 +268,17 @@ class AracUstasiRAG:
                 if ok_yakit != "all" and yakit != "unknown":
                     uyumlu = (ok_yakit == yakit) or (ok_yakit == "gasoline" and yakit == "lpg_cng")
                     if not uyumlu:
+                        yakit_uyumsuzlugu = True
                         sat.append(
-                            f"- KRİTİK UYUMSUZLUK UYARISI: {o['code']} yalnızca {YAKIT_TR[ok_yakit]} araçlara özgüdür, ancak bu araç {YAKIT_TR[yakit]} tipindedir! Kod yanlış okunmuş veya uyumsuz OBD cihazı hatası olabilir."
+                            f"- KRİTİK UYUMSUZLUK UYARISI: {o['code']} yalnızca {YAKIT_TR[ok_yakit]} araçlara özgüdür, ancak bu araç {YAKIT_TR[yakit]} tipindedir! Kod yanlış okunmuş veya uyumsuz OBD cihazı hatası olabilir. Kesinlikle uyumsuz yakıt sistemine (ör. benzinli araçta DPF) tamir önerme."
                         )
                     else:
                         sat.append(f"- Yakıt-OBD Kontrolü: {o['code']} kodu bu aracın yakıt tipiyle ({YAKIT_TR[yakit]}) uyumludur.")
             bolumler.append("\n".join(sat))
+
+        # Yakıt-OBD uyumsuzluğu varsa alakasız tamir vakalarını/bültenleri bağlama koyma
+        if yakit_uyumsuzlugu:
+            return "\n\n".join(bolumler)
 
         # 3. Türkiye Ortak Motor Ailesi Bilgisi
         motor_aileleri = self.tr_motor_ailesi_bul(soru, tum_kodlar)

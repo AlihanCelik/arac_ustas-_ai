@@ -1,129 +1,182 @@
-# Araç Ustası AI — Otomotiv Teşhis, OBD-II ve Motor Veri Seti
+<div align="center">
 
-**Araç Ustası AI**, binek otomobiller için arıza teşhisi, OBD-II arıza kodu analizi, araç–yakıt–OBD uyumluluk doğrulaması ve motor teknik veri sorgulaması yapabilen yapay zeka modellerini (LLM Fine-Tuning + RAG) eğitmek amacıyla hazırlanmış temizlenmiş ve yapılandırılmış bir otomotiv veri setidir.
+# Araç Ustası AI
+
+**Otomotiv Arıza Teşhisi, OBD-II Analizi ve Araç–Motor Uzman Yapay Zekâ Sistemi**
+
+*Fine-Tuned `Qwen2.5-7B-Instruct` + 4 Kaynaklı Doğrulanmış RAG Mimarisi*
+
+[![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-AlihanCelik%2Farac--ustasi--ai-FFD21E?style=for-the-badge)](https://huggingface.co/AlihanCelik/arac-ustasi-ai)
+[![Base Model](https://img.shields.io/badge/Base_Model-Qwen2.5--7B--Instruct-6366F1?style=for-the-badge)](https://huggingface.co/unsloth/Qwen2.5-7B-Instruct-bnb-4bit)
+[![Format](https://img.shields.io/badge/Format-GGUF_Q4__K__M_%7C_LoRA-10B981?style=for-the-badge)](https://huggingface.co/AlihanCelik/arac-ustasi-ai)
+[![Open In Colab](https://img.shields.io/badge/Colab_Pro_L4-E%C4%9Fitim_Notebook-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/AlihanCelik/arac_ustas-_ai/blob/main/notebooks/colab_egitim_l4.ipynb)
+
+</div>
 
 ---
 
-## Klasör Yapısı
+## Proje Hakkında
+
+**Araç Ustası AI**, binek otomobiller ve hafif ticari araçlar için geliştirilmiş **hibrit (Fine-Tuned LLM + RAG)** bir otomotiv teşhis yapay zekâsıdır.
+
+Yalnızca ezbere dayalı klasik sohbet botlarının aksine, **Araç Ustası AI**:
+- **30.904** araç–motor teknik verisini,
+- **3.103** doğrulanmış OBD-II arıza kodunu (`P / B / C / U`) ve yakıt uyumluluk kurallarını,
+- **6.726** tekilleştirilmiş araç arıza, risk ve servis çözüm kaydını,
+- **Türkiye ve Avrupa'da yaygın ortak motor ailelerini** (`K9K 1.5 dCi`, `1.3/1.6 Multijet`, `EA288 1.6 TDI + DQ200 DSG`, `1.2 PureTech`, `1.5 BlueHDi`, `LPG` vb.) ve günlük sanayi çözümlerini
+
+tek bir çatı altında birleştirerek **halüsinasyonu en aza indiren**, yapılandırılmış ve güvenli teknik teşhis raporları üretir.
+
+---
+
+## Sistem Mimarisi (Fine-Tuned 7B LLM + RAG)
+
+```mermaid
+flowchart LR
+    U["Kullanıcı Sorusu\n(Araç, Belirti, OBD-II Kodu)"] --> R["RAG & Sözlük Motoru\n(arac_ustasi_rag.py)"]
+    subgraph KB["Doğrulanmış Bilgi Bankası (data/clean/)"]
+        D1["OBD-II Havuzu\n3.103 Kod + Yakıt Uyumu"]
+        D2["Motor Veritabanı\n30.904 Motor + Turbo"]
+        D3["TR Sanayi Uzman\n16 Motor Ailesi · 26 Vaka"]
+        D4["Servis & Geri Çağırma\n6.726 Çözümlü Kayıt"]
+    end
+    R <--> KB
+    R -->|"Kesin Bağlam +\nYakıt-OBD Uyum Kontrolü"| M["Araç Ustası AI v1\nQwen2.5-7B-Instruct (QLoRA)\nGGUF Q4_K_M · 4.7 GB"]
+    M --> O["Yapılandırılmış Usta Yanıtı\n(Acil Durum · Teşhis · Çözüm · Usta Notu)"]
+```
+
+### Temel Yetenekler
+- **Sıfır Halüsinasyonlu OBD-II Analizi:** `P0299`, `P2002`, `P17BF`, `P0420` gibi arıza kodlarının kesin SAE/ISO tanımını, kapsamını (`generic` / üreticiye özel) ve adım adım kontrol sırasını verir.
+- **Otomatik Araç–Yakıt–OBD Uyum Kontrolü:** Örneğin benzinli bir `VW Golf 1.4 TSI` aracında dizel partikül filtresi kodu (`P2002`) girildiğinde anında **yakıt–kod uyumsuzluğu uyarısı** verir.
+- **Ortak Motor Ailesi & Çapraz Platform Teşhisi:** `Mercedes-Benz A180d (OM607) ↔ Renault K9K 1.5 dCi`, `Opel 1.3 CDTI ↔ Fiat 1.3 Multijet`, `Skoda/Seat/Audi ↔ VW EA288 + DQ200 DSG` gibi ortak motorları tanıyarak kronik noktalara göre değerlendirme yapar.
+- **Türkiye Sanayi Pratiği & Takip Soruları:** DPF/yağa mazot karışması, AdBlue geri sayımı, DSG/EDC/PowerShift, ıslak triger kayışı (`1.2 PureTech`), LPG sabah geç çalışma testi ve eksik bilgi verildiğinde kullanıcıya doğru takip sorularını sorma yeteneği.
+
+---
+
+## Model ve Eğitim Sonuçları (`v1`)
+
+Eğitilmiş model ağırlıkları (**LoRA adapter** ve **GGUF `Q4_K_M`**) Hugging Face üzerinde yayındadır:
+
+> **Hugging Face Model Sayfası:** [https://huggingface.co/AlihanCelik/arac-ustasi-ai](https://huggingface.co/AlihanCelik/arac-ustasi-ai)
+
+| Parametre / Metrik | Değer |
+|---|---|
+| **Taban Model** | `unsloth/Qwen2.5-7B-Instruct-bnb-4bit` |
+| **Yöntem & Donanım** | QLoRA (`r=16`, `alpha=16`, `%0,53` eğitilebilir parametre) · NVIDIA L4 24GB (`bf16`) |
+| **Eğitim Seti** | `9.668` eğitim / `1.077` doğrulama (`0` tekrar, grup-bazlı `0` sızıntı) |
+| **Kayıp Hesabı** | `train_on_responses_only` (yalnızca asistan yanıtları) · `2 Epoch` (`1.210` adım) |
+| **Final Training Loss** | `0.4052` |
+| **En İyi Validation Loss** | **`0.4928`** (`checkpoint-1200` — sıfır aşırı öğrenme) |
+| **Çıktı Formatları** | `Qwen2.5-7B-Instruct.Q4_K_M.gguf` (`4,7 GB`) + LoRA Adapter (`~160 MB`) |
+
+<details>
+<summary>Eğitim Loss İlerleme Tablosunu Gör (Step 200 → 1210)</summary>
+
+| Step | Training Loss | Validation Loss |
+|---:|---:|---:|
+| 200 | 0.5671 | 0.5779 |
+| 400 | 0.5561 | 0.5342 |
+| 600 | 0.5283 | 0.5097 |
+| 800 | 0.4375 | 0.5046 |
+| 1000 | 0.4117 | 0.4962 |
+| **1200** | **0.4052** | **0.4928** *(En İyi)* |
+| 1210 | 0.4052 | 0.4929 |
+
+</details>
+
+---
+
+## Hızlı Başlangıç (Lokal Kullanım — Ollama + RAG)
+
+### 1. Repoyu Klonlayın
+```bash
+git clone https://github.com/AlihanCelik/arac_ustas-_ai.git
+cd arac_ustas-_ai
+```
+
+### 2. Modeli Hugging Face'ten Ollama'ya Çekin
+```bash
+ollama pull hf.co/AlihanCelik/arac-ustasi-ai:Q4_K_M
+```
+
+### 3. RAG Destekli Araç Ustası AI'yı Başlatın
+```bash
+# İnteraktif sohbet modu
+python3 scripts/arac_ustasi_rag.py
+
+# 4 hazır senaryo ile otomatik doğrulama testi
+python3 scripts/arac_ustasi_rag.py --test
+```
+
+---
+
+## Veri Seti ve Bilgi Bankası
+
+| Dosya | Kapsam | Boyut | Rol |
+|---|---:|---:|---|
+| [`data/clean/sorunlar_cozumler.json`](data/clean/sorunlar_cozumler.json) | `6.726` tekil kayıt | ~5,8 MB | 2000–2026 binek araç arıza, risk ve teknik çözüm kayıtları |
+| [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | `16` motor · `26` vaka · `8` diyalog | ~69 KB | %100 Türkçe ortak motor aileleri, sanayi çözümleri ve takip soruları |
+| [`data/clean/obd_temiz_havuz.json`](data/clean/obd_temiz_havuz.json) | `3.103` OBD-II kodu | ~515 KB | `generic` (`911`) & üreticiye özel (`2.192`) kodlar + yakıt uyumu |
+| [`data/clean/engines_temiz.json`](data/clean/engines_temiz.json) | `30.904` motor | ~16,9 MB | Normalize yakıt kategorisi, `is_turbo`, güç/tork ve şanzıman verileri |
+| [`data/training/train.jsonl`](data/training/train.jsonl) & [`val.jsonl`](data/training/val.jsonl) | `9.668` / `1.077` örnek | ~10,8 MB | Saf ChatML `messages` formatında fine-tuning veri seti |
+
+---
+
+## Proje Yapısı
 
 ```text
-arac-ustasi-ai-v2/
+arac_ustas-_ai/
 ├── README.md
 ├── .gitignore
 ├── data/
-│   ├── clean/                          # Temizlenmiş 4 ana kaynak veri seti (RAG & üretim kaynağı)
-│   │   ├── sorunlar_cozumler.json      # 6.726 tekil araç arıza, risk ve çözüm kaydı
-│   │   ├── tr_sanayi_uzman.json        # Türkiye ortak motor aileleri (16), sanayi vakaları (26) ve takip soruları (8)
-│   │   ├── obd_temiz_havuz.json        # 3.103 standart + üreticiye özel OBD-II kodu ve yakıt uyumu
-│   │   └── engines_temiz.json          # 30.904 tekil araç-motor teknik özelliği
+│   ├── clean/                          # Temizlenmiş 4 ana bilgi bankası (RAG + eğitim kaynağı)
+│   │   ├── sorunlar_cozumler.json
+│   │   ├── tr_sanayi_uzman.json
+│   │   ├── obd_temiz_havuz.json
+│   │   └── engines_temiz.json
 │   ├── raw/
-│   │   └── engines.csv                 # Ham motor teknik tablosu (yeniden üretim için)
-│   └── training/                       # Fine-tuning'e hazır ChatML JSONL veri setleri
-│       ├── train.jsonl                 # 9.668 eğitim örneği (%90)
-│       ├── val.jsonl                   # 1.077 doğrulama örneği (%10)
-│       └── dataset_raporu.json         # Görev ve dil dağılımı raporu
-├── scripts/                            # Veri temizleme, birleştirme ve doğrulama araçları
-│   ├── nhtsa_cozum_temizle.py          # NHTSA geri çağırma temizleyici (binek filtre + tekilleştirme)
-│   ├── obd_temizle.py                  # OBD-II temizleyici (yakıt uyumluluğu + modern P2xxx kodları)
-│   ├── engines_temizle.py              # engines.csv temizleyici (aksan/yakıt normalizasyonu + is_turbo)
-│   ├── egitim_seti_olustur.py          # 3 temiz JSON -> train.jsonl / val.jsonl üretici
-│   ├── arac_ustasi_rag.py              # Sıfır halüsinasyonlu RAG + Ollama sohbet motoru
-│   └── veri_control.py                 # Tüm veri setleri hızlı kontrol aracı
-└── notebooks/                          # Google Colab Pro (L4 24GB) notebook'ları
-    ├── colab_ceviri_l4.ipynb           # vLLM + Qwen2.5-14B-AWQ ücretsiz Türkçe çeviri + train_tr/val_tr
-    └── colab_egitim_l4.ipynb           # Unsloth + Qwen2.5-7B-Instruct QLoRA (bf16) eğitim + GGUF
+│   │   └── engines.csv
+│   └── training/                       # ChatML JSONL eğitim & doğrulama setleri
+│       ├── train.jsonl
+│       ├── val.jsonl
+│       └── dataset_raporu.json
+├── scripts/                            # Veri işleme, doğrulama ve RAG motoru
+│   ├── arac_ustasi_rag.py              # 4 kaynaklı RAG + Ollama sohbet/test motoru
+│   ├── egitim_seti_olustur.py          # Grup-bazlı sıfır sızıntılı train/val üretici
+│   ├── nhtsa_cozum_temizle.py          # Binek araç filtreli NHTSA temizleyici
+│   ├── obd_temizle.py                  # OBD-II yakıt uyumu ve kod tipi temizleyici
+│   ├── engines_temizle.py              # Motor tablosu normalizasyon scripti
+│   └── veri_control.py                 # Veri seti hızlı doğrulama aracı
+└── notebooks/                          # Google Colab (A100 / L4 / T4 otomatik uyumlu)
+    ├── colab_egitim_l4.ipynb           # Unsloth QLoRA eğitim + Hugging Face push
+    └── colab_ceviri_l4.ipynb           # İsteğe bağlı vLLM batch çeviri notebook'u
 ```
 
----
-
-## Veri Seti Özeti
-
-| Dosya | Kayıt Sayısı | Boyut | Açıklama |
-|---|---:|---:|---|
-| `data/clean/sorunlar_cozumler.json` | 6.726 | ~5,8 MB | 2000–2026 binek araçlara filtrelenmiş, tekilleştirilmiş NHTSA arıza/risk/çözüm kayıtları + saha çözümleri |
-| `data/clean/tr_sanayi_uzman.json` | 16 motor / 26 vaka / 8 takip | ~69 KB | %100 anadili Türkçe Türkiye/Avrupa ortak motor aileleri (`K9K`, `Multijet`, `DSG`, `PureTech`, `BlueHDi`, `LPG` vb.), günlük sanayi çözümleri ve eksik bilgide takip sorusu örnekleri |
-| `data/clean/obd_temiz_havuz.json` | 3.103 | ~515 KB | `generic` (911) ve `manufacturer_specific` (2.192) OBD-II kodları; doğrulanmış `fuel_compatibility` etiketleriyle (`all`, `gasoline`, `diesel`, `electric_hybrid`) |
-| `data/clean/engines_temiz.json` | 30.904 | ~16,9 MB | Normalize edilmiş marka/yakıt kategorileri, `is_turbo` bilgisi ve sayısal teknik veriler (HP, Nm, cc, şanzıman, tüketim) |
-| `data/training/train.jsonl` | 9.668 | ~9,7 MB | Unsloth / TRL / Axolotl / LLaMA-Factory / OpenAI uyumlu saf ChatML `messages` eğitim seti |
-| `data/training/val.jsonl` | 1.077 | ~1,1 MB | Grup-bazlı sıfır veri sızıntılı (`0` overlap) katmanlı doğrulama seti |
-
-### Eğitim Seti Görev Dağılımı (`10.745` Toplam Örnek)
-
-- **`ariza_cozum`** (`6.054` train / `672` val): Araç arıza, güvenlik/mekanik risk ve teknik çözüm analizi
-- **`tr_motor_ailesi` + `tr_sanayi_vaka` + `tr_takip_sorusu`** (`95` train / `13` val): %100 Türkçe ortak motor aileleri, günlük sanayi çözümleri ve takip sorusu diyalogları
-- **`motor_teknik`** (`1.620` train / `180` val): 2005+ araç-motor teknik özellikleri, yakıt tipi ve turbo bilgisi
-- **`obd_tanimi`** (`1.359` train / `152` val): OBD-II kod tanımı, kapsamı (`generic` / üreticiye özel) ve yakıt uyumluluğu
-- **`arac_obd_uyum`** (`540` train / `60` val): `engines_temiz.json` × `obd_temiz_havuz.json` çapraz yakıt uyumluluk doğrulaması (hem uyumlu hem uyumsuz örneklerle halüsinasyon önleme)
-
-### Örnek ChatML Formatı (`train.jsonl` / `val.jsonl`)
-
-```json
-{
-  "messages": [
-    {
-      "role": "system",
-      "content": "Sen uzman bir otomotiv teknisyeni ve araç teşhis asistanısın..."
-    },
-    {
-      "role": "user",
-      "content": "2018 Volkswagen Golf (1.4L TSI) aracında P2002 arıza kodu göründüğü söyleniyor. Bu kod bu araçta normalde çıkabilir mi?"
-    },
-    {
-      "role": "assistant",
-      "content": "**Uyumluluk:** Hayır, uyumsuzdur.\n**Araç Yakıt Tipi:** Benzinli\n**OBD-II Kodu:** P2002 — yalnızca **Dizel** sistemlere özgüdür..."
-    }
-  ]
-}
-```
-
----
-
-## Uygulanan Veri Temizliği ve Kalite Kontrolleri
-
-- **Binek araç beyaz listesi + araç dışı temizlik:** Karavan, tır, okul otobüsü, motosiklet ve alakasız ekipman kayıtları çıkarıldı.
-- **Doğru sistem sınıflandırması:** Resmi NHTSA bileşen sütunu ve kelime-sınırlı (`\b`) regex kullanılarak yanlış kategori eşleşmeleri sıfırlandı.
-- **OBD yakıt uyumu doğrulaması:** Turbo/supercharger (`P0236`–`P0241`) ve O2 sensör kodlarındaki yanlış `electric_hybrid` etiketleri düzeltildi; eksik modern `P0xxx` / `P2xxx` kodları (`P0299`, `P2002`, `P0087`, `P2181`, `P2452`, `P20EE` vb.) eklendi.
-- **Motor tablosu normalizasyonu:** 21 farklı yakıt yazımı 5 standart kategoriye indirildi, aksanlı marka adları (`Škoda → Skoda`, `Citroën → Citroen`) düzeltildi, `%97,8` boş olan `body_type` sütunu ve `616` tekrarlı kayıt silindi.
-- **Sıfır tekrar ve sıfır sızıntı:** `train.jsonl` ve `val.jsonl` arasında `0` ortak soru, `0` şema hatası ve `0` boş içerik doğrulanmıştır.
-
----
-
-## Kurulum ve Script Kullanımı
-
-Tüm veri setlerini hızlıca doğrulamak için:
-
-```bash
-python3 scripts/veri_control.py
-```
-
-Temiz kaynak JSON'lardan `data/training/train.jsonl` ve `data/training/val.jsonl` dosyalarını yeniden üretmek için:
+### Veri Setini Genişletme ve Yeniden Üretme
+`data/clean/tr_sanayi_uzman.json` dosyasına yeni sanayi vakaları veya ortak motor aileleri ekledikten sonra tek komutla eğitim setini yenileyebilirsiniz:
 
 ```bash
 python3 scripts/egitim_seti_olustur.py
-```
-
-`data/raw/engines.csv` dosyasından `data/clean/engines_temiz.json` dosyasını yeniden üretmek için:
-
-```bash
-python3 scripts/engines_temizle.py
+python3 scripts/veri_control.py
 ```
 
 ---
 
-## Google Colab Pro (L4 24 GB) ile Türkçe Çeviri ve Fine-Tuning
+## Yol Haritası (Roadmap)
 
-1. **%100 Türkçe Veri Seti Üretimi (İsteğe Bağlı ama Önerilen):**
-   - `notebooks/colab_ceviri_l4.ipynb` dosyasını Colab Pro **L4 GPU** ile açın.
-   - Google Drive'da `arac-ustasi-ai/` klasörüne `data/clean/` içindeki 3 JSON dosyasını yükleyin (veya bu repoyu Colab içine `git clone` edin).
-   - Notebook, **vLLM + Qwen2.5-14B-Instruct-AWQ** ile otomotiv terim sözlüğüne sadık kalarak tüm kayıtları Türkçeye çevirir ve Drive'a doğrudan `train_tr.jsonl` + `val_tr.jsonl` üretir.
-
-2. **Model Eğitimi (`Qwen2.5-7B-Instruct` QLoRA):**
-   - `notebooks/colab_egitim_l4.ipynb` dosyasını Colab Pro **L4 GPU** ile açıp çalıştırın.
-   - Önce `train_tr.jsonl` / `val_tr.jsonl`, yoksa `data/training/train.jsonl` / `val.jsonl` dosyalarını otomatik algılar.
-   - Native `bf16`, `max_seq_length=1024`, `train_on_responses_only` ve Google Drive otomatik checkpoint desteği ile ~25–35 dakikada eğitimi tamamlar; sonunda hem **LoRA adapter** hem de Ollama/LM Studio için **`q4_k_m` GGUF** çıktısı verir.
+- [x] **Faz 1 — Otomotiv Teşhis Beyni (`v1`):** Veri temizleme, `Qwen2.5-7B` QLoRA fine-tuning, 4 kaynaklı RAG motoru ve Hugging Face GGUF/LoRA yayını
+- [ ] **Faz 2 — Mobil Uygulama Sunucu API'si:** `FastAPI` REST API + anlamsal vektör RAG + mobil (iOS/Android) entegrasyonu
+- [ ] **Faz 3 — Görüntüden Kaporta Ön Ekspertiz:** Fotoğraftan göçük, çizik ve panel hasarı tespiti (`YOLO11` / Vision modülü)
+- [ ] **Faz 4 — Sesten Motor Arızası Tespiti:** Rölanti, triger zinciri, enjektör ve rulman ses analizi (`Spektrogram / Audio` modülü)
 
 ---
 
-## Notlar
+## Yasal & Güvenlik Notu
 
-- Ham NHTSA düz metin dosyaları (`FLAT_CMPL.txt`, `FLAT_RCL_*.txt`) GitHub'ın 100 MB dosya limitini aştığı için `.gitignore` ile hariç tutulmuştur; bu dosyalardan elde edilen temizlenmiş ve tekilleştirilmiş çıktı doğrudan `data/clean/sorunlar_cozumler.json` içinde yer alır.
+> Bu yapay zeka sistemi bilgilendirme ve ön teşhis desteği amaçlıdır. Özellikle **fren, direksiyon, airbag, hararet, yağ basıncı ve yüksek voltaj (EV)** gibi hayati güvenlik içeren arızalarda mutlaka yetkili servis veya uzman bir oto teknisyeninin fiziksel kontrolü esas alınmalıdır.
+
+<div align="center">
+  <br>
+  <a href="https://huggingface.co/AlihanCelik/arac-ustasi-ai"><strong>🤗 Hugging Face Model</strong></a> ·
+  <a href="https://github.com/AlihanCelik/arac_ustas-_ai"><strong>GitHub Deposu</strong></a>
+</div>

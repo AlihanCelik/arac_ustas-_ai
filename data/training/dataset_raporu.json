@@ -1,33 +1,36 @@
 {
   "format": "ChatML messages (Unsloth / TRL / Axolotl / LLaMA-Factory / OpenAI uyumlu)",
-  "toplam_ornek": 13450,
-  "train_sayisi": 12104,
-  "val_sayisi": 1346,
+  "toplam_ornek": 13538,
+  "train_sayisi": 12183,
+  "val_sayisi": 1355,
   "train_gorev_dagilimi": {
     "obd_tanimi": 1359,
     "ariza_cozum": 6054,
-    "arac_obd_uyum": 540,
     "avrupa_ariza_risk": 2533,
-    "motor_teknik": 1618
+    "arac_obd_uyum": 540,
+    "motor_teknik": 1617,
+    "obd_tamir_proseduru": 80
   },
   "val_gorev_dagilimi": {
-    "arac_obd_uyum": 60,
-    "ariza_cozum": 672,
     "avrupa_ariza_risk": 282,
     "motor_teknik": 180,
-    "obd_tanimi": 152
+    "arac_obd_uyum": 60,
+    "ariza_cozum": 672,
+    "obd_tanimi": 152,
+    "obd_tamir_proseduru": 9
   },
   "train_dil_dagilimi": {
-    "tr": 2034,
-    "en": 10070
+    "tr": 2032,
+    "en": 10151
   },
   "val_dil_dagilimi": {
-    "tr": 226,
-    "en": 1120
+    "en": 1129,
+    "tr": 226
   },
   "kaynaklar": {
     "sorunlar_cozumler": "data/clean/sorunlar_cozumler.json",
     "avrupa_sorunlar": "data/clean/avrupa_sorunlar.json",
+    "obd_tamir_prosedurleri": "data/clean/obd_tamir_prosedurleri.json",
     "obd_temiz_havuz": "data/clean/obd_temiz_havuz.json",
     "engines_temiz": "data/clean/engines_temiz.json"
   }

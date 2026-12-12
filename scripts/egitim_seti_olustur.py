@@ -8,6 +8,7 @@ ROOT_DIR = os.path.dirname(SCRIPT_DIR)
 
 SORUNLAR_YOLU = os.path.join(ROOT_DIR, "data", "clean", "sorunlar_cozumler.json")
 AVRUPA_YOLU = os.path.join(ROOT_DIR, "data", "clean", "avrupa_sorunlar.json")
+TAMIR_YOLU = os.path.join(ROOT_DIR, "data", "clean", "obd_tamir_prosedurleri.json")
 OBD_YOLU = os.path.join(ROOT_DIR, "data", "clean", "obd_temiz_havuz.json")
 ENGINES_YOLU = os.path.join(ROOT_DIR, "data", "clean", "engines_temiz.json")
 
@@ -143,6 +144,37 @@ def gorev_avrupa_ariza_risk(avrupa_listesi, rng):
         )
         ornekler.append(
             chatml_kayit(SISTEM_PROMPT_EN, user_msg, assistant_msg, "avrupa_ariza_risk", "en", f"eu_{idx}")
+        )
+    return ornekler
+
+
+def gorev_obd_tamir_prosedurleri(tamir_listesi, rng):
+    """obd_tamir_prosedurleri.json (MechanicDB) -> Adım adım profesyonel OBD-II teşhis ve tamir prosedürleri."""
+    ornekler = []
+    kaliplar = [
+        "My OBD-II scanner shows fault code {code} ({desc}). Provide a technical explanation and step-by-step diagnostic and repair procedures ranked by likelihood.",
+        "How do I diagnose and fix OBD-II code {code} ({desc})? List the most probable causes and repair steps in order.",
+        "Technical repair guide requested for DTC {code} ({desc}) in the {cat} system.",
+    ]
+    for idx, x in enumerate(tamir_listesi):
+        code = x["code"]
+        desc = x["short_description"]
+        cat = x["system_category"]
+        user_msg = rng.choice(kaliplar).format(code=code, desc=desc, cat=cat)
+
+        parcalar = [
+            f"**OBD-II Code:** {code} — {desc} ({cat})",
+            f"**Technical Explanation:** {x['technical_explanation']}",
+            "**Step-by-Step Repair Procedures (Ranked by Likelihood):**",
+        ]
+        for fx in x["fixes"][:4]:
+            saat = f" | Est. Labor: {fx['est_labor_hours']}h" if fx.get("est_labor_hours") is not None else ""
+            parcalar.append(f"\n{fx['rank']}. **{fx['title']}** (Difficulty: {fx['difficulty']}{saat})")
+            for st in fx["steps"]:
+                parcalar.append(f"   - {st}")
+
+        ornekler.append(
+            chatml_kayit(SISTEM_PROMPT_EN, user_msg, "\n".join(parcalar), "obd_tamir_proseduru", "en", f"fix_{code}")
         )
     return ornekler
 
@@ -400,6 +432,10 @@ def main():
     if os.path.exists(AVRUPA_YOLU):
         with open(AVRUPA_YOLU, "r", encoding="utf-8") as f:
             avrupa_listesi = json.load(f)
+    tamir_listesi = []
+    if os.path.exists(TAMIR_YOLU):
+        with open(TAMIR_YOLU, "r", encoding="utf-8") as f:
+            tamir_listesi = json.load(f)
     with open(OBD_YOLU, "r", encoding="utf-8") as f:
         obd_listesi = json.load(f)
     with open(ENGINES_YOLU, "r", encoding="utf-8") as f:
@@ -407,13 +443,14 @@ def main():
 
     t1 = gorev_sorunlar_cozumler(sorunlar, rng)
     t_eu = gorev_avrupa_ariza_risk(avrupa_listesi, rng)
+    t_fix = gorev_obd_tamir_prosedurleri(tamir_listesi, rng)
     t2 = gorev_obd_kodlari(obd_listesi, rng, max_ozel_kod=600)
     t3 = gorev_arac_obd_uyum(engines, obd_listesi, rng, hedef_adet=600)
     t4 = gorev_motor_teknik(engines, rng, hedef_adet=1800)
 
     tum_ornekler = []
     gorulen_sorular = set()
-    for item in (t1 + t_eu + t2 + t3 + t4):
+    for item in (t1 + t_eu + t_fix + t2 + t3 + t4):
         soru = item["messages"][1]["content"]
         if soru not in gorulen_sorular:
             gorulen_sorular.add(soru)
@@ -435,6 +472,7 @@ def main():
         "kaynaklar": {
             "sorunlar_cozumler": "data/clean/sorunlar_cozumler.json",
             "avrupa_sorunlar": "data/clean/avrupa_sorunlar.json",
+            "obd_tamir_prosedurleri": "data/clean/obd_tamir_prosedurleri.json",
             "obd_temiz_havuz": "data/clean/obd_temiz_havuz.json",
             "engines_temiz": "data/clean/engines_temiz.json",
         },

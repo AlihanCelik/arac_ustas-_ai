@@ -6,10 +6,21 @@
 
 *Fine-Tuned `Qwen2.5-7B-Instruct` + 4 Kaynaklı Doğrulanmış RAG Mimarisi*
 
+<br>
+
 [![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-AlihanCelik%2Farac--ustasi--ai-FFD21E?style=for-the-badge)](https://huggingface.co/AlihanCelik/arac-ustasi-ai)
 [![Base Model](https://img.shields.io/badge/Base_Model-Qwen2.5--7B--Instruct-6366F1?style=for-the-badge)](https://huggingface.co/unsloth/Qwen2.5-7B-Instruct-bnb-4bit)
 [![Format](https://img.shields.io/badge/Format-GGUF_Q4__K__M_%7C_LoRA-10B981?style=for-the-badge)](https://huggingface.co/AlihanCelik/arac-ustasi-ai)
 [![Open In Colab](https://img.shields.io/badge/Colab_Pro_L4-E%C4%9Fitim_Notebook-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/AlihanCelik/arac_ustas-_ai/blob/main/notebooks/colab_egitim_l4.ipynb)
+
+<br>
+
+![](https://img.shields.io/badge/Val_Loss-0.4928-10B981?style=flat-square)
+![](https://img.shields.io/badge/Motor_Verisi-30.904-0EA5E9?style=flat-square)
+![](https://img.shields.io/badge/OBD--II_Kodu-3.103-F59E0B?style=flat-square)
+![](https://img.shields.io/badge/Çözümlü_Arıza-6.726-8B5CF6?style=flat-square)
+![](https://img.shields.io/badge/Eğitim_Örneği-10.745-EC4899?style=flat-square)
+![](https://img.shields.io/badge/Veri_Sızıntısı-0%25-22C55E?style=flat-square)
 
 </div>
 
@@ -19,13 +30,7 @@
 
 **Araç Ustası AI**, binek otomobiller ve hafif ticari araçlar için geliştirilmiş **hibrit (Fine-Tuned LLM + RAG)** bir otomotiv teşhis yapay zekâsıdır.
 
-Yalnızca ezbere dayalı klasik sohbet botlarının aksine, **Araç Ustası AI**:
-- **30.904** araç–motor teknik verisini,
-- **3.103** doğrulanmış OBD-II arıza kodunu (`P / B / C / U`) ve yakıt uyumluluk kurallarını,
-- **6.726** tekilleştirilmiş araç arıza, risk ve servis çözüm kaydını,
-- **Türkiye ve Avrupa'da yaygın ortak motor ailelerini** (`K9K 1.5 dCi`, `1.3/1.6 Multijet`, `EA288 1.6 TDI + DQ200 DSG`, `1.2 PureTech`, `1.5 BlueHDi`, `LPG` vb.) ve günlük sanayi çözümlerini
-
-tek bir çatı altında birleştirerek **halüsinasyonu en aza indiren**, yapılandırılmış ve güvenli teknik teşhis raporları üretir.
+Yalnızca ezbere dayalı klasik sohbet botlarının aksine; doğrulanmış OBD-II kod havuzunu, 30 binin üzerindeki araç–motor teknik verisini, Türkiye/Avrupa ortak motor ailelerini (`K9K 1.5 dCi`, `1.3/1.6 Multijet`, `EA288 + DQ200 DSG`, `1.2 PureTech`, `1.5 BlueHDi`, `LPG`) ve çözümlü servis kayıtlarını tek bir çatı altında birleştirerek **halüsinasyonu en aza indiren**, yapılandırılmış ve güvenli teknik teşhis raporları üretir.
 
 ---
 
@@ -33,78 +38,97 @@ tek bir çatı altında birleştirerek **halüsinasyonu en aza indiren**, yapıl
 
 ```mermaid
 flowchart LR
-    U["Kullanıcı Sorusu\n(Araç, Belirti, OBD-II Kodu)"] --> R["RAG & Sözlük Motoru\n(arac_ustasi_rag.py)"]
+    U["Kullanıcı Sorusu\nAraç · Belirti · OBD-II"] --> R["RAG & Sözlük Motoru\narac_ustasi_rag.py"]
+
     subgraph KB["Doğrulanmış Bilgi Bankası (data/clean/)"]
+        direction TB
         D1["OBD-II Havuzu\n3.103 Kod + Yakıt Uyumu"]
         D2["Motor Veritabanı\n30.904 Motor + Turbo"]
         D3["TR Sanayi Uzman\n16 Motor Ailesi · 26 Vaka"]
         D4["Servis & Geri Çağırma\n6.726 Çözümlü Kayıt"]
     end
+
     R <--> KB
-    R -->|"Kesin Bağlam +\nYakıt-OBD Uyum Kontrolü"| M["Araç Ustası AI v1\nQwen2.5-7B-Instruct (QLoRA)\nGGUF Q4_K_M · 4.7 GB"]
-    M --> O["Yapılandırılmış Usta Yanıtı\n(Acil Durum · Teşhis · Çözüm · Usta Notu)"]
+    R -->|"Kesin Bağlam +\nYakıt-OBD Uyum Kontrolü"| M["Araç Ustası AI v1\nQwen2.5-7B-Instruct QLoRA\nGGUF Q4_K_M · 4.7 GB"]
+    M --> O["Yapılandırılmış Usta Yanıtı\nAcil Durum · Teşhis · Çözüm · Usta Notu"]
+
+    classDef userNode fill:#1E3A8A,stroke:#60A5FA,stroke-width:2px,color:#FFFFFF
+    classDef ragNode fill:#065F46,stroke:#34D399,stroke-width:2px,color:#FFFFFF
+    classDef llmNode fill:#4C1D95,stroke:#A78BFA,stroke-width:2.5px,color:#FFFFFF
+    classDef outNode fill:#0F766E,stroke:#2DD4BF,stroke-width:2px,color:#FFFFFF
+    classDef db1 fill:#92400E,stroke:#FBBF24,stroke-width:1.5px,color:#FFFFFF
+    classDef db2 fill:#075985,stroke:#38BDF8,stroke-width:1.5px,color:#FFFFFF
+    classDef db3 fill:#9D174D,stroke:#F472B6,stroke-width:1.5px,color:#FFFFFF
+    classDef db4 fill:#5B21B6,stroke:#C084FC,stroke-width:1.5px,color:#FFFFFF
+
+    class U userNode
+    class R ragNode
+    class M llmNode
+    class O outNode
+    class D1 db1
+    class D2 db2
+    class D3 db3
+    class D4 db4
 ```
 
-### Temel Yetenekler
-- **Sıfır Halüsinasyonlu OBD-II Analizi:** `P0299`, `P2002`, `P17BF`, `P0420` gibi arıza kodlarının kesin SAE/ISO tanımını, kapsamını (`generic` / üreticiye özel) ve adım adım kontrol sırasını verir.
-- **Otomatik Araç–Yakıt–OBD Uyum Kontrolü:** Örneğin benzinli bir `VW Golf 1.4 TSI` aracında dizel partikül filtresi kodu (`P2002`) girildiğinde anında **yakıt–kod uyumsuzluğu uyarısı** verir.
-- **Ortak Motor Ailesi & Çapraz Platform Teşhisi:** `Mercedes-Benz A180d (OM607) ↔ Renault K9K 1.5 dCi`, `Opel 1.3 CDTI ↔ Fiat 1.3 Multijet`, `Skoda/Seat/Audi ↔ VW EA288 + DQ200 DSG` gibi ortak motorları tanıyarak kronik noktalara göre değerlendirme yapar.
-- **Türkiye Sanayi Pratiği & Takip Soruları:** DPF/yağa mazot karışması, AdBlue geri sayımı, DSG/EDC/PowerShift, ıslak triger kayışı (`1.2 PureTech`), LPG sabah geç çalışma testi ve eksik bilgi verildiğinde kullanıcıya doğru takip sorularını sorma yeteneği.
+### Öne Çıkan Yetenekler
+
+| Yetenek | Katman | Ne Yapar? |
+|---|---|---|
+| **OBD-II Kesin Teşhis** | ![](https://img.shields.io/badge/RAG_Lookup-F59E0B?style=flat-square) | `P0299`, `P2002`, `P17BF`, `P0420` gibi 3.103 kodun kesin SAE/ISO tanımını sıfır halüsinasyonla getirir |
+| **Yakıt–OBD Çapraz Kontrol** | ![](https://img.shields.io/badge/Otomatik_Doğrulama-EF4444?style=flat-square) | Benzinli araçta dizel kodu (`1.4 TSI + P2002`) girildiğinde anında **kritik uyumsuzluk uyarısı** verir |
+| **Ortak Motor Ailesi Eşleme** | ![](https://img.shields.io/badge/TR_%2F_EU_Platform-EC4899?style=flat-square) | `Mercedes A180d ↔ Renault K9K`, `Opel CDTI ↔ Fiat Multijet`, `Skoda/Seat ↔ VW DSG` eşleşmelerini tanır |
+| **Usta Üslubu & Takip Sorusu** | ![](https://img.shields.io/badge/Fine--Tuned_7B-6366F1?style=flat-square) | Eksik bilgili sorularda (*"arabam titriyor"*) rastgele parça önermek yerine doğru soruları sorup daraltır |
 
 ---
 
 ## Model ve Eğitim Sonuçları (`v1`)
 
-Eğitilmiş model ağırlıkları (**LoRA adapter** ve **GGUF `Q4_K_M`**) Hugging Face üzerinde yayındadır:
+> [!TIP]
+> Eğitilmiş **LoRA adapter** ve **GGUF `Q4_K_M` (`4,7 GB`)** ağırlıkları doğrudan Hugging Face üzerinde yayındadır: **[huggingface.co/AlihanCelik/arac-ustasi-ai](https://huggingface.co/AlihanCelik/arac-ustasi-ai)**
 
-> **Hugging Face Model Sayfası:** [https://huggingface.co/AlihanCelik/arac-ustasi-ai](https://huggingface.co/AlihanCelik/arac-ustasi-ai)
-
-| Parametre / Metrik | Değer |
-|---|---|
-| **Taban Model** | `unsloth/Qwen2.5-7B-Instruct-bnb-4bit` |
-| **Yöntem & Donanım** | QLoRA (`r=16`, `alpha=16`, `%0,53` eğitilebilir parametre) · NVIDIA L4 24GB (`bf16`) |
-| **Eğitim Seti** | `9.668` eğitim / `1.077` doğrulama (`0` tekrar, grup-bazlı `0` sızıntı) |
-| **Kayıp Hesabı** | `train_on_responses_only` (yalnızca asistan yanıtları) · `2 Epoch` (`1.210` adım) |
-| **Final Training Loss** | `0.4052` |
-| **En İyi Validation Loss** | **`0.4928`** (`checkpoint-1200` — sıfır aşırı öğrenme) |
-| **Çıktı Formatları** | `Qwen2.5-7B-Instruct.Q4_K_M.gguf` (`4,7 GB`) + LoRA Adapter (`~160 MB`) |
+| Kategori | Parametre | Değer |
+|---|---|---|
+| **Model** | Taban Model | `unsloth/Qwen2.5-7B-Instruct-bnb-4bit` |
+| **Fine-Tuning** | Yöntem & Donanım | ![](https://img.shields.io/badge/QLoRA_r%3D16-6366F1?style=flat-square) ![](https://img.shields.io/badge/NVIDIA_L4_24GB-76B900?style=flat-square) ![](https://img.shields.io/badge/bf16-0EA5E9?style=flat-square) |
+| **Kayıp Fonksiyonu** | Strateji | `train_on_responses_only` · `2 Epoch` (`1.210` step) · `cosine` LR |
+| **Veri Bölünmesi** | Train / Val | `9.668` eğitim / `1.077` doğrulama ![](https://img.shields.io/badge/0_Tekrar-22C55E?style=flat-square) ![](https://img.shields.io/badge/0_Sızıntı-22C55E?style=flat-square) |
+| **Performans** | En İyi Skor | Train Loss: **`0.4052`** · Best Val Loss: ![](https://img.shields.io/badge/0.4928_(Step_1200)-10B981?style=flat-square) |
+| **Dağıtım** | Çıktı Dosyaları | `Qwen2.5-7B-Instruct.Q4_K_M.gguf` (`4,7 GB`) + LoRA Adapter (`~160 MB`) |
 
 <details>
-<summary>Eğitim Loss İlerleme Tablosunu Gör (Step 200 → 1210)</summary>
+<summary><strong>Eğitim Loss İlerleme Tablosunu Aç (Step 200 → 1210)</strong></summary>
 
-| Step | Training Loss | Validation Loss |
-|---:|---:|---:|
-| 200 | 0.5671 | 0.5779 |
-| 400 | 0.5561 | 0.5342 |
-| 600 | 0.5283 | 0.5097 |
-| 800 | 0.4375 | 0.5046 |
-| 1000 | 0.4117 | 0.4962 |
-| **1200** | **0.4052** | **0.4928** *(En İyi)* |
-| 1210 | 0.4052 | 0.4929 |
+<br>
+
+| Step | Training Loss | Validation Loss | İlerleme | Durum |
+|---:|---:|---:|---|---|
+| 200 | `0.5671` | `0.5779` | `████░░░░░░` | ![](https://img.shields.io/badge/Isınma-94A3B8?style=flat-square) |
+| 400 | `0.5561` | `0.5342` | `██████░░░░` | ![](https://img.shields.io/badge/Düşüyor-0EA5E9?style=flat-square) |
+| 600 | `0.5283` | `0.5097` | `███████░░░` | ![](https://img.shields.io/badge/Epoch_1.0-6366F1?style=flat-square) |
+| 800 | `0.4375` | `0.5046` | `████████░░` | ![](https://img.shields.io/badge/İyileşiyor-0EA5E9?style=flat-square) |
+| 1000 | `0.4117` | `0.4962` | `█████████░` | ![](https://img.shields.io/badge/0.50_Altı-10B981?style=flat-square) |
+| **1200** | **`0.4052`** | **`0.4928`** | `██████████` | ![](https://img.shields.io/badge/EN_İYİ_MODEL-22C55E?style=flat-square) |
+| 1210 | `0.4052` | `0.4929` | `██████████` | ![](https://img.shields.io/badge/Tam_Yakınsama-14B8A6?style=flat-square) |
 
 </details>
 
 ---
 
-## Hızlı Başlangıç (Lokal Kullanım — Ollama + RAG)
+## Hızlı Başlangıç (Lokal Çalıştırma — Ollama + RAG)
 
-### 1. Repoyu Klonlayın
 ```bash
+# 1. Repoyu klonlayın
 git clone https://github.com/AlihanCelik/arac_ustas-_ai.git
 cd arac_ustas-_ai
-```
 
-### 2. Modeli Hugging Face'ten Ollama'ya Çekin
-```bash
+# 2. Eğitilmiş 7B GGUF modelini Hugging Face'ten Ollama'ya çekin
 ollama pull hf.co/AlihanCelik/arac-ustasi-ai:Q4_K_M
-```
 
-### 3. RAG Destekli Araç Ustası AI'yı Başlatın
-```bash
-# İnteraktif sohbet modu
+# 3. RAG destekli Araç Ustası AI sohbetini başlatın
 python3 scripts/arac_ustasi_rag.py
 
-# 4 hazır senaryo ile otomatik doğrulama testi
+# (Opsiyonel) 4 hazır senaryo ile otomatik doğrulama testi
 python3 scripts/arac_ustasi_rag.py --test
 ```
 
@@ -112,13 +136,13 @@ python3 scripts/arac_ustasi_rag.py --test
 
 ## Veri Seti ve Bilgi Bankası
 
-| Dosya | Kapsam | Boyut | Rol |
-|---|---:|---:|---|
-| [`data/clean/sorunlar_cozumler.json`](data/clean/sorunlar_cozumler.json) | `6.726` tekil kayıt | ~5,8 MB | 2000–2026 binek araç arıza, risk ve teknik çözüm kayıtları |
-| [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | `16` motor · `26` vaka · `8` diyalog | ~69 KB | %100 Türkçe ortak motor aileleri, sanayi çözümleri ve takip soruları |
-| [`data/clean/obd_temiz_havuz.json`](data/clean/obd_temiz_havuz.json) | `3.103` OBD-II kodu | ~515 KB | `generic` (`911`) & üreticiye özel (`2.192`) kodlar + yakıt uyumu |
-| [`data/clean/engines_temiz.json`](data/clean/engines_temiz.json) | `30.904` motor | ~16,9 MB | Normalize yakıt kategorisi, `is_turbo`, güç/tork ve şanzıman verileri |
-| [`data/training/train.jsonl`](data/training/train.jsonl) & [`val.jsonl`](data/training/val.jsonl) | `9.668` / `1.077` örnek | ~10,8 MB | Saf ChatML `messages` formatında fine-tuning veri seti |
+| Kaynak Dosya | Tür | Kapsam | Boyut | Açıklama |
+|---|---|---:|---:|---|
+| [`data/clean/sorunlar_cozumler.json`](data/clean/sorunlar_cozumler.json) | ![](https://img.shields.io/badge/Arıza_%2B_Çözüm-8B5CF6?style=flat-square) | `6.726` kayıt | ~5,8 MB | 2000–2026 binek araçlara filtrelenmiş, tekilleştirilmiş arıza, risk ve servis çözümleri |
+| [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | ![](https://img.shields.io/badge/TR_Uzman-EC4899?style=flat-square) | `16` motor · `26` vaka · `8` takip | ~69 KB | %100 anadili Türkçe ortak motor aileleri, günlük sanayi vakaları ve takip soruları |
+| [`data/clean/obd_temiz_havuz.json`](data/clean/obd_temiz_havuz.json) | ![](https://img.shields.io/badge/OBD--II-F59E0B?style=flat-square) | `3.103` kod | ~515 KB | `generic` (`911`) & üreticiye özel (`2.192`) kodlar + doğrulanmış yakıt uyumu |
+| [`data/clean/engines_temiz.json`](data/clean/engines_temiz.json) | ![](https://img.shields.io/badge/Motor_Teknik-0EA5E9?style=flat-square) | `30.904` motor | ~16,9 MB | Normalize yakıt kategorisi, `is_turbo`, HP/Nm, cc, şanzıman ve tüketim verileri |
+| [`data/training/train.jsonl`](data/training/train.jsonl) / [`val.jsonl`](data/training/val.jsonl) | ![](https://img.shields.io/badge/ChatML-10B981?style=flat-square) | `9.668` / `1.077` | ~10,8 MB | Unsloth / TRL / Axolotl / OpenAI uyumlu saf ChatML `messages` eğitim seti |
 
 ---
 
@@ -152,31 +176,27 @@ arac_ustas-_ai/
     └── colab_ceviri_l4.ipynb           # İsteğe bağlı vLLM batch çeviri notebook'u
 ```
 
-### Veri Setini Genişletme ve Yeniden Üretme
-`data/clean/tr_sanayi_uzman.json` dosyasına yeni sanayi vakaları veya ortak motor aileleri ekledikten sonra tek komutla eğitim setini yenileyebilirsiniz:
-
-```bash
-python3 scripts/egitim_seti_olustur.py
-python3 scripts/veri_control.py
-```
+> [!NOTE]
+> `data/clean/tr_sanayi_uzman.json` dosyasına yeni sanayi vakaları veya motor aileleri ekledikten sonra `python3 scripts/egitim_seti_olustur.py` komutuyla yeni eğitim setini tek adımda yeniden üretebilirsiniz — RAG motoru ise yeni kayıtları **yeniden eğitim gerektirmeden** anında kullanır.
 
 ---
 
 ## Yol Haritası (Roadmap)
 
-- [x] **Faz 1 — Otomotiv Teşhis Beyni (`v1`):** Veri temizleme, `Qwen2.5-7B` QLoRA fine-tuning, 4 kaynaklı RAG motoru ve Hugging Face GGUF/LoRA yayını
-- [ ] **Faz 2 — Mobil Uygulama Sunucu API'si:** `FastAPI` REST API + anlamsal vektör RAG + mobil (iOS/Android) entegrasyonu
-- [ ] **Faz 3 — Görüntüden Kaporta Ön Ekspertiz:** Fotoğraftan göçük, çizik ve panel hasarı tespiti (`YOLO11` / Vision modülü)
-- [ ] **Faz 4 — Sesten Motor Arızası Tespiti:** Rölanti, triger zinciri, enjektör ve rulman ses analizi (`Spektrogram / Audio` modülü)
+| Faz | Modül | Durum | Hedef Mimari |
+|---|---|---|---|
+| **Faz 1** | Otomotiv Teşhis Beyni (`v1`) | ![](https://img.shields.io/badge/Tamamlandı-22C55E?style=flat-square) | `Qwen2.5-7B` QLoRA + 4 Kaynaklı RAG + Hugging Face GGUF/LoRA |
+| **Faz 2** | Mobil Uygulama Backend API | ![](https://img.shields.io/badge/Sırada-0EA5E9?style=flat-square) | `FastAPI` REST API + Anlamsal Vektör RAG + iOS / Android istemcisi |
+| **Faz 3** | Fotoğraftan Kaporta Ön Ekspertiz | ![](https://img.shields.io/badge/Planlandı-8B5CF6?style=flat-square) | `YOLO11` / Vision modülü ile göçük, çizik ve panel hasarı tespiti |
+| **Faz 4** | Sesten Motor Arızası Tespiti | ![](https://img.shields.io/badge/Planlandı-EC4899?style=flat-square) | `Spektrogram / Audio` sınıflandırıcı ile rölanti, zincir, enjektör ve rulman analizi |
 
 ---
 
-## Yasal & Güvenlik Notu
-
-> Bu yapay zeka sistemi bilgilendirme ve ön teşhis desteği amaçlıdır. Özellikle **fren, direksiyon, airbag, hararet, yağ basıncı ve yüksek voltaj (EV)** gibi hayati güvenlik içeren arızalarda mutlaka yetkili servis veya uzman bir oto teknisyeninin fiziksel kontrolü esas alınmalıdır.
+> [!CAUTION]
+> Bu yapay zekâ sistemi bilgilendirme ve ön teşhis desteği amaçlıdır. **Fren, direksiyon, airbag, hararet, yağ basıncı ve yüksek voltaj (EV)** gibi hayati güvenlik içeren arızalarda mutlaka yetkili servis veya uzman bir oto teknisyeninin fiziksel kontrolü esas alınmalıdır.
 
 <div align="center">
   <br>
-  <a href="https://huggingface.co/AlihanCelik/arac-ustasi-ai"><strong>🤗 Hugging Face Model</strong></a> ·
+  <a href="https://huggingface.co/AlihanCelik/arac-ustasi-ai"><strong>🤗 Hugging Face Model</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/AlihanCelik/arac_ustas-_ai"><strong>GitHub Deposu</strong></a>
 </div>

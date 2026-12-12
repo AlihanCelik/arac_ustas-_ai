@@ -27,6 +27,7 @@ arac-ustasi-ai-v2/
 │   ├── obd_temizle.py                  # OBD-II temizleyici (yakıt uyumluluğu + modern P2xxx kodları)
 │   ├── engines_temizle.py              # engines.csv temizleyici (aksan/yakıt normalizasyonu + is_turbo)
 │   ├── egitim_seti_olustur.py          # 3 temiz JSON -> train.jsonl / val.jsonl üretici
+│   ├── arac_ustasi_rag.py              # Sıfır halüsinasyonlu RAG + Ollama sohbet motoru
 │   └── veri_control.py                 # Tüm veri setleri hızlı kontrol aracı
 └── notebooks/                          # Google Colab Pro (L4 24GB) notebook'ları
     ├── colab_ceviri_l4.ipynb           # vLLM + Qwen2.5-14B-AWQ ücretsiz Türkçe çeviri + train_tr/val_tr

@@ -7,6 +7,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SCRIPT_DIR)
 
 SORUNLAR_YOLU = os.path.join(ROOT_DIR, "data", "clean", "sorunlar_cozumler.json")
+AVRUPA_YOLU = os.path.join(ROOT_DIR, "data", "clean", "avrupa_sorunlar.json")
 OBD_YOLU = os.path.join(ROOT_DIR, "data", "clean", "obd_temiz_havuz.json")
 ENGINES_YOLU = os.path.join(ROOT_DIR, "data", "clean", "engines_temiz.json")
 
@@ -117,6 +118,32 @@ def gorev_sorunlar_cozumler(sorunlar, rng):
             ornekler.append(
                 chatml_kayit(SISTEM_PROMPT_EN, user_msg, assistant_msg, "ariza_cozum", "en", f"sc_{idx}")
             )
+    return ornekler
+
+
+def gorev_avrupa_ariza_risk(avrupa_listesi, rng):
+    """avrupa_sorunlar.json (EU Safety Gate) -> Avrupa binek araç arıza, sistem ve risk değerlendirmesi."""
+    ornekler = []
+    kaliplar = [
+        "European Vehicle Safety Alert — {yil} {marka} {model}\nReported Issue: {ariza}\nIdentify the affected vehicle system, risk category, and severity level.",
+        "Analyze the following European vehicle defect for a {yil} {marka} {model}: {ariza} What system is affected and what is the safety risk?",
+        "Vehicle: {yil} {marka} {model} (EU market)\nDefect: {ariza}\nClassify the affected subsystem and summarize the safety risk.",
+    ]
+    for idx, x in enumerate(avrupa_listesi):
+        a = x["arac"]
+        user_msg = rng.choice(kaliplar).format(
+            yil=a["yil"], marka=a["marka"], model=a["model"], ariza=x["ariza"]
+        )
+        assistant_msg = (
+            f"**Affected System:** {x['sistem']}\n"
+            f"**Risk Category:** {x['risk_tipi']}\n"
+            f"**Severity Level:** {x['risk_seviyesi']}\n"
+            f"**Safety Assessment:** This {a['yil']} {a['marka']} {a['model']} defect affects the {x['sistem']} subsystem and poses a {x['risk_seviyesi'].lower()} ({x['risk_tipi']}). "
+            f"Immediate inspection by an authorized service center or qualified technician under EU recall reference {x['vaka_no']} is recommended."
+        )
+        ornekler.append(
+            chatml_kayit(SISTEM_PROMPT_EN, user_msg, assistant_msg, "avrupa_ariza_risk", "en", f"eu_{idx}")
+        )
     return ornekler
 
 
@@ -369,17 +396,28 @@ def main():
 
     with open(SORUNLAR_YOLU, "r", encoding="utf-8") as f:
         sorunlar = json.load(f)
+    avrupa_listesi = []
+    if os.path.exists(AVRUPA_YOLU):
+        with open(AVRUPA_YOLU, "r", encoding="utf-8") as f:
+            avrupa_listesi = json.load(f)
     with open(OBD_YOLU, "r", encoding="utf-8") as f:
         obd_listesi = json.load(f)
     with open(ENGINES_YOLU, "r", encoding="utf-8") as f:
         engines = json.load(f)
 
     t1 = gorev_sorunlar_cozumler(sorunlar, rng)
+    t_eu = gorev_avrupa_ariza_risk(avrupa_listesi, rng)
     t2 = gorev_obd_kodlari(obd_listesi, rng, max_ozel_kod=600)
     t3 = gorev_arac_obd_uyum(engines, obd_listesi, rng, hedef_adet=600)
     t4 = gorev_motor_teknik(engines, rng, hedef_adet=1800)
 
-    tum_ornekler = t1 + t2 + t3 + t4
+    tum_ornekler = []
+    gorulen_sorular = set()
+    for item in (t1 + t_eu + t2 + t3 + t4):
+        soru = item["messages"][1]["content"]
+        if soru not in gorulen_sorular:
+            gorulen_sorular.add(soru)
+            tum_ornekler.append(item)
     train, val = katmanli_ayir(tum_ornekler, VAL_ORANI, rng)
 
     jsonl_yaz(TRAIN_YOLU, train)
@@ -396,6 +434,7 @@ def main():
         "val_dil_dagilimi": dict(Counter(x["_meta"]["lang"] for x in val)),
         "kaynaklar": {
             "sorunlar_cozumler": "data/clean/sorunlar_cozumler.json",
+            "avrupa_sorunlar": "data/clean/avrupa_sorunlar.json",
             "obd_temiz_havuz": "data/clean/obd_temiz_havuz.json",
             "engines_temiz": "data/clean/engines_temiz.json",
         },

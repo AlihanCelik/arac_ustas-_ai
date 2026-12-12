@@ -7,6 +7,7 @@ ROOT_DIR = os.path.dirname(SCRIPT_DIR)
 
 dosyalar = [
     "data/clean/sorunlar_cozumler.json",
+    "data/clean/avrupa_sorunlar.json",
     "data/clean/obd_temiz_havuz.json",
     "data/clean/engines_temiz.json",
     "data/raw/engines.csv",

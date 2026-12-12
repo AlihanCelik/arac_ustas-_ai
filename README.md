@@ -11,18 +11,21 @@ arac-ustasi-ai-v2/
 ├── README.md
 ├── .gitignore
 ├── data/
-│   ├── clean/                          # Temizlenmiş 3 ana kaynak veri seti (RAG & üretim kaynağı)
-│   │   ├── sorunlar_cozumler.json      # 6.726 tekil binek araç arıza, risk ve çözüm kaydı
+│   ├── clean/                          # Temizlenmiş 4 ana kaynak veri seti (RAG & üretim kaynağı)
+│   │   ├── sorunlar_cozumler.json      # 6.726 tekil ABD/global araç arıza, risk ve çözüm kaydı
+│   │   ├── avrupa_sorunlar.json        # 2.815 tekil AB (EU Safety Gate) binek/hafif ticari arıza & risk
 │   │   ├── obd_temiz_havuz.json        # 3.103 standart + üreticiye özel OBD-II kodu ve yakıt uyumu
 │   │   └── engines_temiz.json          # 30.904 tekil araç-motor teknik özelliği
 │   ├── raw/
-│   │   └── engines.csv                 # Ham motor teknik tablosu (yeniden üretim için)
+│   │   ├── engines.csv                 # Ham motor teknik tablosu (yeniden üretim için)
+│   │   └── eu_safety_gate_motor_vehicles.xml  # Ham AB Safety Gate XML verisi
 │   └── training/                       # Fine-tuning'e hazır ChatML JSONL veri setleri
-│       ├── train.jsonl                 # 9.573 eğitim örneği (%90)
-│       ├── val.jsonl                   # 1.064 doğrulama örneği (%10)
+│       ├── train.jsonl                 # 12.104 eğitim örneği (%90)
+│       ├── val.jsonl                   # 1.346 doğrulama örneği (%10)
 │       └── dataset_raporu.json         # Görev ve dil dağılımı raporu
 ├── scripts/                            # Veri temizleme, birleştirme ve doğrulama araçları
 │   ├── nhtsa_cozum_temizle.py          # NHTSA geri çağırma temizleyici (binek filtre + tekilleştirme)
+│   ├── eu_safety_gate_temizle.py       # EU Safety Gate XML temizleyici (Avrupa binek/hafif ticari)
 │   ├── obd_temizle.py                  # OBD-II temizleyici (yakıt uyumluluğu + modern P2xxx kodları)
 │   ├── engines_temizle.py              # engines.csv temizleyici (aksan/yakıt normalizasyonu + is_turbo)
 │   ├── egitim_seti_olustur.py          # 3 temiz JSON -> train.jsonl / val.jsonl üretici
@@ -39,14 +42,16 @@ arac-ustasi-ai-v2/
 | Dosya | Kayıt Sayısı | Boyut | Açıklama |
 |---|---:|---:|---|
 | `data/clean/sorunlar_cozumler.json` | 6.726 | ~5,8 MB | 2000–2026 binek araçlara filtrelenmiş, tekilleştirilmiş NHTSA arıza/risk/çözüm kayıtları + saha çözümleri |
+| `data/clean/avrupa_sorunlar.json` | 2.815 | ~1,8 MB | AB Safety Gate kaynaklı Avrupa binek & hafif ticari (Peugeot, Citroen, VW, Opel, Renault, Fiat, Dacia, Skoda, Seat vb.) arıza ve risk kayıtları |
 | `data/clean/obd_temiz_havuz.json` | 3.103 | ~515 KB | `generic` (911) ve `manufacturer_specific` (2.192) OBD-II kodları; doğrulanmış `fuel_compatibility` etiketleriyle (`all`, `gasoline`, `diesel`, `electric_hybrid`) |
 | `data/clean/engines_temiz.json` | 30.904 | ~16,9 MB | Normalize edilmiş marka/yakıt kategorileri, `is_turbo` bilgisi ve sayısal teknik veriler (HP, Nm, cc, şanzıman, tüketim) |
-| `data/training/train.jsonl` | 9.573 | ~9,5 MB | Unsloth / TRL / Axolotl / LLaMA-Factory / OpenAI uyumlu saf ChatML `messages` eğitim seti |
-| `data/training/val.jsonl` | 1.064 | ~1,1 MB | Sıfır veri sızıntılı (`0` overlap) katmanlı doğrulama seti |
+| `data/training/train.jsonl` | 12.104 | ~12,5 MB | Unsloth / TRL / Axolotl / LLaMA-Factory / OpenAI uyumlu saf ChatML `messages` eğitim seti |
+| `data/training/val.jsonl` | 1.346 | ~1,4 MB | Sıfır veri sızıntılı (`0` overlap) katmanlı doğrulama seti |
 
-### Eğitim Seti Görev Dağılımı (`10.637` Toplam Örnek)
+### Eğitim Seti Görev Dağılımı (`13.450` Toplam Örnek)
 
-- **`ariza_cozum`** (`6.054` train / `672` val): Araç arıza, güvenlik/mekanik risk ve teknik çözüm analizi
+- **`ariza_cozum`** (`6.054` train / `672` val): ABD/Global araç arıza, güvenlik/mekanik risk ve teknik çözüm analizi
+- **`avrupa_ariza_risk`** (`2.533` train / `282` val): Avrupa (EU Safety Gate) araç arıza, etkilenen sistem ve güvenlik riski değerlendirmesi
 - **`motor_teknik`** (`1.620` train / `180` val): 2005+ araç-motor teknik özellikleri, yakıt tipi ve turbo bilgisi
 - **`obd_tanimi`** (`1.359` train / `152` val): OBD-II kod tanımı, kapsamı (`generic` / üreticiye özel) ve yakıt uyumluluğu
 - **`arac_obd_uyum`** (`540` train / `60` val): `engines_temiz.json` × `obd_temiz_havuz.json` çapraz yakıt uyumluluk doğrulaması (hem uyumlu hem uyumsuz örneklerle halüsinasyon önleme)

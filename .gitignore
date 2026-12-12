@@ -1,0 +1,24 @@
+# Büyük ham NHTSA dosyaları (GitHub 100 MB dosya limitini aşar)
+FLAT_*.txt
+data/raw/FLAT_*.txt
+
+# Çeviri ve eğitim checkpoint / ağırlık dosyaları
+ckpt_*.jsonl
+checkpoints*/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# İşletim sistemi / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

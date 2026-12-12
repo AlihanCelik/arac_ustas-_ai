@@ -1,0 +1,31 @@
+{
+  "format": "ChatML messages (Unsloth / TRL / Axolotl / LLaMA-Factory / OpenAI uyumlu)",
+  "toplam_ornek": 10637,
+  "train_sayisi": 9573,
+  "val_sayisi": 1064,
+  "train_gorev_dagilimi": {
+    "motor_teknik": 1620,
+    "obd_tanimi": 1359,
+    "arac_obd_uyum": 540,
+    "ariza_cozum": 6054
+  },
+  "val_gorev_dagilimi": {
+    "ariza_cozum": 672,
+    "motor_teknik": 180,
+    "obd_tanimi": 152,
+    "arac_obd_uyum": 60
+  },
+  "train_dil_dagilimi": {
+    "en": 7538,
+    "tr": 2035
+  },
+  "val_dil_dagilimi": {
+    "en": 838,
+    "tr": 226
+  },
+  "kaynaklar": {
+    "sorunlar_cozumler": "data/clean/sorunlar_cozumler.json",
+    "obd_temiz_havuz": "data/clean/obd_temiz_havuz.json",
+    "engines_temiz": "data/clean/engines_temiz.json"
+  }
+}

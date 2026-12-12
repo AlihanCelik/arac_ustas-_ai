@@ -11,15 +11,16 @@ arac-ustasi-ai-v2/
 ├── README.md
 ├── .gitignore
 ├── data/
-│   ├── clean/                          # Temizlenmiş 3 ana kaynak veri seti (RAG & üretim kaynağı)
+│   ├── clean/                          # Temizlenmiş 4 ana kaynak veri seti (RAG & üretim kaynağı)
 │   │   ├── sorunlar_cozumler.json      # 6.726 tekil araç arıza, risk ve çözüm kaydı
+│   │   ├── tr_sanayi_uzman.json        # Türkiye ortak motor aileleri (16), sanayi vakaları (26) ve takip soruları (8)
 │   │   ├── obd_temiz_havuz.json        # 3.103 standart + üreticiye özel OBD-II kodu ve yakıt uyumu
 │   │   └── engines_temiz.json          # 30.904 tekil araç-motor teknik özelliği
 │   ├── raw/
 │   │   └── engines.csv                 # Ham motor teknik tablosu (yeniden üretim için)
 │   └── training/                       # Fine-tuning'e hazır ChatML JSONL veri setleri
-│       ├── train.jsonl                 # 9.573 eğitim örneği (%90)
-│       ├── val.jsonl                   # 1.064 doğrulama örneği (%10)
+│       ├── train.jsonl                 # 9.668 eğitim örneği (%90)
+│       ├── val.jsonl                   # 1.077 doğrulama örneği (%10)
 │       └── dataset_raporu.json         # Görev ve dil dağılımı raporu
 ├── scripts/                            # Veri temizleme, birleştirme ve doğrulama araçları
 │   ├── nhtsa_cozum_temizle.py          # NHTSA geri çağırma temizleyici (binek filtre + tekilleştirme)
@@ -39,14 +40,16 @@ arac-ustasi-ai-v2/
 | Dosya | Kayıt Sayısı | Boyut | Açıklama |
 |---|---:|---:|---|
 | `data/clean/sorunlar_cozumler.json` | 6.726 | ~5,8 MB | 2000–2026 binek araçlara filtrelenmiş, tekilleştirilmiş NHTSA arıza/risk/çözüm kayıtları + saha çözümleri |
+| `data/clean/tr_sanayi_uzman.json` | 16 motor / 26 vaka / 8 takip | ~69 KB | %100 anadili Türkçe Türkiye/Avrupa ortak motor aileleri (`K9K`, `Multijet`, `DSG`, `PureTech`, `BlueHDi`, `LPG` vb.), günlük sanayi çözümleri ve eksik bilgide takip sorusu örnekleri |
 | `data/clean/obd_temiz_havuz.json` | 3.103 | ~515 KB | `generic` (911) ve `manufacturer_specific` (2.192) OBD-II kodları; doğrulanmış `fuel_compatibility` etiketleriyle (`all`, `gasoline`, `diesel`, `electric_hybrid`) |
 | `data/clean/engines_temiz.json` | 30.904 | ~16,9 MB | Normalize edilmiş marka/yakıt kategorileri, `is_turbo` bilgisi ve sayısal teknik veriler (HP, Nm, cc, şanzıman, tüketim) |
-| `data/training/train.jsonl` | 9.573 | ~9,5 MB | Unsloth / TRL / Axolotl / LLaMA-Factory / OpenAI uyumlu saf ChatML `messages` eğitim seti |
-| `data/training/val.jsonl` | 1.064 | ~1,1 MB | Sıfır veri sızıntılı (`0` overlap) katmanlı doğrulama seti |
+| `data/training/train.jsonl` | 9.668 | ~9,7 MB | Unsloth / TRL / Axolotl / LLaMA-Factory / OpenAI uyumlu saf ChatML `messages` eğitim seti |
+| `data/training/val.jsonl` | 1.077 | ~1,1 MB | Grup-bazlı sıfır veri sızıntılı (`0` overlap) katmanlı doğrulama seti |
 
-### Eğitim Seti Görev Dağılımı (`10.637` Toplam Örnek)
+### Eğitim Seti Görev Dağılımı (`10.745` Toplam Örnek)
 
 - **`ariza_cozum`** (`6.054` train / `672` val): Araç arıza, güvenlik/mekanik risk ve teknik çözüm analizi
+- **`tr_motor_ailesi` + `tr_sanayi_vaka` + `tr_takip_sorusu`** (`95` train / `13` val): %100 Türkçe ortak motor aileleri, günlük sanayi çözümleri ve takip sorusu diyalogları
 - **`motor_teknik`** (`1.620` train / `180` val): 2005+ araç-motor teknik özellikleri, yakıt tipi ve turbo bilgisi
 - **`obd_tanimi`** (`1.359` train / `152` val): OBD-II kod tanımı, kapsamı (`generic` / üreticiye özel) ve yakıt uyumluluğu
 - **`arac_obd_uyum`** (`540` train / `60` val): `engines_temiz.json` × `obd_temiz_havuz.json` çapraz yakıt uyumluluk doğrulaması (hem uyumlu hem uyumsuz örneklerle halüsinasyon önleme)

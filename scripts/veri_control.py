@@ -7,6 +7,7 @@ ROOT_DIR = os.path.dirname(SCRIPT_DIR)
 
 dosyalar = [
     "data/clean/sorunlar_cozumler.json",
+    "data/clean/tr_sanayi_uzman.json",
     "data/clean/obd_temiz_havuz.json",
     "data/clean/engines_temiz.json",
     "data/raw/engines.csv",
@@ -22,9 +23,13 @@ for goreli_yol in dosyalar:
         if goreli_yol.endswith(".json"):
             with open(tam_yol, "r", encoding="utf-8") as f:
                 veri = json.load(f)
-            print(f"[VAR] {goreli_yol} -> {len(veri)} kayıt ({boyut_kb:.1f} KB)")
-            if veri:
-                print(f"      Örnek anahtarlar: {list(veri[0].keys()) if isinstance(veri[0], dict) else type(veri[0])}")
+            if isinstance(veri, list):
+                print(f"[VAR] {goreli_yol} -> {len(veri)} kayıt ({boyut_kb:.1f} KB)")
+                if veri:
+                    print(f"      Örnek anahtarlar: {list(veri[0].keys()) if isinstance(veri[0], dict) else type(veri[0])}")
+            elif isinstance(veri, dict):
+                ozet = {k: len(v) for k, v in veri.items() if isinstance(v, list)}
+                print(f"[VAR] {goreli_yol} -> {ozet} ({boyut_kb:.1f} KB)")
         elif goreli_yol.endswith(".jsonl"):
             with open(tam_yol, "r", encoding="utf-8") as f:
                 satirlar = [json.loads(s) for s in f if s.strip()]

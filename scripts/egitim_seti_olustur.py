@@ -7,6 +7,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SCRIPT_DIR)
 
 SORUNLAR_YOLU = os.path.join(ROOT_DIR, "data", "clean", "sorunlar_cozumler.json")
+TR_SANAYI_YOLU = os.path.join(ROOT_DIR, "data", "clean", "tr_sanayi_uzman.json")
 OBD_YOLU = os.path.join(ROOT_DIR, "data", "clean", "obd_temiz_havuz.json")
 ENGINES_YOLU = os.path.join(ROOT_DIR, "data", "clean", "engines_temiz.json")
 
@@ -117,6 +118,81 @@ def gorev_sorunlar_cozumler(sorunlar, rng):
             ornekler.append(
                 chatml_kayit(SISTEM_PROMPT_EN, user_msg, assistant_msg, "ariza_cozum", "en", f"sc_{idx}")
             )
+    return ornekler
+
+
+def gorev_tr_sanayi_uzman(tr_veri, rng):
+    """tr_sanayi_uzman.json -> Türkiye ortak motor aileleri, günlük sanayi çözümleri ve takip soruları (%100 Türkçe)."""
+    ornekler = []
+
+    # 1. Ortak Motor Aileleri & Çapraz Marka Eşleştirme
+    for idx, m in enumerate(tr_veri.get("motor_aileleri", [])):
+        kod = m["kod"]
+        yakit = m["yakit"]
+        araclar = m["kullanan_araclar"]
+        kronikler = "\n".join(f"- {k}" for k in m["kronik_noktalar"])
+        obd_str = ", ".join(m.get("yaygin_obd_kodlari", [])) or "Genel OBD-II kodları"
+        araclar_str = ", ".join(araclar)
+
+        cevap = (
+            f"**Motor Ailesi:** {kod} ({yakit})\n"
+            f"**Aynı Motoru/Platformu Kullanan Araçlar:** {araclar_str}\n"
+            f"**Kronik Arıza Noktaları:**\n{kronikler}\n"
+            f"**Kritik Bakım Tavsiyesi:** {m['kritik_bakim']}\n"
+            f"**Sık Görülen OBD-II Kodları:** {obd_str}"
+        )
+
+        # Motor kodu üzerinden doğrudan soru
+        ornekler.append(
+            chatml_kayit(
+                SISTEM_PROMPT_TR,
+                f"{kod} motor ailesi hangi araçlarda kullanılıyor, kronik sorunları ve kritik bakımları nelerdir?",
+                cevap,
+                "tr_motor_ailesi",
+                "tr",
+                f"tr_m_{idx}",
+            )
+        )
+        # Farklı araç markaları üzerinden çapraz motor eşleştirme soruları (en fazla 2 farklı marka)
+        for arac_ornek in araclar[:2]:
+            ornekler.append(
+                chatml_kayit(
+                    SISTEM_PROMPT_TR,
+                    f"{arac_ornek} aracında hangi ortak motor/platform kullanılıyor ve alırken veya kullanırken hangi kronik arızalara dikkat etmeliyim?",
+                    cevap,
+                    "tr_motor_ailesi",
+                    "tr",
+                    f"tr_m_{idx}",
+                )
+            )
+
+    # 2. Günlük Türkiye Sanayi Arıza-Çözüm Vakaları
+    for v in tr_veri.get("sanayi_vakalari", []):
+        yola_str = "Sakin sürüşle servise kadar gidilebilir" if v["yola_devam"] else "Hayır — aracı zorlamayın / çekici çağırın"
+        obd_satir = f"\n**İlgili OBD-II Kodları:** {', '.join(v['obd_kodlari'])}" if v.get("obd_kodlari") else ""
+        nedenler = "\n".join(f"- {n}" for n in v["olasi_nedenler"])
+        adimlar = "\n".join(f"{i}. {a}" for i, a in enumerate(v["cozum_adimlari"], 1))
+
+        cevap = (
+            f"**Sistem:** {v['kategori']}\n"
+            f"**Acil Durum:** {v['acil_durum']} | **Yola Devam:** {yola_str}{obd_satir}\n"
+            f"**Teşhis Özeti:** {v['teshis_ozeti']}\n"
+            f"**Olası Nedenler:**\n{nedenler}\n"
+            f"**Kontrol ve Çözüm Sırası:**\n{adimlar}\n"
+            f"**Usta Notu:** {v['usta_notu']}"
+        )
+
+        for soru in v["sorular"]:
+            ornekler.append(
+                chatml_kayit(SISTEM_PROMPT_TR, soru, cevap, "tr_sanayi_vaka", "tr", f"tr_v_{v['id']}")
+            )
+
+    # 3. Eksik Bilgili Sorularda Usta Gibi Takip Sorusu Sorma
+    for idx, t in enumerate(tr_veri.get("takip_sorusu_ornekleri", [])):
+        ornekler.append(
+            chatml_kayit(SISTEM_PROMPT_TR, t["soru"], t["cevap"], "tr_takip_sorusu", "tr", f"tr_t_{idx}")
+        )
+
     return ornekler
 
 
@@ -335,22 +411,26 @@ def gorev_motor_teknik(engines, rng, hedef_adet=1800):
 
 
 def katmanli_ayir(ornekler, val_orani, rng):
-    """Her (task, lang) katmanından eşit oranlı ve sıfır sızıntılı train/val ayrımı yapar."""
+    """Her (task, lang) katmanından grup-bazlı eşit oranlı ve sıfır sızıntılı train/val ayrımı yapar."""
     katmanlar = {}
     for item in ornekler:
         anahtar = (item["_meta"]["task"], item["_meta"]["lang"])
-        katmanlar.setdefault(anahtar, []).append(item)
+        grup = item["_meta"]["group"]
+        katmanlar.setdefault(anahtar, {}).setdefault(grup, []).append(item)
 
     train, val = [], []
-    for anahtar, liste in katmanlar.items():
-        rng.shuffle(liste)
-        if len(liste) <= 5:
-            # Çok küçük katmanlar (ör. 5 Türkçe saha kaydı) tamamen train'e gider
-            train.extend(liste)
+    for anahtar, gruplar_dict in katmanlar.items():
+        grup_listesi = list(gruplar_dict.values())
+        rng.shuffle(grup_listesi)
+        if len(grup_listesi) <= 5:
+            for g in grup_listesi:
+                train.extend(g)
         else:
-            val_adet = max(1, int(round(len(liste) * val_orani)))
-            val.extend(liste[:val_adet])
-            train.extend(liste[val_adet:])
+            val_grup_adet = max(1, int(round(len(grup_listesi) * val_orani)))
+            for g in grup_listesi[:val_grup_adet]:
+                val.extend(g)
+            for g in grup_listesi[val_grup_adet:]:
+                train.extend(g)
 
     rng.shuffle(train)
     rng.shuffle(val)
@@ -369,19 +449,24 @@ def main():
 
     with open(SORUNLAR_YOLU, "r", encoding="utf-8") as f:
         sorunlar = json.load(f)
+    tr_sanayi = {}
+    if os.path.exists(TR_SANAYI_YOLU):
+        with open(TR_SANAYI_YOLU, "r", encoding="utf-8") as f:
+            tr_sanayi = json.load(f)
     with open(OBD_YOLU, "r", encoding="utf-8") as f:
         obd_listesi = json.load(f)
     with open(ENGINES_YOLU, "r", encoding="utf-8") as f:
         engines = json.load(f)
 
     t1 = gorev_sorunlar_cozumler(sorunlar, rng)
+    t_tr = gorev_tr_sanayi_uzman(tr_sanayi, rng)
     t2 = gorev_obd_kodlari(obd_listesi, rng, max_ozel_kod=600)
     t3 = gorev_arac_obd_uyum(engines, obd_listesi, rng, hedef_adet=600)
     t4 = gorev_motor_teknik(engines, rng, hedef_adet=1800)
 
     tum_ornekler = []
     gorulen_sorular = set()
-    for item in (t1 + t2 + t3 + t4):
+    for item in (t1 + t_tr + t2 + t3 + t4):
         soru = item["messages"][1]["content"]
         if soru not in gorulen_sorular:
             gorulen_sorular.add(soru)
@@ -402,6 +487,7 @@ def main():
         "val_dil_dagilimi": dict(Counter(x["_meta"]["lang"] for x in val)),
         "kaynaklar": {
             "sorunlar_cozumler": "data/clean/sorunlar_cozumler.json",
+            "tr_sanayi_uzman": "data/clean/tr_sanayi_uzman.json",
             "obd_temiz_havuz": "data/clean/obd_temiz_havuz.json",
             "engines_temiz": "data/clean/engines_temiz.json",
         },

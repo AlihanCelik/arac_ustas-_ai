@@ -11,7 +11,7 @@
 [![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-AlihanCelik%2Farac--ustasi--ai-FFD21E?style=for-the-badge)](https://huggingface.co/AlihanCelik/arac-ustasi-ai)
 [![Base Model](https://img.shields.io/badge/Base_Model-Qwen2.5--7B--Instruct-6366F1?style=for-the-badge)](https://huggingface.co/unsloth/Qwen2.5-7B-Instruct-bnb-4bit)
 [![Format](https://img.shields.io/badge/Format-GGUF_Q4__K__M_%7C_LoRA-10B981?style=for-the-badge)](https://huggingface.co/AlihanCelik/arac-ustasi-ai)
-[![Open In Colab](https://img.shields.io/badge/Colab_Pro_L4-E%C4%9Fitim_Notebook-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/AlihanCelik/arac_ustas-_ai/blob/main/notebooks/colab_egitim_l4.ipynb)
+[![Open In Colab](https://img.shields.io/badge/Colab_Pro_L4-E%C4%9Fitim_Notebook-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/AlihanCelik/arac_ustasi_ai/blob/main/notebooks/colab_egitim_l4.ipynb)
 
 <br>
 
@@ -119,8 +119,8 @@ flowchart LR
 
 ```bash
 # 1. Repoyu klonlayın
-git clone https://github.com/AlihanCelik/arac_ustas-_ai.git
-cd arac_ustas-_ai
+git clone https://github.com/AlihanCelik/arac_ustasi_ai.git
+cd arac_ustasi_ai
 
 # 2. Eğitilmiş 7B GGUF modelini Hugging Face'ten Ollama'ya çekin
 ollama pull hf.co/AlihanCelik/arac-ustasi-ai:Q4_K_M
@@ -149,7 +149,7 @@ python3 scripts/arac_ustasi_rag.py --test
 ## Proje Yapısı
 
 ```text
-arac_ustas-_ai/
+arac_ustasi_ai/
 ├── README.md
 ├── .gitignore
 ├── data/
@@ -198,5 +198,5 @@ arac_ustas-_ai/
 <div align="center">
   <br>
   <a href="https://huggingface.co/AlihanCelik/arac-ustasi-ai"><strong>🤗 Hugging Face Model</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/AlihanCelik/arac_ustas-_ai"><strong>GitHub Deposu</strong></a>
+  <a href="https://github.com/AlihanCelik/arac_ustasi_ai"><strong>GitHub Deposu</strong></a>
 </div>

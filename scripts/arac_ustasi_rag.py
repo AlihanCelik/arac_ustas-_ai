@@ -358,8 +358,8 @@ def main():
     parser = argparse.ArgumentParser(description="Araç Ustası AI — RAG Destekli Teşhis Asistanı")
     parser.add_argument(
         "--model",
-        default="hf.co/AlihanCelik/arac-ustasi-ai",
-        help="Ollama model adı (varsayılan: hf.co/AlihanCelik/arac-ustasi-ai)",
+        default="hf.co/AlihanCelik/arac-ustasi-ai:Q4_K_M",
+        help="Ollama model adı (varsayılan: hf.co/AlihanCelik/arac-ustasi-ai:Q4_K_M)",
     )
     parser.add_argument("--ollama-url", default="http://localhost:11434")
     parser.add_argument("--sadece-baglam", action="store_true", help="Ollama çağırmadan yalnızca bulunan RAG bağlamını gösterir")

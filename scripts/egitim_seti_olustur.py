@@ -1,10 +1,15 @@
 import json
 import os
 import random
+import sys
 from collections import Counter
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SCRIPT_DIR)
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+
+from arac_ustasi_rag import OBD_DESEN, SISTEM_PROMPT_V2, YAKIT_TR
 
 SORUNLAR_YOLU = os.path.join(ROOT_DIR, "data", "clean", "sorunlar_cozumler.json")
 TR_SANAYI_YOLU = os.path.join(ROOT_DIR, "data", "clean", "tr_sanayi_uzman.json")
@@ -19,18 +24,6 @@ RAPOR_YOLU = os.path.join(CIKTI_KLASORU, "dataset_raporu.json")
 VAL_ORANI = 0.10
 SEED = 42
 
-SISTEM_PROMPT_TR = (
-    "Sen uzman bir otomotiv teknisyeni ve araç teşhis asistanısın. "
-    "Araç motor teknik verileri, OBD-II arıza kodları ve araç arıza/çözüm kayıtlarına dayanarak "
-    "net, doğru, güvenli ve yapılandırılmış teknik yanıtlar verirsin."
-)
-
-SISTEM_PROMPT_EN = (
-    "You are an expert automotive diagnostic technician and vehicle engineering assistant. "
-    "Provide accurate, concise, safety-focused technical diagnoses, OBD-II analyses, "
-    "and vehicle powertrain specifications."
-)
-
 ONCELIKLI_MARKALAR = {
     "Fiat", "Renault", "Ford", "Volkswagen", "Toyota", "Honda", "Hyundai", "Opel",
     "Peugeot", "Skoda", "Citroen", "Dacia", "BMW", "Mercedes-Benz", "Audi", "Kia",
@@ -38,218 +31,259 @@ ONCELIKLI_MARKALAR = {
     "Chevrolet", "Jeep", "Land Rover", "Porsche", "Mini", "Subaru",
 }
 
-YAKIT_TR = {
-    "gasoline": "Benzinli",
-    "diesel": "Dizel",
-    "electric_hybrid": "Elektrikli / Hibrit",
-    "lpg_cng": "LPG / Doğalgaz",
-    "all": "Tüm yakıt tipleri",
-    "unknown": "Belirtilmemiş",
-}
-
-YAKIT_EN = {
-    "gasoline": "Gasoline",
-    "diesel": "Diesel",
-    "electric_hybrid": "Electric / Hybrid",
-    "lpg_cng": "LPG / CNG",
-    "all": "All fuel types",
-    "unknown": "Unspecified",
-}
+ONEMLI_OBD_KODLARI = [
+    "P0299", "P0300", "P0301", "P0302", "P0303", "P0304", "P0171", "P0172",
+    "P0420", "P0401", "P0402", "P0087", "P0088", "P0011", "P0016", "P0115",
+    "P0128", "P0234", "P0335", "P0340", "P0380", "P0524", "P0671", "P2002",
+    "P20E8", "P2200", "P2453", "P2463", "P2563", "P2681", "P17BF", "P189C",
+    "P0101", "P0106", "P0118", "P0130", "P0135", "P0442", "P0455", "P0500",
+]
 
 
-def chatml_kayit(sistem_prompt, user_msg, assistant_msg, task_adi, dil, grup_anahtari):
+def rag_kullanici_mesaji(baglam, soru):
+    """scripts/arac_ustasi_rag.py ile birebir aynı RAG kullanıcı prompt biçimi."""
+    return f"DOĞRULANMIŞ BİLGİ BANKASI BAĞLAMI:\n{baglam}\n\nKULLANICI SORUSU:\n{soru}"
+
+
+def chatml_kayit(user_msg, assistant_msg, task_adi, grup_anahtari):
     return {
         "messages": [
-            {"role": "system", "content": sistem_prompt},
+            {"role": "system", "content": SISTEM_PROMPT_V2},
             {"role": "user", "content": user_msg},
             {"role": "assistant", "content": assistant_msg},
         ],
         "_meta": {
             "task": task_adi,
-            "lang": dil,
+            "lang": "tr",
             "group": grup_anahtari,
         },
     }
 
 
-def gorev_sorunlar_cozumler(sorunlar, rng):
-    """sorunlar_cozumler.json -> Arıza, risk ve çözüm teşhis örnekleri."""
+def obd_blogu_olustur(obd_kayitlari):
+    satirlar = ["[DOĞRULANMIŞ OBD-II KOD VERİSİ]"]
+    for o in obd_kayitlari:
+        tip = "Standart (Generic SAE/ISO)" if o.get("code_type") == "generic" else "Üreticiye Özel"
+        satirlar.append(
+            f"- Kod: {o['code']} | Tip: {tip} | Yakıt Uyumluluğu: "
+            f"{YAKIT_TR.get(o['fuel_compatibility'], o['fuel_compatibility'])} | "
+            f"Kesin SAE/OBD Tanımı: {o['description_en']}"
+        )
+    return "\n".join(satirlar)
+
+
+def motor_blogu_olustur(motor, ek_satirlar=None):
+    yakit = motor["fuel_category"]
+    sat = [
+        "[DOĞRULANMIŞ ARAÇ / MOTOR VERİSİ]",
+        f"- Araç: {motor['make']} {motor['model']} ({motor.get('year_start')}-{motor.get('year_end') or 'güncel'}) | Motor: {motor.get('engine_label')}",
+        f"- Yakıt Tipi: {YAKIT_TR.get(yakit, yakit)} ({motor.get('fuel_type_detail')}) | Turbo: {'Evet' if motor.get('is_turbo') else 'Hayır'} | Güç: {motor.get('power_hp')} HP | Tork: {motor.get('torque_nm')} Nm | Şanzıman: {motor.get('transmission')}",
+    ]
+    if ek_satirlar:
+        sat.extend(ek_satirlar)
+    return "\n".join(sat)
+
+
+def motor_ailesi_blogu_olustur(m):
+    return "\n".join([
+        "[TÜRKİYE ORTAK MOTOR AİLESİ BİLGİSİ]",
+        f"- Aile: {m['kod']} ({m['yakit']})",
+        f"- Ortak Araçlar: {', '.join(m['kullanan_araclar'])}",
+        f"- Kronikler: {' ; '.join(m['kronik_noktalar'])}",
+        f"- Kritik Bakım: {m['kritik_bakim']}",
+    ])
+
+
+def vaka_blogu_olustur(v):
+    yola_str = (
+        "Evet (sakin sürüşle servise kadar)"
+        if v["yola_devam"]
+        else "Hayır — aracı sürmeyin / çekici çağırın"
+    )
+    return "\n".join([
+        "[DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ]",
+        f"- Sistem: {v['kategori']} | Acil Durum: {v['acil_durum']} | Yola Devam: {yola_str}",
+        f"- Teşhis: {v['teshis_ozeti']}",
+        f"- Olası Nedenler: {' ; '.join(v['olasi_nedenler'])}",
+        f"- Kontrol ve Çözüm Adımları: {' | '.join(v['cozum_adimlari'])}",
+        f"- Usta Notu: {v['usta_notu']}",
+    ])
+
+
+def vaka_cevabi_olustur(v, sorudaki_obd_kayitlari=None):
+    """Acil durum ve yola devam kuralına %100 sadık, uydurma kodsuz usta yanıtı."""
+    if v["yola_devam"]:
+        acil_satir = f"**Acil Durum:** {v['acil_durum']} — **Yola Devam:** Evet, sakin sürüşle en yakın servise kadar gidilebilir."
+    else:
+        acil_satir = (
+            f"**Acil Durum:** {v['acil_durum']} — **Yola Devam:** Hayır, aracı kesinlikle sürmeyin; "
+            f"motoru stop edip çekiciyle servise götürün."
+        )
+
+    satirlar = [
+        f"**Sistem:** {v['kategori']}",
+        acil_satir,
+    ]
+    if sorudaki_obd_kayitlari:
+        kod_ozet = ", ".join(f"{o['code']} ({o['description_en']})" for o in sorudaki_obd_kayitlari)
+        satirlar.append(f"**Doğrulanmış OBD-II Kodu:** {kod_ozet}")
+
+    nedenler = "\n".join(f"- {n}" for n in v["olasi_nedenler"])
+    adimlar = "\n".join(f"{i}. {a}" for i, a in enumerate(v["cozum_adimlari"], 1))
+
+    satirlar.extend([
+        f"**Teşhis Özeti:** {v['teshis_ozeti']}",
+        f"**Olası Nedenler:**\n{nedenler}",
+        f"**Kontrol ve Çözüm Adımları:**\n{adimlar}",
+        f"**Usta Notu:** {v['usta_notu']}",
+    ])
+    return "\n".join(satirlar)
+
+
+def gorev_tr_rag_vaka(tr_veri, obd_map, rng):
+    """38 Türkiye sanayi vakası -> Birebir RAG bağlamlı + direkt usta eğitim örnekleri."""
     ornekler = []
-    tr_soru_kaliplari = [
-        "{yil} {marka} {model} aracımda şu sorun var: {ariza} Bu arızanın riski ve kesin çözümü nedir?",
-        "Araç: {yil} {marka} {model}\nSistem: {sistem}\nBelirti: {ariza}\nTeknik teşhis ve çözüm adımlarını paylaşır mısın?",
-    ]
-    en_soru_kaliplari = [
-        "Vehicle: {yil} {marka} {model}\nSystem: {sistem}\nReported Issue: {ariza}\nWhat is the safety risk and recommended technical fix?",
-        "Diagnose the following vehicle defect for a {yil} {marka} {model} ({sistem}): {ariza}",
-        "I have a {yil} {marka} {model} with a reported {sistem} defect: {ariza} Explain the risk and corrective action.",
-    ]
+    motor_aileleri = tr_veri.get("motor_aileleri", [])
 
-    for idx, x in enumerate(sorunlar):
-        arac = x["arac"]
-        marka = arac["marka"]
-        model = arac["model"]
-        yil = arac["yil"]
-        sistem = x["sistem"]
-        ariza = x["ariza"]
-        risk = x["risk"]
-        cozum = x["kesin_cozum"]
-        dil = x.get("dil", "en")
+    # Bazı vakalar için ilgili ortak motor ailesi eşleştirmesi (runtime RAG'deki ikili blok senaryosu)
+    vaka_motor_es = {
+        "dsg_dq200_p17bf_mekatronik": "VW Grubu EA288 1.6 TDI",
+        "puretech_islak_triger_yag_basinci": "PSA / Stellantis EB2 1.2 PureTech",
+        "adblue_p20e8_geri_sayim": "PSA / Stellantis DV5 1.5 BlueHDi",
+        "lpg_sabah_gec_calisma_bogulma": "Fiat 1.4 Fire",
+        "enjektor_bakir_pulu_ziftlenme": "Renault K9K 1.5 dCi",
+        "dpf_tikanma_p2002": "Renault K9K 1.5 dCi",
+        "yag_seviyesi_yukselme_dizel": "Fiat 1.3 Multijet",
+    }
 
-        if dil == "tr":
-            kalip = rng.choice(tr_soru_kaliplari)
-            user_msg = kalip.format(yil=yil, marka=marka, model=model, sistem=sistem, ariza=ariza)
-            assistant_msg = (
-                f"**Sistem:** {sistem}\n"
-                f"**Risk:** {risk}\n"
-                f"**Kesin Çözüm:** {cozum}"
-            )
-            ornekler.append(
-                chatml_kayit(SISTEM_PROMPT_TR, user_msg, assistant_msg, "ariza_cozum", "tr", f"sc_{idx}")
-            )
+    for v in tr_veri.get("sanayi_vakalari", []):
+        grup = f"vaka_{v['id']}"
+        vaka_blok = vaka_blogu_olustur(v)
+
+        # İlgili motor ailesi varsa bul
+        es_aile = None
+        if v["id"] in vaka_motor_es:
+            anahtar = vaka_motor_es[v["id"]]
+            for m in motor_aileleri:
+                if anahtar in m["kod"]:
+                    es_aile = m
+                    break
+
+        # 1. Orijinal sorular + doğal Türkçe çeşitlendirmeler (RAG bağlamlı)
+        soru_listesi = list(v["sorular"])
+        ilk_soru = v["sorular"][0]
+        if v["yola_devam"]:
+            ek_sorular = [
+                f"{ilk_soru} Bu şekilde servise kadar sürebilir miyim?",
+                f"Usta selam, {ilk_soru[0].lower() + ilk_soru[1:]} Kesin çözümü ve kontrol sırası nedir?",
+                f"{ilk_soru} Acil bir durum mu, yola devam etsem sorun olur mu?",
+            ]
         else:
-            kalip = rng.choice(en_soru_kaliplari)
-            user_msg = kalip.format(yil=yil, marka=marka, model=model, sistem=sistem, ariza=ariza)
-            assistant_msg = (
-                f"**System:** {sistem}\n"
-                f"**Safety / Mechanical Risk:** {risk}\n"
-                f"**Recommended Fix:** {cozum}"
-            )
-            ornekler.append(
-                chatml_kayit(SISTEM_PROMPT_EN, user_msg, assistant_msg, "ariza_cozum", "en", f"sc_{idx}")
-            )
-    return ornekler
+            ek_sorular = [
+                f"{ilk_soru} Sanayiye kadar dikkatlice sürebilir miyim yoksa çekici mi çağırmalıyım?",
+                f"{ilk_soru} Yola devam edersem ne olur, kesin çözümü nedir?",
+                f"Usta acil yardım: {ilk_soru[0].lower() + ilk_soru[1:]} Sürmeye devam etsem sıkıntı çıkar mı?",
+            ]
 
+        # Eğer vakanın OBD kodu varsa ama soruların hepsinde geçmiyorsa, OBD kodlu bir soru ekle
+        if v.get("obd_kodlari"):
+            kod0 = v["obd_kodlari"][0]
+            if not any(kod0 in s.upper() for s in soru_listesi):
+                ek_sorular.append(
+                    f"Aracımda {kod0} arıza kodu çıktı ve şu belirti var: {v['teshis_ozeti']} Yola devam edebilir miyim, kesin çözümü nedir?"
+                )
 
-def gorev_tr_sanayi_uzman(tr_veri, rng):
-    """tr_sanayi_uzman.json -> Türkiye ortak motor aileleri, günlük sanayi çözümleri ve takip soruları (%100 Türkçe)."""
-    ornekler = []
+        tum_rag_sorulari = soru_listesi + ek_sorular
+        for idx, soru in enumerate(tum_rag_sorulari):
+            soru_kodlar = sorted({m.upper() for m in OBD_DESEN.findall(soru)})
+            obd_kayitlari = [obd_map[k] for k in soru_kodlar if k in obd_map]
 
-    # 1. Ortak Motor Aileleri & Çapraz Marka Eşleştirme
-    for idx, m in enumerate(tr_veri.get("motor_aileleri", [])):
-        kod = m["kod"]
-        yakit = m["yakit"]
-        araclar = m["kullanan_araclar"]
-        kronikler = "\n".join(f"- {k}" for k in m["kronik_noktalar"])
-        obd_str = ", ".join(m.get("yaygin_obd_kodlari", [])) or "Genel OBD-II kodları"
-        araclar_str = ", ".join(araclar)
+            bolumler = []
+            if obd_kayitlari:
+                bolumler.append(obd_blogu_olustur(obd_kayitlari))
+            if es_aile and idx % 2 == 1:
+                bolumler.append(motor_ailesi_blogu_olustur(es_aile))
+            bolumler.append(vaka_blok)
 
-        cevap = (
-            f"**Motor Ailesi:** {kod} ({yakit})\n"
-            f"**Aynı Motoru/Platformu Kullanan Araçlar:** {araclar_str}\n"
-            f"**Kronik Arıza Noktaları:**\n{kronikler}\n"
-            f"**Kritik Bakım Tavsiyesi:** {m['kritik_bakim']}\n"
-            f"**Sık Görülen OBD-II Kodları:** {obd_str}"
-        )
-
-        # Motor kodu üzerinden doğrudan soru
-        ornekler.append(
-            chatml_kayit(
-                SISTEM_PROMPT_TR,
-                f"{kod} motor ailesi hangi araçlarda kullanılıyor, kronik sorunları ve kritik bakımları nelerdir?",
-                cevap,
-                "tr_motor_ailesi",
-                "tr",
-                f"tr_m_{idx}",
-            )
-        )
-        # Farklı araç markaları üzerinden çapraz motor eşleştirme soruları (en fazla 2 farklı marka)
-        for arac_ornek in araclar[:2]:
+            baglam = "\n\n".join(bolumler)
+            cevap = vaka_cevabi_olustur(v, obd_kayitlari)
             ornekler.append(
                 chatml_kayit(
-                    SISTEM_PROMPT_TR,
-                    f"{arac_ornek} aracında hangi ortak motor/platform kullanılıyor ve alırken veya kullanırken hangi kronik arızalara dikkat etmeliyim?",
+                    rag_kullanici_mesaji(baglam, soru),
                     cevap,
-                    "tr_motor_ailesi",
-                    "tr",
-                    f"tr_m_{idx}",
+                    "tr_rag_vaka",
+                    grup,
                 )
             )
 
-    # 2. Günlük Türkiye Sanayi Arıza-Çözüm Vakaları
-    for v in tr_veri.get("sanayi_vakalari", []):
-        yola_str = "Sakin sürüşle servise kadar gidilebilir" if v["yola_devam"] else "Hayır — aracı zorlamayın / çekici çağırın"
-        obd_satir = f"\n**İlgili OBD-II Kodları:** {', '.join(v['obd_kodlari'])}" if v.get("obd_kodlari") else ""
-        nedenler = "\n".join(f"- {n}" for n in v["olasi_nedenler"])
-        adimlar = "\n".join(f"{i}. {a}" for i, a in enumerate(v["cozum_adimlari"], 1))
+        # 2. Direkt (RAG'siz) soru-cevap — aynı grup anahtarı (sıfır sızıntı!)
+        direkt_soru = rng.choice(v["sorular"])
+        direkt_kodlar = sorted({m.upper() for m in OBD_DESEN.findall(direkt_soru)})
+        direkt_obd = [obd_map[k] for k in direkt_kodlar if k in obd_map]
+        ornekler.append(
+            chatml_kayit(
+                direkt_soru,
+                vaka_cevabi_olustur(v, direkt_obd),
+                "tr_direkt_usta",
+                grup,
+            )
+        )
+
+    return ornekler
+
+
+def gorev_tr_rag_motor_ailesi(tr_veri, rng):
+    """16 ortak motor ailesi -> RAG bağlamlı + direkt çapraz marka eşleştirme örnekleri."""
+    ornekler = []
+    arac_soru_kaliplari = [
+        "{arac} almayı düşünüyorum, bu araçta hangi motor var ve kronik sorunları nelerdir?",
+        "{arac} aracında hangi ortak motor ailesi kullanılıyor? Alırken hangi kroniklere ve bakımlara dikkat etmeliyim?",
+        "{arac} kronik arızaları ve kritik bakım tavsiyeleri nelerdir?",
+    ]
+
+    for idx, m in enumerate(tr_veri.get("motor_aileleri", [])):
+        grup = f"motor_aile_{idx}"
+        blok = motor_ailesi_blogu_olustur(m)
+        kronikler = "\n".join(f"- {k}" for k in m["kronik_noktalar"])
+        araclar_str = ", ".join(m["kullanan_araclar"])
 
         cevap = (
-            f"**Sistem:** {v['kategori']}\n"
-            f"**Acil Durum:** {v['acil_durum']} | **Yola Devam:** {yola_str}{obd_satir}\n"
-            f"**Teşhis Özeti:** {v['teshis_ozeti']}\n"
-            f"**Olası Nedenler:**\n{nedenler}\n"
-            f"**Kontrol ve Çözüm Sırası:**\n{adimlar}\n"
-            f"**Usta Notu:** {v['usta_notu']}"
+            f"**Motor Ailesi:** {m['kod']} ({m['yakit']})\n"
+            f"**Bu Motoru/Platformu Kullanan Ortak Araçlar:** {araclar_str}\n"
+            f"**Bilinen Kronik Sorunlar:**\n{kronikler}\n"
+            f"**Kritik Bakım Tavsiyesi:** {m['kritik_bakim']}"
         )
 
-        for soru in v["sorular"]:
-            ornekler.append(
-                chatml_kayit(SISTEM_PROMPT_TR, soru, cevap, "tr_sanayi_vaka", "tr", f"tr_v_{v['id']}")
-            )
-
-    # 3. Eksik Bilgili Sorularda Usta Gibi Takip Sorusu Sorma
-    for idx, t in enumerate(tr_veri.get("takip_sorusu_ornekleri", [])):
+        # Motor kodu üzerinden RAG'li soru
+        soru_kod = f"{m['kod']} motor ailesi hangi araçlarda kullanılıyor, kronik sorunları ve kritik bakımları nelerdir?"
         ornekler.append(
-            chatml_kayit(SISTEM_PROMPT_TR, t["soru"], t["cevap"], "tr_takip_sorusu", "tr", f"tr_t_{idx}")
+            chatml_kayit(rag_kullanici_mesaji(blok, soru_kod), cevap, "tr_rag_motor_ailesi", grup)
+        )
+
+        # Her ortak araç için RAG'li soru (Mercedes A180d -> K9K 1.5 dCi dahil!)
+        for a_idx, arac in enumerate(m["kullanan_araclar"]):
+            kalip1 = arac_soru_kaliplari[a_idx % len(arac_soru_kaliplari)]
+            kalip2 = arac_soru_kaliplari[(a_idx + 1) % len(arac_soru_kaliplari)]
+            ornekler.append(
+                chatml_kayit(rag_kullanici_mesaji(blok, kalip1.format(arac=arac)), cevap, "tr_rag_motor_ailesi", grup)
+            )
+            if a_idx < 2:
+                ornekler.append(
+                    chatml_kayit(rag_kullanici_mesaji(blok, kalip2.format(arac=arac)), cevap, "tr_rag_motor_ailesi", grup)
+                )
+
+        # 1 adet direkt (RAG'siz) soru — aynı grup anahtarı
+        direkt_arac = rng.choice(m["kullanan_araclar"])
+        direkt_soru = f"{direkt_arac} aracında hangi ortak motor bulunuyor ve kronik sorunları nelerdir?"
+        ornekler.append(
+            chatml_kayit(direkt_soru, cevap, "tr_direkt_usta", grup)
         )
 
     return ornekler
 
 
-def gorev_obd_kodlari(obd_listesi, rng, max_ozel_kod=600):
-    """obd_temiz_havuz.json -> Standart (tümü) + üreticiye özel örnek OBD-II açıklamaları."""
-    generic = [x for x in obd_listesi if x.get("code_type") == "generic"]
-    specific = [x for x in obd_listesi if x.get("code_type") != "generic"]
-    secilen_specific = rng.sample(specific, min(max_ozel_kod, len(specific)))
-    secilenler = generic + secilen_specific
-
-    ornekler = []
-    en_kaliplar = [
-        "What does OBD-II trouble code {code} mean, and which fuel types does it apply to?",
-        "Explain diagnostic trouble code {code} (scope and fuel compatibility).",
-        "My OBD scanner returned code {code}. What is this fault?",
-    ]
-    tr_kaliplar = [
-        "Arıza tespit cihazında {code} OBD-II kodu çıktı. Bu kodun tanımı, kapsamı ve yakıt uyumluluğu nedir?",
-        "{code} arıza kodu ne anlama gelir ve hangi yakıt tipindeki araçlarda görülür?",
-    ]
-
-    for i, x in enumerate(secilenler):
-        code = x["code"]
-        desc = x["description_en"]
-        fuel = x["fuel_compatibility"]
-        ctype = x.get("code_type", "generic")
-
-        # Dengeli iki dilli OBD desteği: generic kodların yarısı TR çerçeveli, yarısı EN
-        if i % 2 == 0:
-            tip_tr = "Standart (Generic SAE/ISO)" if ctype == "generic" else "Üreticiye Özel (Manufacturer-Specific)"
-            user_msg = rng.choice(tr_kaliplar).format(code=code)
-            assistant_msg = (
-                f"**OBD-II Kodu:** {code}\n"
-                f"**Kod Tipi:** {tip_tr}\n"
-                f"**Yakıt Uyumluluğu:** {YAKIT_TR.get(fuel, fuel)}\n"
-                f"**Teknik Tanım (SAE/OBD):** {desc}"
-            )
-            ornekler.append(
-                chatml_kayit(SISTEM_PROMPT_TR, user_msg, assistant_msg, "obd_tanimi", "tr", f"obd_{code}")
-            )
-        else:
-            tip_en = "Generic (SAE/ISO standard)" if ctype == "generic" else "Manufacturer-Specific"
-            user_msg = rng.choice(en_kaliplar).format(code=code)
-            assistant_msg = (
-                f"**OBD-II Code:** {code}\n"
-                f"**Code Scope:** {tip_en}\n"
-                f"**Fuel Compatibility:** {YAKIT_EN.get(fuel, fuel)}\n"
-                f"**Description:** {desc}"
-            )
-            ornekler.append(
-                chatml_kayit(SISTEM_PROMPT_EN, user_msg, assistant_msg, "obd_tanimi", "en", f"obd_{code}")
-            )
-    return ornekler
-
-
-def gorev_arac_obd_uyum(engines, obd_listesi, rng, hedef_adet=600):
-    """engines_temiz.json × obd_temiz_havuz.json -> Araç-OBD yakıt uyumluluk çapraz doğrulaması (TR)."""
+def gorev_tr_rag_obd_uyum(engines, obd_listesi, rng, hedef_adet=600):
+    """RAG bağlamlı Araç-OBD yakıt uyumluluk doğrulaması (300 uyumlu + 300 uyumsuz)."""
     modern_araclar = [
         e for e in engines
         if (e.get("year_start") or 0) >= 2005
@@ -262,11 +296,19 @@ def gorev_arac_obd_uyum(engines, obd_listesi, rng, hedef_adet=600):
         "gasoline": [x for x in obd_listesi if x["fuel_compatibility"] == "gasoline"],
         "electric_hybrid": [x for x in obd_listesi if x["fuel_compatibility"] == "electric_hybrid"],
     }
+    araclar_by_fuel = {
+        k: [e for e in modern_araclar if e["fuel_category"] == k]
+        for k in ("gasoline", "diesel", "electric_hybrid")
+    }
 
     ornekler = []
     yarisi = hedef_adet // 2
 
     # 1. Uyumlu eşleşmeler
+    uyumlu_sorular = [
+        "{arac_ad} aracımda {kod} arıza kodu çıktı. Bu kod aracımla uyumlu mu ve ne anlama gelir?",
+        "{arac_ad} için arıza tespit cihazında {kod} kodu okundu; yakıt tipi uyumu ve teknik tanımı nedir?",
+    ]
     for idx in range(yarisi):
         arac = rng.choice(modern_araclar)
         arac_yakit = arac["fuel_category"]
@@ -274,163 +316,291 @@ def gorev_arac_obd_uyum(engines, obd_listesi, rng, hedef_adet=600):
         if not aday_kodlar:
             continue
         kod = rng.choice(aday_kodlar)
-        arac_ad = f"{arac['year_start']} {arac['make']} {arac['model']} ({arac['engine_label']})"
-        user_msg = (
-            f"{arac_ad} aracında {kod['code']} arıza kodu okundu. "
-            f"Bu kod bu aracın yakıt/motor tipiyle uyumlu mudur ve ne ifade eder?"
-        )
-        assistant_msg = (
+        arac_ad = f"{arac['year_start']} {arac['make']} {arac['model']} {arac['engine_label']}"
+        soru = rng.choice(uyumlu_sorular).format(arac_ad=arac_ad, kod=kod["code"])
+
+        baglam = "\n\n".join([
+            obd_blogu_olustur([kod]),
+            motor_blogu_olustur(
+                arac,
+                ek_satirlar=[
+                    f"- Yakıt-OBD Kontrolü: {kod['code']} kodu bu aracın yakıt tipiyle ({YAKIT_TR[arac_yakit]}) uyumludur."
+                ],
+            ),
+        ])
+        cevap = (
             f"**Uyumluluk:** Evet, uyumludur.\n"
-            f"**Araç Yakıt Tipi:** {YAKIT_TR[arac_yakit]} ({arac.get('fuel_type_detail') or YAKIT_TR[arac_yakit]})\n"
+            f"**Araç ve Yakıt Tipi:** {arac['year_start']} {arac['make']} {arac['model']} — {YAKIT_TR[arac_yakit]} ({arac.get('fuel_type_detail') or YAKIT_TR[arac_yakit]})\n"
             f"**OBD-II Kodu:** {kod['code']} ({YAKIT_TR[kod['fuel_compatibility']]})\n"
-            f"**Teknik Tanım:** {kod['description_en']}\n"
-            f"**Değerlendirme:** {kod['code']} kodu {YAKIT_TR[arac_yakit].lower()} motor sistemleriyle doğrudan ilgilidir; bu arıza kodu üzerinden canlı veri ve ilgili bileşen testi yapılmalıdır."
+            f"**Kesin SAE/OBD Tanımı:** {kod['description_en']}\n"
+            f"**Değerlendirme:** {kod['code']} kodu {YAKIT_TR[arac_yakit].lower()} motor sistemleriyle doğrudan uyumludur. "
+            f"Parça değiştirmeden önce OBD cihazından ilgili sensör/sistemin canlı verileri ve tesisat/bağlantıları kontrol edilmelidir."
         )
         ornekler.append(
-            chatml_kayit(SISTEM_PROMPT_TR, user_msg, assistant_msg, "arac_obd_uyum", "tr", f"uyum_ok_{idx}")
+            chatml_kayit(
+                rag_kullanici_mesaji(baglam, soru),
+                cevap,
+                "tr_rag_obd_uyum",
+                f"uyum_ok_{idx}",
+            )
         )
 
-    # 2. Uyumsuz eşleşmeler (halüsinasyon ve yanlış teşhis önleme eğitimi!)
+    # 2. Uyumsuz eşleşmeler (DPF / dizel kodunun benzinli araçta çıkması gibi kritik vakalar)
     uyumsuz_ciftler = [
         ("gasoline", "diesel"),
+        ("gasoline", "diesel"),  # En sık gerçek sanayi hatasına ekstra ağırlık
         ("diesel", "gasoline"),
         ("gasoline", "electric_hybrid"),
         ("diesel", "electric_hybrid"),
     ]
-    araclar_by_fuel = {
-        k: [e for e in modern_araclar if e["fuel_category"] == k]
-        for k in ("gasoline", "diesel", "electric_hybrid")
-    }
+    uyumsuz_sorular_benzin_dizel = [
+        "{arac_ad} aracımda {kod} arıza kodu çıktı, DPF veya dizel sistem temizliği mi yaptırmam lazım?",
+        "{arac_ad} aracında {kod} arıza kodu göründüğü söyleniyor. Bu kod bu araçta normalde çıkabilir mi?",
+        "{arac_ad} için usta {kod} kodu okudu ve dizel bileşen temizliği önerdi, doğru mu?",
+    ]
+    uyumsuz_sorular_genel = [
+        "{arac_ad} aracında {kod} arıza kodu göründüğü söyleniyor. Bu kod bu araçta normalde çıkabilir mi?",
+        "{arac_ad} aracımda {kod} kodu çıktı, ilgili parçayı değiştirmem gerekir mi?",
+    ]
+
     for idx in range(yarisi):
         arac_yakit, kod_yakit = rng.choice(uyumsuz_ciftler)
         if not araclar_by_fuel[arac_yakit] or not ozel_obd[kod_yakit]:
             continue
         arac = rng.choice(araclar_by_fuel[arac_yakit])
         kod = rng.choice(ozel_obd[kod_yakit])
-        arac_ad = f"{arac['year_start']} {arac['make']} {arac['model']} ({arac['engine_label']})"
-        user_msg = (
-            f"{arac_ad} aracında {kod['code']} arıza kodu göründüğü söyleniyor. "
-            f"Bu kod bu araçta normalde çıkabilir mi?"
+        arac_ad = f"{arac['year_start']} {arac['make']} {arac['model']} {arac['engine_label']}"
+        if arac_yakit == "gasoline" and kod_yakit == "diesel":
+            soru = rng.choice(uyumsuz_sorular_benzin_dizel).format(arac_ad=arac_ad, kod=kod["code"])
+        else:
+            soru = rng.choice(uyumsuz_sorular_genel).format(arac_ad=arac_ad, kod=kod["code"])
+
+        uyari = (
+            f"- KRİTİK UYUMSUZLUK UYARISI: {kod['code']} yalnızca {YAKIT_TR[kod_yakit]} araçlara özgüdür, "
+            f"ancak bu araç {YAKIT_TR[arac_yakit]} tipindedir! Kod yanlış okunmuş veya uyumsuz OBD cihazı hatası olabilir. "
+            f"Kesinlikle {YAKIT_TR[kod_yakit]} sistemi için tamir/temizlik önerme."
         )
-        assistant_msg = (
-            f"**Uyumluluk:** Hayır, uyumsuzdur.\n"
-            f"**Araç Yakıt Tipi:** {YAKIT_TR[arac_yakit]}\n"
-            f"**OBD-II Kodu:** {kod['code']} — yalnızca **{YAKIT_TR[kod_yakit]}** sistemlere özgüdür ({kod['description_en']}).\n"
-            f"**Değerlendirme:** {YAKIT_TR[arac_yakit]} bir motorda {YAKIT_TR[kod_yakit].lower()} bileşenine ait bu kodun çıkması beklenmez. "
-            f"Arıza kodunun yanlış okunmuş/yazılmış olma ihtimali veya uyumsuz OBD cihazı/protokol hatası kontrol edilmelidir."
+        baglam = "\n\n".join([
+            obd_blogu_olustur([kod]),
+            motor_blogu_olustur(arac, ek_satirlar=[uyari]),
+        ])
+        cevap = (
+            f"**Uyumluluk:** Hayır, bu kod bu araçla **uyumsuzdur**.\n"
+            f"**Araç Yakıt Tipi:** {arac['year_start']} {arac['make']} {arac['model']} — **{YAKIT_TR[arac_yakit]}**\n"
+            f"**OBD-II Kodu:** {kod['code']} — yalnızca **{YAKIT_TR[kod_yakit]}** sistemlere özgüdür (*{kod['description_en']}*).\n"
+            f"**Değerlendirme:** {YAKIT_TR[arac_yakit]} bir araçta {YAKIT_TR[kod_yakit].lower()} sistemine ait bir parça/kod bulunmaz; "
+            f"bu nedenle **{YAKIT_TR[kod_yakit].lower()} sistemi için kesinlikle temizlik veya parça değişimi yaptırmayın**.\n"
+            f"**Yapılması Gerekenler:**\n"
+            f"1. Arıza kodunun yanlış yazılmış/okunmuş olma ihtimalini kontrol edin.\n"
+            f"2. Aracı markaya uyumlu profesyonel bir arıza tespit cihazına bağlayıp motor beynindeki gerçek aktif kodları yeniden okutun."
         )
         ornekler.append(
-            chatml_kayit(SISTEM_PROMPT_TR, user_msg, assistant_msg, "arac_obd_uyum", "tr", f"uyum_no_{idx}")
+            chatml_kayit(
+                rag_kullanici_mesaji(baglam, soru),
+                cevap,
+                "tr_rag_obd_uyum",
+                f"uyum_no_{idx}",
+            )
         )
 
     return ornekler
 
 
-def gorev_motor_teknik(engines, rng, hedef_adet=1800):
-    """arac/engines_temiz.json -> Modern araç-motor teknik bilgi örnekleri (TR + EN)."""
+def gorev_tr_rag_obd_tanim(obd_listesi, obd_map, rng, hedef_adet=300):
+    """RAG bağlamlı OBD-II kod tanımı -> Modelin bağlamdaki kesin SAE tanımına birebir sadık kalması."""
+    secilen = []
+    secilen_kodlar = set()
+
+    for k in ONEMLI_OBD_KODLARI:
+        if k in obd_map and k not in secilen_kodlar:
+            secilen.append(obd_map[k])
+            secilen_kodlar.add(k)
+
+    kalan_havuz = [x for x in obd_listesi if x["code"] not in secilen_kodlar]
+    kalan_adet = max(0, hedef_adet - len(secilen))
+    secilen.extend(rng.sample(kalan_havuz, min(kalan_adet, len(kalan_havuz))))
+
+    soru_kaliplari = [
+        "Arıza tespit cihazında {code} OBD-II kodu çıktı. Bu kodun tanımı, kapsamı ve yakıt uyumluluğu nedir?",
+        "{code} arıza kodu ne anlama gelir ve hangi yakıt tipindeki araçlarda görülür?",
+        "OBD cihazım {code} arıza kodunu verdi, tam teknik karşılığı nedir?",
+    ]
+
+    ornekler = []
+    for o in secilen:
+        code = o["code"]
+        tip_tr = "Standart (Generic SAE/ISO)" if o.get("code_type") == "generic" else "Üreticiye Özel"
+        yakit_tr = YAKIT_TR.get(o["fuel_compatibility"], o["fuel_compatibility"])
+        soru = rng.choice(soru_kaliplari).format(code=code)
+        baglam = obd_blogu_olustur([o])
+
+        cevap = (
+            f"**OBD-II Kodu:** {code}\n"
+            f"**Kod Tipi:** {tip_tr}\n"
+            f"**Yakıt Uyumluluğu:** {yakit_tr}\n"
+            f"**Kesin SAE/OBD Tanımı:** {o['description_en']}\n"
+            f"**Kontrol Tavsiyesi:** Yalnızca koda bakarak parça değiştirmeyin; aracın marka/motor bilgisiyle birlikte "
+            f"OBD cihazından canlı sensör verilerini, soket/kablo tesisatını ve ilgili mekanik bileşeni kontrol ettirin."
+        )
+        ornekler.append(
+            chatml_kayit(
+                rag_kullanici_mesaji(baglam, soru),
+                cevap,
+                "tr_rag_obd_tanim",
+                f"obd_{code}",
+            )
+        )
+    return ornekler
+
+
+def gorev_tr_rag_motor_teknik(engines, rng, hedef_adet=500):
+    """RAG bağlamlı araç-motor teknik özellik özeti (%100 Türkçe)."""
     adaylar = [
         e for e in engines
         if (e.get("year_start") or 0) >= 2005
         and e.get("engine_label")
         and e.get("power_hp")
         and e.get("fuel_category") != "unknown"
+        and e.get("make") in ONCELIKLI_MARKALAR
     ]
-    oncelikli = [e for e in adaylar if e["make"] in ONCELIKLI_MARKALAR]
-    diger = [e for e in adaylar if e["make"] not in ONCELIKLI_MARKALAR]
+    secilenler = rng.sample(adaylar, min(hedef_adet, len(adaylar)))
 
-    n_oncelikli = min(int(hedef_adet * 0.80), len(oncelikli))
-    n_diger = min(hedef_adet - n_oncelikli, len(diger))
-    secilenler = rng.sample(oncelikli, n_oncelikli) + rng.sample(diger, n_diger)
+    soru_kaliplari = [
+        "{yil} {marka} {model} {motor} aracının motor ve teknik özelliklerini özetler misin?",
+        "{yil} {marka} {model} ({motor}) hangi yakıtı kullanır, turbo var mı, kaç beygir ve torku nedir?",
+        "{marka} {model} {motor} ({yil}) teknik verileri ve şanzıman bilgisi nedir?",
+    ]
 
     ornekler = []
     for idx, e in enumerate(secilenler):
-        yil_str = f"{e['year_start']}-{e['year_end']}" if e.get("year_end") else f"{e['year_start']}+"
-        arac_ad = f"{e['make']} {e['model']} ({yil_str}) - {e['engine_label']}"
+        yil_str = f"{e['year_start']}-{e['year_end']}" if e.get("year_end") else f"{e['year_start']}-güncel"
         yakit = e["fuel_category"]
-        turbo_tr = "Evet (Turbo / Aşırı Beslemeli)" if e["is_turbo"] else "Hayır (Atmosferik / Elektrik)"
-        turbo_en = "Yes (Forced Induction)" if e["is_turbo"] else "No (Naturally Aspirated / Electric)"
+        turbo_tr = "Evet (Turbo / Aşırı Beslemeli)" if e.get("is_turbo") else "Hayır (Atmosferik / Elektrik)"
 
-        if idx % 2 == 0:
-            user_msg = rng.choice([
-                f"{arac_ad} aracının motor ve teknik özelliklerini özetler misin?",
-                f"{e['year_start']} {e['make']} {e['model']} {e['engine_label']} motoru hangi yakıtı kullanır, turbo var mı ve teknik verileri nelerdir?",
-            ])
-            satirlar = [
-                f"**Araç:** {e['make']} {e['model']} ({yil_str})",
-                f"**Motor:** {e['engine_label']}",
-                f"**Yakıt Tipi:** {YAKIT_TR.get(yakit, yakit)} ({e.get('fuel_type_detail') or YAKIT_TR.get(yakit, yakit)})",
-                f"**Turbo / Aşırı Besleme:** {turbo_tr}",
-                f"**Güç:** {e['power_hp']} HP",
-            ]
-            if e.get("torque_nm"):
-                satirlar.append(f"**Tork:** {e['torque_nm']} Nm")
-            if e.get("displacement_cc"):
-                satirlar.append(f"**Motor Hacmi:** {e['displacement_cc']} cc" + (f" ({e['cylinders']} silindir)" if e.get("cylinders") else ""))
-            if e.get("transmission"):
-                satirlar.append(f"**Şanzıman:** {e['transmission']}")
-            if e.get("drivetrain"):
-                satirlar.append(f"**Çekiş:** {e['drivetrain']}")
-            if e.get("fuel_economy_l100"):
-                satirlar.append(f"**Ortalama Tüketim:** {e['fuel_economy_l100']} L/100 km")
-            if e.get("zero_to_100_s"):
-                satirlar.append(f"**0-100 km/s:** {e['zero_to_100_s']} sn")
+        soru = rng.choice(soru_kaliplari).format(
+            yil=e["year_start"],
+            marka=e["make"],
+            model=e["model"],
+            motor=e["engine_label"],
+        )
+        baglam = motor_blogu_olustur(e)
 
-            ornekler.append(
-                chatml_kayit(SISTEM_PROMPT_TR, user_msg, "\n".join(satirlar), "motor_teknik", "tr", f"eng_{idx}")
+        satirlar = [
+            f"**Araç:** {e['make']} {e['model']} ({yil_str})",
+            f"**Motor:** {e['engine_label']}",
+            f"**Yakıt Tipi:** {YAKIT_TR.get(yakit, yakit)} ({e.get('fuel_type_detail') or YAKIT_TR.get(yakit, yakit)})",
+            f"**Turbo / Aşırı Besleme:** {turbo_tr}",
+            f"**Güç:** {e['power_hp']} HP",
+        ]
+        if e.get("torque_nm"):
+            satirlar.append(f"**Tork:** {e['torque_nm']} Nm")
+        if e.get("transmission"):
+            satirlar.append(f"**Şanzıman:** {e['transmission']}")
+
+        ornekler.append(
+            chatml_kayit(
+                rag_kullanici_mesaji(baglam, soru),
+                "\n".join(satirlar),
+                "tr_rag_motor_teknik",
+                f"eng_{idx}",
             )
-        else:
-            user_msg = rng.choice([
-                f"Provide the engine and technical specifications for the {arac_ad}.",
-                f"What fuel type, turbo configuration, and powertrain specs does the {e['year_start']} {e['make']} {e['model']} {e['engine_label']} have?",
-            ])
-            satirlar = [
-                f"**Vehicle:** {e['make']} {e['model']} ({yil_str})",
-                f"**Engine:** {e['engine_label']}",
-                f"**Fuel Type:** {YAKIT_EN.get(yakit, yakit)} ({e.get('fuel_type_detail') or YAKIT_EN.get(yakit, yakit)})",
-                f"**Turbo / Supercharged:** {turbo_en}",
-                f"**Power:** {e['power_hp']} HP",
-            ]
-            if e.get("torque_nm"):
-                satirlar.append(f"**Torque:** {e['torque_nm']} Nm")
-            if e.get("displacement_cc"):
-                satirlar.append(f"**Displacement:** {e['displacement_cc']} cc" + (f" ({e['cylinders']} cylinders)" if e.get("cylinders") else ""))
-            if e.get("transmission"):
-                satirlar.append(f"**Transmission:** {e['transmission']}")
-            if e.get("drivetrain"):
-                satirlar.append(f"**Drivetrain:** {e['drivetrain']}")
-            if e.get("fuel_economy_l100"):
-                satirlar.append(f"**Combined Consumption:** {e['fuel_economy_l100']} L/100 km")
-            if e.get("zero_to_100_s"):
-                satirlar.append(f"**0-100 km/h:** {e['zero_to_100_s']} s")
-
-            ornekler.append(
-                chatml_kayit(SISTEM_PROMPT_EN, user_msg, "\n".join(satirlar), "motor_teknik", "en", f"eng_{idx}")
-            )
-
+        )
     return ornekler
 
 
-def katmanli_ayir(ornekler, val_orani, rng):
-    """Her (task, lang) katmanından grup-bazlı eşit oranlı ve sıfır sızıntılı train/val ayrımı yapar."""
-    katmanlar = {}
+def gorev_tr_takip_sorulari(tr_veri):
+    """Belirsiz/kısa sorularda OBD uydurmadan usta gibi takip sorusu sorma (RAG'li + direkt)."""
+    ek_varyasyonlar = {
+        0: ["Araba titriyor neden olabilir?", "Direksiyon ve motor titriyor neyi var?"],
+        1: ["Motordan ses geliyor sebebi nedir?", "Kaputun altından garip ses geliyor"],
+        2: ["Arıza ışığı yandı sürebilir miyim?", "Ekranda sarı motor ışığı yandı ne yapmalıyım?"],
+        3: ["Yakıt tüketimi çok arttı neden olur?", "Arabam fazla yakıyor sebebi ne olabilir?"],
+        4: ["Araba gaz yemiyor çekiş düştü", "Araç hızlanmıyor çekişten düştü neyi var?"],
+        5: ["Sabah araba zor çalışıyor neden?", "İlk marşta araba geç alıyor sebebi nedir?"],
+        6: ["Egzozdan duman atıyor ne arızasıdır?", "Arabadan duman çıkıyor ciddi mi?"],
+        7: ["Vites zor geçiyor neden olur?", "Şanzıman vuruntu yapıyor neyi var?"],
+        8: ["Fren zayıfladı ne yapmalıyım?", "Fren pedalı garip hissettiriyor"],
+        9: ["2. el araba alırken nelere bakmalı?", "İkinci el araç ekspertizinde en kritik kontroller neler?"],
+    }
+
+    ornekler = []
+    for idx, t in enumerate(tr_veri.get("takip_sorusu_ornekleri", [])):
+        grup = f"takip_{idx}"
+        baglam = (
+            "[BELİRSİZ SORU — TAKİP SORUSU MODU]\n"
+            "- Kullanıcı araç, motor veya yeterli belirti bilgisi vermemiş. Kesinlikle OBD kodu veya parça uydurma.\n"
+            f"- Örnek usta yaklaşımı: {t['cevap']}"
+        )
+        sorular = [t["soru"]] + ek_varyasyonlar.get(idx, [])
+        for s in sorular:
+            # RAG takip modu
+            ornekler.append(
+                chatml_kayit(
+                    rag_kullanici_mesaji(baglam, s),
+                    t["cevap"],
+                    "tr_rag_takip",
+                    grup,
+                )
+            )
+        # Direkt (RAG'siz) belirsiz soru eğitimi
+        ornekler.append(
+            chatml_kayit(
+                t["soru"],
+                t["cevap"],
+                "tr_direkt_takip",
+                grup,
+            )
+        )
+    return ornekler
+
+
+def gorev_tr_saha_kayitlari(sorunlar):
+    """sorunlar_cozumler.json içindeki yalnızca %100 Türkçe (dil == 'tr') saha kayıtları."""
+    ornekler = []
+    for idx, x in enumerate(sorunlar):
+        if x.get("dil") != "tr":
+            continue
+        arac = x["arac"]
+        soru = f"{arac['yil']} {arac['marka']} {arac['model']} aracımda şu sorun var: {x['ariza']} Riski ve kesin çözümü nedir?"
+        cevap = (
+            f"**Sistem:** {x['sistem']}\n"
+            f"**Risk:** {x['risk']}\n"
+            f"**Kesin Çözüm:** {x['kesin_cozum']}"
+        )
+        ornekler.append(
+            chatml_kayit(soru, cevap, "tr_direkt_usta", f"tr_saha_{idx}")
+        )
+    return ornekler
+
+
+def katmanli_grup_ayir(ornekler, val_orani, rng):
+    """
+    Tüm görevler arasında GLOBAL grup anahtarına göre sıfır sızıntılı train/val ayrımı.
+    Aynı vaka / motor ailesi / takip sorusu hem train hem val içinde asla bulunmaz.
+    """
+    gruplar = {}
     for item in ornekler:
-        anahtar = (item["_meta"]["task"], item["_meta"]["lang"])
-        grup = item["_meta"]["group"]
-        katmanlar.setdefault(anahtar, {}).setdefault(grup, []).append(item)
+        g = item["_meta"]["group"]
+        gruplar.setdefault(g, []).append(item)
+
+    # Her grubu birincil görevine göre katmanla
+    katmanlar = {}
+    for g, items in gruplar.items():
+        birincil_gorev = items[0]["_meta"]["task"]
+        katmanlar.setdefault(birincil_gorev, []).append((g, items))
 
     train, val = [], []
-    for anahtar, gruplar_dict in katmanlar.items():
-        grup_listesi = list(gruplar_dict.values())
+    for gorev, grup_listesi in katmanlar.items():
         rng.shuffle(grup_listesi)
-        if len(grup_listesi) <= 5:
-            for g in grup_listesi:
-                train.extend(g)
+        if len(grup_listesi) <= 4:
+            for _, items in grup_listesi:
+                train.extend(items)
         else:
-            val_grup_adet = max(1, int(round(len(grup_listesi) * val_orani)))
-            for g in grup_listesi[:val_grup_adet]:
-                val.extend(g)
-            for g in grup_listesi[val_grup_adet:]:
-                train.extend(g)
+            val_adet = max(1, int(round(len(grup_listesi) * val_orani)))
+            for _, items in grup_listesi[:val_adet]:
+                val.extend(items)
+            for _, items in grup_listesi[val_adet:]:
+                train.extend(items)
 
     rng.shuffle(train)
     rng.shuffle(val)
@@ -449,53 +619,71 @@ def main():
 
     with open(SORUNLAR_YOLU, "r", encoding="utf-8") as f:
         sorunlar = json.load(f)
-    tr_sanayi = {}
-    if os.path.exists(TR_SANAYI_YOLU):
-        with open(TR_SANAYI_YOLU, "r", encoding="utf-8") as f:
-            tr_sanayi = json.load(f)
+    with open(TR_SANAYI_YOLU, "r", encoding="utf-8") as f:
+        tr_sanayi = json.load(f)
     with open(OBD_YOLU, "r", encoding="utf-8") as f:
         obd_listesi = json.load(f)
     with open(ENGINES_YOLU, "r", encoding="utf-8") as f:
         engines = json.load(f)
 
-    t1 = gorev_sorunlar_cozumler(sorunlar, rng)
-    t_tr = gorev_tr_sanayi_uzman(tr_sanayi, rng)
-    t2 = gorev_obd_kodlari(obd_listesi, rng, max_ozel_kod=600)
-    t3 = gorev_arac_obd_uyum(engines, obd_listesi, rng, hedef_adet=600)
-    t4 = gorev_motor_teknik(engines, rng, hedef_adet=1800)
+    obd_map = {x["code"].upper(): x for x in obd_listesi}
 
+    ham_ornekler = (
+        gorev_tr_rag_vaka(tr_sanayi, obd_map, rng)
+        + gorev_tr_rag_motor_ailesi(tr_sanayi, rng)
+        + gorev_tr_rag_obd_uyum(engines, obd_listesi, rng, hedef_adet=450)
+        + gorev_tr_rag_obd_tanim(obd_listesi, obd_map, rng, hedef_adet=250)
+        + gorev_tr_rag_motor_teknik(engines, rng, hedef_adet=350)
+        + gorev_tr_takip_sorulari(tr_sanayi)
+        + gorev_tr_saha_kayitlari(sorunlar)
+    )
+
+    # Global kullanıcı mesajı tekilleştirme
     tum_ornekler = []
     gorulen_sorular = set()
-    for item in (t1 + t_tr + t2 + t3 + t4):
+    for item in ham_ornekler:
         soru = item["messages"][1]["content"]
         if soru not in gorulen_sorular:
             gorulen_sorular.add(soru)
             tum_ornekler.append(item)
-    train, val = katmanli_ayir(tum_ornekler, VAL_ORANI, rng)
+
+    train, val = katmanli_grup_ayir(tum_ornekler, VAL_ORANI, rng)
 
     jsonl_yaz(TRAIN_YOLU, train)
     jsonl_yaz(VAL_YOLU, val)
 
+    max_karakter = max(
+        sum(len(m["content"]) for m in x["messages"]) for x in tum_ornekler
+    )
+    ort_karakter = sum(
+        sum(len(m["content"]) for m in x["messages"]) for x in tum_ornekler
+    ) / len(tum_ornekler)
+
     rapor = {
-        "format": "ChatML messages (Unsloth / TRL / Axolotl / LLaMA-Factory / OpenAI uyumlu)",
+        "versiyon": "v2 (100% Türkçe + RAG-Grounded Fine-Tuning)",
+        "format": "ChatML messages (Qwen2.5 / Unsloth / TRL uyumlu)",
         "toplam_ornek": len(tum_ornekler),
         "train_sayisi": len(train),
         "val_sayisi": len(val),
+        "maksimum_karakter": max_karakter,
+        "ortalama_karakter": round(ort_karakter, 1),
+        "tahmini_max_token": int(max_karakter / 3.0) + 64,
         "train_gorev_dagilimi": dict(Counter(x["_meta"]["task"] for x in train)),
         "val_gorev_dagilimi": dict(Counter(x["_meta"]["task"] for x in val)),
         "train_dil_dagilimi": dict(Counter(x["_meta"]["lang"] for x in train)),
         "val_dil_dagilimi": dict(Counter(x["_meta"]["lang"] for x in val)),
+        "not": "İngilizce NHTSA geri çağırma kayıtları (6.726) ve tam OBD sözlüğü (3.103) fine-tuning yerine çalışma zamanı RAG motorunda kullanılır.",
         "kaynaklar": {
-            "sorunlar_cozumler": "data/clean/sorunlar_cozumler.json",
             "tr_sanayi_uzman": "data/clean/tr_sanayi_uzman.json",
             "obd_temiz_havuz": "data/clean/obd_temiz_havuz.json",
             "engines_temiz": "data/clean/engines_temiz.json",
+            "sorunlar_cozumler_tr": "data/clean/sorunlar_cozumler.json",
         },
     }
     with open(RAPOR_YOLU, "w", encoding="utf-8") as f:
         json.dump(rapor, f, ensure_ascii=False, indent=2)
 
-    print("Eğitim veri seti başarıyla oluşturuldu!")
+    print("v2 Eğitim veri seti başarıyla oluşturuldu!")
     print(json.dumps(rapor, ensure_ascii=False, indent=2))
 
 

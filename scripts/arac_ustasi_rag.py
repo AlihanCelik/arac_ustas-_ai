@@ -2,7 +2,6 @@ import argparse
 import json
 import os
 import re
-import sys
 import unicodedata
 import urllib.error
 import urllib.request
@@ -12,6 +11,17 @@ ROOT_DIR = os.path.dirname(SCRIPT_DIR)
 CLEAN_DIR = os.path.join(ROOT_DIR, "data", "clean")
 
 OBD_DESEN = re.compile(r"\b([PBCU][0-3][0-9A-F]{3})\b", re.IGNORECASE)
+HACIM_DESEN = re.compile(r"\b([0-6]\.[0-9])\b")
+
+SISTEM_PROMPT_V2 = (
+    "Sen 30 yıllık deneyime sahip uzman bir Türk oto ustası ve otomotiv teşhis asistanısın. "
+    "Sana [DOĞRULANMIŞ ...] blokları verildiyse yalnızca bu kesin bilgilere sadık kalarak yanıt ver: "
+    "1) Bağlamda 'Yola Devam: Hayır' veya 'Acil Durum: Kırmızı' yazıyorsa asla 'yola devam edebilirsin' deme. "
+    "2) Bağlamda geçmeyen hiçbir OBD-II arıza kodunu veya parça kodunu asla uydurma. "
+    "3) Yakıt-OBD uyumsuzluğu varsa uyumsuz sisteme tamir önerme, yanlış okuma/cihaz kontrolü öner. "
+    "4) Kullanıcı eksik/belirsiz bilgi verdiyse rastgele teşhis koyma, netleştirici takip soruları sor. "
+    "Her zaman akıcı, hatasız ve yapılandırılmış Türkçe ile yanıt ver."
+)
 
 TR_STOPWORDS = {
     "ve", "veya", "ile", "icin", "için", "bir", "bu", "su", "şu", "ne", "nedir",
@@ -21,6 +31,8 @@ TR_STOPWORDS = {
     "olur", "oldu", "oluyor", "cikti", "çıktı", "veriyor", "yapiyor", "yapıyor",
     "geliyor", "kodu", "kod", "ariza", "arıza", "sorun", "cozum", "çözüm",
     "riski", "kesin", "normalde", "cikabilir", "çıkabilir", "soyleniyor", "söyleniyor",
+    "almayi", "dusunuyorum", "hangi", "nelerdir", "neyi", "lazim", "gerekir", "yapmaliyim",
+    "surebilir", "miyim", "edebilir", "kadar", "sanayiye", "devam", "yola",
 }
 
 YAKIT_TR = {
@@ -67,7 +79,6 @@ class AracUstasiRAG:
         with open(os.path.join(clean_dir, "sorunlar_cozumler.json"), encoding="utf-8") as f:
             self.recalls = json.load(f)
 
-        # Hızlı marka indeksi
         self.engines_by_make = {}
         for e in self.engines:
             mk = norm(e.get("make", ""))
@@ -78,7 +89,6 @@ class AracUstasiRAG:
             mk = norm(r.get("arac", {}).get("marka", ""))
             self.recalls_by_make.setdefault(mk, []).append(r)
 
-        # Yaygın marka takma adları
         self.marka_es = {
             "vw": "volkswagen",
             "merc": "mercedes-benz",
@@ -132,6 +142,7 @@ class AracUstasiRAG:
 
         adaylar = self.engines_by_make[marka]
         yillar = [int(y) for y in re.findall(r"\b(20\d{2}|199\d)\b", s_norm)]
+        soru_hacim = set(HACIM_DESEN.findall(s_norm))
         soru_tok = kelimeler(soru)
 
         en_iyi = None
@@ -143,7 +154,6 @@ class AracUstasiRAG:
             if mdl_norm and re.search(rf"\b{re.escape(mdl_norm)}\b", s_norm):
                 skor += 10
             else:
-                # Model kelimeleri kısmi eşleşme
                 mdl_tok = kelimeler(mdl_norm)
                 ortak_m = len(mdl_tok & soru_tok)
                 if ortak_m:
@@ -151,11 +161,23 @@ class AracUstasiRAG:
                 else:
                     continue
 
-            # Motor etiketi (1.4, tsi, tdi, dci, 150 vb.)
+            # Motor hacmi sıkı kontrolü (1.5 vs 2.1 karışmasını önler)
+            if soru_hacim:
+                lbl_hacim = set(HACIM_DESEN.findall(lbl_norm))
+                if lbl_hacim & soru_hacim:
+                    skor += 12
+                elif lbl_hacim:
+                    skor -= 10
+
             lbl_tok = kelimeler(lbl_norm)
             skor += len(lbl_tok & soru_tok) * 3
 
-            # Yıl uyumu
+            # Yakıt ipucu uyumu
+            if "dizel" in s_norm or "tdi" in s_norm or "dci" in s_norm or "bluehdi" in s_norm or "multijet" in s_norm:
+                skor += 5 if e.get("fuel_category") == "diesel" else -5
+            elif "benzin" in s_norm or "tsi" in s_norm or "puretech" in s_norm or "fire" in s_norm:
+                skor += 5 if e.get("fuel_category") in ("gasoline", "lpg_cng") else -5
+
             ys = e.get("year_start") or 0
             ye = e.get("year_end") or 2026
             if yillar and ys:
@@ -173,30 +195,79 @@ class AracUstasiRAG:
     def tr_motor_ailesi_bul(self, soru, kodlar):
         s_norm = norm(soru)
         soru_tok = kelimeler(soru)
+        soru_hacim = set(HACIM_DESEN.findall(s_norm))
         sonuclar = []
+
         for m in self.tr_uzman.get("motor_aileleri", []):
             skor = 0
             kod_norm = norm(m["kod"])
-            # Motor kodu veya araç modeli eşleşmesi
-            if any(k in s_norm for k in re.findall(r"[0-9]\.[0-9]\s*(?:dci|tdi|tsi|tce|tdci|cdti|hdi|bluehdi|puretech|multijet|fire|mpi|crdi|vtec|ecoboost|valvematic|hybrid)", kod_norm)):
-                skor += 8
+            aile_hacim = set(HACIM_DESEN.findall(kod_norm))
+
+            # Motor hacmi eşleşmesi / çelişkisi (KRİTİK: 1.5 sorulunca 2.1 OM651'i eler!)
+            if soru_hacim and aile_hacim:
+                if soru_hacim & aile_hacim:
+                    skor += 14
+                else:
+                    skor -= 20
+
+            # Yakıt uyumu
+            yakit_norm = norm(m["yakit"])
+            if any(k in s_norm for k in ("dizel", "dci", "tdi", "bluehdi", "hdi", "multijet", "cdti", "crdi", "tdci")):
+                if "dizel" in yakit_norm:
+                    skor += 4
+                else:
+                    skor -= 8
+            elif any(k in s_norm for k in ("benzin", "tsi", "puretech", "tce", "fire", "lpg", "vtec")):
+                if "benzin" in yakit_norm or "lpg" in yakit_norm:
+                    skor += 4
+                elif "dizel" in yakit_norm:
+                    skor -= 8
+
+            # Spesifik motor imzaları (1.5 dci, 1.2 puretech, 1.5 bluehdi, 1.4 fire, dsg, a180d vb.)
             for arac in m["kullanan_araclar"]:
-                arac_tok = kelimeler(arac)
-                ortak = len(arac_tok & soru_tok)
-                if ortak >= 2:
-                    skor += ortak * 4
-            # Motor kodunun özel tokenları (k9k, dq200, ea288, eb2, dv5, n47, a14net, t10x)
+                arac_norm = norm(arac)
+                arac_tok = kelimeler(arac_norm)
+                ortak = arac_tok & soru_tok
+                if len(ortak) >= 2:
+                    skor += len(ortak) * 5
+                elif len(ortak) == 1:
+                    tek = next(iter(ortak))
+                    # Çok spesifik model adı (a180d, octavia, egea, t10x, duster, qashqai vb.)
+                    if tek not in self.marka_es and len(tek) >= 4:
+                        skor += 6
+
             ozel = kelimeler(kod_norm) & soru_tok
-            skor += len(ozel) * 3
+            skor += len(ozel) * 4
+
             if set(kodlar) & set(m.get("yaygin_obd_kodlari", [])):
-                skor += 3
-            if skor >= 7:
+                skor += 4
+
+            if skor >= 12:
                 sonuclar.append((skor, m))
+
         sonuclar.sort(key=lambda x: x[0], reverse=True)
-        if not sonuclar:
-            return []
-        en_yuksek = sonuclar[0][0]
-        return [m for sc, m in sonuclar[:2] if sc >= en_yuksek * 0.75]
+        return [sonuclar[0][1]] if sonuclar else []
+
+    def takip_sorusu_kontrol(self, soru, marka, kodlar):
+        """Çok kısa / belirsiz sorularda rastgele teşhis yerine takip sorusu rehberi döndürür."""
+        soru_tok = kelimeler(soru)
+        if kodlar or marka or len(soru_tok) >= 6:
+            return None
+        en_iyi = None
+        en_iyi_skor = 0
+        for t in self.tr_uzman.get("takip_sorusu_ornekleri", []):
+            ortak = len(soru_tok & kelimeler(t["soru"]))
+            if ortak > en_iyi_skor:
+                en_iyi_skor = ortak
+                en_iyi = t
+        if en_iyi and en_iyi_skor >= 1:
+            return en_iyi
+        if len(soru_tok) <= 3:
+            return {
+                "soru": soru,
+                "cevap": "Doğru teşhis koyabilmem için aracın marka, model, motor/yakıt tipi, sorunun tam olarak ne zaman ortaya çıktığı ve varsa OBD-II arıza kodunu paylaşır mısın?",
+            }
+        return None
 
     def tr_vaka_bul(self, soru, kodlar):
         soru_tok = kelimeler(soru)
@@ -206,7 +277,7 @@ class AracUstasiRAG:
             skor = 0
             ortak_kod = kod_set & set(v.get("obd_kodlari", []))
             if ortak_kod:
-                skor += 20 * len(ortak_kod)
+                skor += 25 * len(ortak_kod)
             vaka_metin = " ".join([
                 v["kategori"],
                 v["teshis_ozeti"],
@@ -218,7 +289,7 @@ class AracUstasiRAG:
             if skor >= 8:
                 sonuclar.append((skor, v))
         sonuclar.sort(key=lambda x: x[0], reverse=True)
-        return [v for _, v in sonuclar[:2]]
+        return [sonuclar[0][1]] if sonuclar else []
 
     def recall_bul(self, soru):
         s_norm = norm(soru)
@@ -233,16 +304,28 @@ class AracUstasiRAG:
                 continue
             metin_tok = kelimeler(r["sistem"] + " " + r["ariza"] + " " + r["kesin_cozum"])
             ortak = len(soru_tok & metin_tok)
-            if ortak >= 3:
+            if ortak >= 4:
                 sonuclar.append((ortak, r))
         sonuclar.sort(key=lambda x: x[0], reverse=True)
         return [r for _, r in sonuclar[:1]]
 
     def baglam_olustur(self, soru):
+        s_norm = norm(soru)
+        obd_kayitlari, tum_kodlar = self.obd_bul(soru)
+        marka = self.marka_bul(s_norm)
+
+        # 0. Çok kısa / belirsiz soru kontrolü -> Takip sorusu modu
+        takip = self.takip_sorusu_kontrol(soru, marka, tum_kodlar)
+        if takip:
+            return (
+                "[BELİRSİZ SORU — TAKİP SORUSU MODU]\n"
+                "- Kullanıcı araç, motor veya yeterli belirti bilgisi vermemiş. Kesinlikle OBD kodu veya parça uydurma.\n"
+                f"- Örnek usta yaklaşımı: {takip['cevap']}"
+            )
+
         bolumler = []
 
         # 1. Kesin OBD-II Kod Sözlüğü
-        obd_kayitlari, tum_kodlar = self.obd_bul(soru)
         if obd_kayitlari:
             satirlar = ["[DOĞRULANMIŞ OBD-II KOD VERİSİ]"]
             for o in obd_kayitlari:
@@ -262,7 +345,6 @@ class AracUstasiRAG:
                 f"- Araç: {motor['make']} {motor['model']} ({motor.get('year_start')}-{motor.get('year_end') or 'güncel'}) | Motor: {motor.get('engine_label')}",
                 f"- Yakıt Tipi: {YAKIT_TR.get(yakit, yakit)} ({motor.get('fuel_type_detail')}) | Turbo: {'Evet' if motor.get('is_turbo') else 'Hayır'} | Güç: {motor.get('power_hp')} HP | Tork: {motor.get('torque_nm')} Nm | Şanzıman: {motor.get('transmission')}",
             ]
-            # Otomatik yakıt-OBD uyumsuzluk kontrolü
             for o in obd_kayitlari:
                 ok_yakit = o["fuel_compatibility"]
                 if ok_yakit != "all" and yakit != "unknown":
@@ -270,58 +352,57 @@ class AracUstasiRAG:
                     if not uyumlu:
                         yakit_uyumsuzlugu = True
                         sat.append(
-                            f"- KRİTİK UYUMSUZLUK UYARISI: {o['code']} yalnızca {YAKIT_TR[ok_yakit]} araçlara özgüdür, ancak bu araç {YAKIT_TR[yakit]} tipindedir! Kod yanlış okunmuş veya uyumsuz OBD cihazı hatası olabilir. Kesinlikle uyumsuz yakıt sistemine (ör. benzinli araçta DPF) tamir önerme."
+                            f"- KRİTİK UYUMSUZLUK UYARISI: {o['code']} yalnızca {YAKIT_TR[ok_yakit]} araçlara özgüdür, ancak bu araç {YAKIT_TR[yakit]} tipindedir! Kod yanlış okunmuş veya uyumsuz OBD cihazı hatası olabilir. Kesinlikle {YAKIT_TR[ok_yakit]} sistemi için tamir/temizlik önerme."
                         )
                     else:
                         sat.append(f"- Yakıt-OBD Kontrolü: {o['code']} kodu bu aracın yakıt tipiyle ({YAKIT_TR[yakit]}) uyumludur.")
             bolumler.append("\n".join(sat))
 
-        # Yakıt-OBD uyumsuzluğu varsa alakasız tamir vakalarını/bültenleri bağlama koyma
         if yakit_uyumsuzlugu:
             return "\n\n".join(bolumler)
 
-        # 3. Türkiye Ortak Motor Ailesi Bilgisi
+        # 3. Türkiye Ortak Motor Ailesi Bilgisi (sadece en iyi 1 eşleşme)
         motor_aileleri = self.tr_motor_ailesi_bul(soru, tum_kodlar)
         if motor_aileleri:
-            sat = ["[TÜRKİYE ORTAK MOTOR AİLESİ BİLGİSİ]"]
-            for m in motor_aileleri:
-                sat.append(f"- Aile: {m['kod']} ({m['yakit']})")
-                sat.append(f"  Ortak Araçlar: {', '.join(m['kullanan_araclar'])}")
-                sat.append(f"  Kronikler: {' ; '.join(m['kronik_noktalar'])}")
-                sat.append(f"  Kritik Bakım: {m['kritik_bakim']}")
+            m = motor_aileleri[0]
+            sat = [
+                "[TÜRKİYE ORTAK MOTOR AİLESİ BİLGİSİ]",
+                f"- Aile: {m['kod']} ({m['yakit']})",
+                f"- Ortak Araçlar: {', '.join(m['kullanan_araclar'])}",
+                f"- Kronikler: {' ; '.join(m['kronik_noktalar'])}",
+                f"- Kritik Bakım: {m['kritik_bakim']}",
+            ]
             bolumler.append("\n".join(sat))
 
-        # 4. Türkiye Günlük Sanayi Vaka Çözümü
+        # 4. Türkiye Günlük Sanayi Vaka Çözümü (sadece en iyi 1 eşleşme)
         vakalar = self.tr_vaka_bul(soru, tum_kodlar)
         if vakalar:
-            sat = ["[DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ]"]
-            for v in vakalar:
-                sat.append(f"- Sistem: {v['kategori']} | Acil Durum: {v['acil_durum']} | Yola Devam: {'Evet (sakin sürüş)' if v['yola_devam'] else 'Hayır'}")
-                sat.append(f"  Teşhis: {v['teshis_ozeti']}")
-                sat.append(f"  Olası Nedenler: {' ; '.join(v['olasi_nedenler'])}")
-                sat.append(f"  Kontrol/Çözüm: {' | '.join(v['cozum_adimlari'])}")
-                sat.append(f"  Usta Notu: {v['usta_notu']}")
+            v = vakalar[0]
+            sat = [
+                "[DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ]",
+                f"- Sistem: {v['kategori']} | Acil Durum: {v['acil_durum']} | Yola Devam: {'Evet (sakin sürüşle servise kadar)' if v['yola_devam'] else 'Hayır — aracı sürmeyin / çekici çağırın'}",
+                f"- Teşhis: {v['teshis_ozeti']}",
+                f"- Olası Nedenler: {' ; '.join(v['olasi_nedenler'])}",
+                f"- Kontrol ve Çözüm Adımları: {' | '.join(v['cozum_adimlari'])}",
+                f"- Usta Notu: {v['usta_notu']}",
+            ]
             bolumler.append("\n".join(sat))
 
-        # 5. Eşleşen Fabrika Geri Çağırma / Çözüm Kayıtları
-        recalls = self.recall_bul(soru)
-        if recalls:
-            sat = ["[İLGİLİ GERİ ÇAĞIRMA / SERVİS BÜLTENİ]"]
-            for r in recalls:
+        # 5. Yalnızca TR vaka eşleşmediyse ilgili fabrika geri çağırma kaydı ekle
+        if not vakalar:
+            recalls = self.recall_bul(soru)
+            if recalls:
+                r = recalls[0]
                 a = r["arac"]
-                sat.append(f"- {a['yil']} {a['marka']} {a['model']} ({r['sistem']}): {r['ariza'][:220]} -> Çözüm: {r['kesin_cozum'][:220]}")
-            bolumler.append("\n".join(sat))
+                bolumler.append(
+                    "[İLGİLİ GERİ ÇAĞIRMA / SERVİS BÜLTENİ]\n"
+                    f"- {a['yil']} {a['marka']} {a['model']} ({r['sistem']}): {r['ariza'][:220]} -> Çözüm: {r['kesin_cozum'][:220]}"
+                )
 
         return "\n\n".join(bolumler)
 
 
 def ollama_sor(model_adi, soru, baglam, ollama_url="http://localhost:11434"):
-    sistem = (
-        "Sen 30 yıllık deneyime sahip uzman bir Türk oto ustası ve otomotiv teşhis asistanısın. "
-        "Aşağıdaki [DOĞRULANMIŞ ...] blokları veritabanından çekilmiş KESİN gerçeklerdir. "
-        "OBD kod tanımı, yakıt uyumluluğu ve teknik çözüm adımlarında MUTLAKA bu doğrulanmış verilere sadık kal; "
-        "kesinlikle kod tanımı veya modül adı uydurma. Yanıtını her zaman akıcı, net ve yapılandırılmış Türkçe ile ver."
-    )
     if baglam:
         kullanici_icerigi = f"DOĞRULANMIŞ BİLGİ BANKASI BAĞLAMI:\n{baglam}\n\nKULLANICI SORUSU:\n{soru}"
     else:
@@ -330,9 +411,9 @@ def ollama_sor(model_adi, soru, baglam, ollama_url="http://localhost:11434"):
     payload = json.dumps({
         "model": model_adi,
         "stream": False,
-        "options": {"temperature": 0.2},
+        "options": {"temperature": 0.15, "repeat_penalty": 1.12},
         "messages": [
-            {"role": "system", "content": sistem},
+            {"role": "system", "content": SISTEM_PROMPT_V2},
             {"role": "user", "content": kullanici_icerigi},
         ],
     }).encode("utf-8")
@@ -350,7 +431,7 @@ def ollama_sor(model_adi, soru, baglam, ollama_url="http://localhost:11434"):
     except urllib.error.URLError as e:
         raise RuntimeError(
             f"Ollama'ya bağlanılamadı ({ollama_url}). Önce Ollama'yı açıp modelini çalıştır:\n"
-            f"  ollama run {model_adi}\nDetay: {e}"
+            f"  brew services start ollama\nDetay: {e}"
         )
 
 
@@ -363,7 +444,7 @@ def main():
     )
     parser.add_argument("--ollama-url", default="http://localhost:11434")
     parser.add_argument("--sadece-baglam", action="store_true", help="Ollama çağırmadan yalnızca bulunan RAG bağlamını gösterir")
-    parser.add_argument("--test", action="store_true", help="4 örnek soruyla RAG aramasını test eder")
+    parser.add_argument("--test", action="store_true", help="8 gerçekçi senaryoyla RAG + model testi çalıştırır")
     args = parser.parse_args()
 
     rag = AracUstasiRAG()
@@ -375,10 +456,14 @@ def main():
 
     if args.test:
         test_sorulari = [
-            "2018 Volkswagen Golf 1.4 TSI (150 HP) aracında P2002 arıza kodu göründüğü söyleniyor. Bu kod bu araçta normalde çıkabilir mi?",
-            "Arıza tespit cihazında P0299 OBD-II kodu çıktı. Bu kodun tanımı, kapsamı ve yakıt uyumluluğu nedir?",
-            "2016 Volkswagen Passat 1.6 TDI DSG aracımda kalkışlarda 1-2. viteste titreme ve P17BF uyarısı var. Riski ve kesin çözümü nedir?",
-            "Mercedes-Benz A180d 1.5 dizel motoru hangi ortak motor ailesidir ve kronik sorunları nelerdir?",
+            "2018 Volkswagen Golf 1.4 TSI (150 HP) aracımda P2002 arıza kodu çıktı, DPF temizletmem mi lazım?",
+            "Mercedes-Benz A180d 1.5 dizel almayı düşünüyorum, bu araçta hangi motor var ve kronik sorunları nelerdir?",
+            "Fiat Egea 1.4 Fire LPG'li aracım sabahları ilk marşta çok geç çalışıyor ve boğuluyor ama gün içinde tek marşta alıyor. Neden olur, neyi test etmeliyim?",
+            "Peugeot 2008 1.2 PureTech aracımda motor yağ basıncı arızası yandı ve fren pedalı sertleşti, sanayiye kadar sürebilir miyim?",
+            "Citroen C5 Aircross 1.5 BlueHDi aracımda 700 km sonra motor çalışmayacak uyarısı ve P20E8 kodu çıktı, kesin çözümü nedir?",
+            "2016 Skoda Octavia 1.6 TDI DSG aracımda vites göstergesi yanıp sönüyor ve P17BF arızası var, yola devam edebilir miyim?",
+            "Arabam titriyor neyi var?",
+            "2019 Hyundai Tucson manuel aracımda debriyaj pedalı yarıda kalıyor ve 1. vitese zor geçiyor, hidrolik merkez mi yoksa baskı balata mı arızalıdır?",
         ]
         for s in test_sorulari:
             print("\n" + "=" * 75)

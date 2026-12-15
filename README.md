@@ -19,7 +19,7 @@
 ![](https://img.shields.io/badge/Motor_Verisi-30.904-0EA5E9?style=flat-square)
 ![](https://img.shields.io/badge/OBD--II_Kodu-3.103-F59E0B?style=flat-square)
 ![](https://img.shields.io/badge/Çözümlü_Arıza-6.726-8B5CF6?style=flat-square)
-![](https://img.shields.io/badge/Eğitim_Örneği-10.745-EC4899?style=flat-square)
+![](https://img.shields.io/badge/v2_Eğitim_Seti-1.453_(%25100_TR_RAG)-EC4899?style=flat-square)
 ![](https://img.shields.io/badge/Veri_Sızıntısı-0%25-22C55E?style=flat-square)
 
 </div>
@@ -44,7 +44,7 @@ flowchart LR
         direction TB
         D1["OBD-II Havuzu\n3.103 Kod + Yakıt Uyumu"]
         D2["Motor Veritabanı\n30.904 Motor + Turbo"]
-        D3["TR Sanayi Uzman\n16 Motor Ailesi · 26 Vaka"]
+        D3["TR Sanayi Uzman\n16 Motor Ailesi · 38 Vaka"]
         D4["Servis & Geri Çağırma\n6.726 Çözümlü Kayıt"]
     end
 
@@ -128,7 +128,7 @@ ollama pull hf.co/AlihanCelik/arac-ustasi-ai:Q4_K_M
 # 3. RAG destekli Araç Ustası AI sohbetini başlatın
 python3 scripts/arac_ustasi_rag.py
 
-# (Opsiyonel) 4 hazır senaryo ile otomatik doğrulama testi
+# (Opsiyonel) 8 hazır senaryo ile otomatik doğrulama testi
 python3 scripts/arac_ustasi_rag.py --test
 ```
 
@@ -139,10 +139,10 @@ python3 scripts/arac_ustasi_rag.py --test
 | Kaynak Dosya | Tür | Kapsam | Boyut | Açıklama |
 |---|---|---:|---:|---|
 | [`data/clean/sorunlar_cozumler.json`](data/clean/sorunlar_cozumler.json) | ![](https://img.shields.io/badge/Arıza_%2B_Çözüm-8B5CF6?style=flat-square) | `6.726` kayıt | ~5,8 MB | 2000–2026 binek araçlara filtrelenmiş, tekilleştirilmiş arıza, risk ve servis çözümleri |
-| [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | ![](https://img.shields.io/badge/TR_Uzman-EC4899?style=flat-square) | `16` motor · `26` vaka · `8` takip | ~69 KB | %100 anadili Türkçe ortak motor aileleri, günlük sanayi vakaları ve takip soruları |
+| [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | ![](https://img.shields.io/badge/TR_Uzman-EC4899?style=flat-square) | `16` motor · `38` vaka · `10` takip | ~92 KB | %100 anadili Türkçe ortak motor aileleri, günlük sanayi vakaları ve takip soruları |
 | [`data/clean/obd_temiz_havuz.json`](data/clean/obd_temiz_havuz.json) | ![](https://img.shields.io/badge/OBD--II-F59E0B?style=flat-square) | `3.103` kod | ~515 KB | `generic` (`911`) & üreticiye özel (`2.192`) kodlar + doğrulanmış yakıt uyumu |
 | [`data/clean/engines_temiz.json`](data/clean/engines_temiz.json) | ![](https://img.shields.io/badge/Motor_Teknik-0EA5E9?style=flat-square) | `30.904` motor | ~16,9 MB | Normalize yakıt kategorisi, `is_turbo`, HP/Nm, cc, şanzıman ve tüketim verileri |
-| [`data/training/train.jsonl`](data/training/train.jsonl) / [`val.jsonl`](data/training/val.jsonl) | ![](https://img.shields.io/badge/ChatML-10B981?style=flat-square) | `9.668` / `1.077` | ~10,8 MB | Unsloth / TRL / Axolotl / OpenAI uyumlu saf ChatML `messages` eğitim seti |
+| [`data/training/train.jsonl`](data/training/train.jsonl) / [`val.jsonl`](data/training/val.jsonl) | ![](https://img.shields.io/badge/ChatML_v2-10B981?style=flat-square) | `1.303` / `150` | ~3,0 MB | %100 Türkçe, RAG-bağlamlı, sıfır sızıntılı Unsloth / TRL ChatML eğitim seti |
 
 ---
 

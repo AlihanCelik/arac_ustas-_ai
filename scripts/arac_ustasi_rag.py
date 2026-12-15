@@ -178,6 +178,13 @@ class AracUstasiRAG:
             elif "benzin" in s_norm or "tsi" in s_norm or "puretech" in s_norm or "fire" in s_norm:
                 skor += 5 if e.get("fuel_category") in ("gasoline", "lpg_cng") else -5
 
+            # Şanzıman ipucu uyumu (DSG / otomatik vs manuel)
+            trans_norm = norm(e.get("transmission", ""))
+            if any(k in s_norm for k in ("dsg", "edc", "dct", "otomatik", "eat6", "eat8", "cvt", "powershift")):
+                skor += 6 if ("auto" in trans_norm or "dct" in trans_norm or "cvt" in trans_norm) else -4
+            elif "manuel" in s_norm:
+                skor += 6 if "manual" in trans_norm else -4
+
             ys = e.get("year_start") or 0
             ye = e.get("year_end") or 2026
             if yillar and ys:
@@ -411,7 +418,7 @@ def ollama_sor(model_adi, soru, baglam, ollama_url="http://localhost:11434"):
     payload = json.dumps({
         "model": model_adi,
         "stream": False,
-        "options": {"temperature": 0.15, "repeat_penalty": 1.12},
+        "options": {"temperature": 0.1, "repeat_penalty": 1.0, "num_predict": 768},
         "messages": [
             {"role": "system", "content": SISTEM_PROMPT_V2},
             {"role": "user", "content": kullanici_icerigi},

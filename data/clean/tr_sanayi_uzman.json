@@ -404,6 +404,42 @@
         "P0300",
         "P0299"
       ]
+    },
+    {
+      "kod": "Tofaş / Fiat 1.6 Karbüratörlü & i.e. (Düz / Slx / Tempra Motor)",
+      "yakit": "Benzin / Karbüratörlü-Tek Nokta LPG",
+      "kullanan_araclar": [
+        "Tofaş Şahin / Doğan / Doğan SLX / Kartal",
+        "Fiat Tempra / Tipo / Uno 1.4-1.6 S-SX-i.e.",
+        "Fiat Palio / Siena 1.4-1.6 (1998-2004)"
+      ],
+      "kronik_noktalar": [
+        "Karbüratörlü LPG'de hava filtresi kazanına patlatma (avans ayarı, buji/buji kablosu, tevzi makarası ve distribütör kapağı eskimesi)",
+        "Yazın dur-kalk trafikte 92°C radyatör fan müşürü arızası ve hararet yükselmesi (kışın açık termostatla kaloriferin ısıtmaması)",
+        "Mekanik benzin otomatiği diyafram yırtılması (karterdeki motor yağına benzin karışması veya benzinde çalışmama)",
+        "Eski elektrik tesisatında şasi zayıflığı, şarj dinamosu konjektör arızası ve sigorta tablası erimesi"
+      ],
+      "kritik_bakim": "20W-50 yerine motor sağlığına göre 10W-40 / 15W-40 yağ kullanılmalı; buji, buji kablosu, distribütör kapağı ve tevzi makarası düzenli yenilenmeli, soğutma sistemine mutlaka antifriz konulmalıdır.",
+      "yaygin_obd_kodlari": []
+    },
+    {
+      "kod": "1990-2002 Türkiye Efsane Klasik Benzin/LPG Motorlar",
+      "yakit": "Benzin / LPG (Atmosferik)",
+      "kullanan_araclar": [
+        "Renault 9 Broadway / Spring / Fairway / 12 Toros / 19 Europa",
+        "Toyota Corolla 1.3-1.6 AE101 Efsane Kasa (1993-1998)",
+        "Honda Civic 1.4 iS / 1.6 iES (1996-2001)",
+        "Opel Astra F / Vectra A-B 1.6-2.0 Ecotec",
+        "Volkswagen Golf 3-4 / Passat B4-B5 / Polo 6N (1994-2002)"
+      ],
+      "kronik_noktalar": [
+        "Distribütör içi ateşleme modülü (komütatör) ve ateşleme bobini ısındığında yolda aniden stop etme, soğuyunca tekrar çalışma",
+        "Step (rölanti) motoru ve gaz kelebeği kirlenmesine bağlı boşa atınca devir düşüp stop etme",
+        "Eski tip tek nokta/karbüratörlü LPG mikser ayarı bozulması, patlatma ve vakum hortumu çatlakları",
+        "2000 öncesi araçların çoğunda standart OBD-II soketi bulunmaması (OBD-I / mekanik ve avometre teşhisi gerekir)"
+      ],
+      "kritik_bakim": "25+ yıllık araçlarda tüm yakıt hortumları (yangın riskine karşı!), soğutma hortumları, triger kayışı (yaş nedeniyle 5 yılda bir) ve fren hortumları mutlaka kontrol edilip yenilenmelidir.",
+      "yaygin_obd_kodlari": []
     }
   ],
   "sanayi_vakalari": [
@@ -2158,6 +2194,146 @@
         "AdBlue veya EGR arızasında önce enjektör temizliği, sensör ölçümü ve revizyon gibi ekonomik yasal çözümler uygulanmalıdır"
       ],
       "usta_notu": "Ucuz yazılım iptallerinde arıza kodlarının tamamını siliyorlar; yarın motorun yağ basıncı düşse veya turbo aşırı bassın ekranda ışık bile yanmıyor. Önce kök sebebi bulup onarmak her zaman en doğrusudur."
+    },
+    {
+      "id": "karburator_mikser_lpg_patlatma",
+      "kategori": "Yakıt Sistemi ve Enjeksiyon",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [],
+      "sorular": [
+        "1997 Tofaş Doğan SLX / Renault Broadway karbüratörlü LPG'li aracım gaza basınca 'pat' diye hava filtresinden patlatma yapıyor, sebebi nedir?",
+        "Eski kasa LPG'li araçta (Tempra / Corolla AE101 / Opel Astra F) patlatma sorunu nasıl kesin çözülür?"
+      ],
+      "teshis_ozeti": "Karbüratörlü/tek nokta LPG sisteminde ateşleme zayıflığı (buji, kablo, distribütör) veya fakir gaz/avans ayarı nedeniyle emme manifolduna geri ateşleme (patlatma).",
+      "olasi_nedenler": [
+        "Buji tırnak aralığının açılması, çatlak buji kabloları, oksitli distribütör kapağı veya tevzi makarası (en sık sebep ateşlemedir)",
+        "Distribütör ateşleme avans ayarının çok geri veya ileri kaçması",
+        "LPG mikser ayarının aşırı fakir olması veya emme manifoldu/karbüratör alt takozundan dışarıdan hava alması",
+        "Emme subaplarının ayarsız/sıkı kalması"
+      ],
+      "cozum_adimlari": [
+        "Patlatma LPG'den değil %80 ateşlemeden çıkar: Önce bujiler (LPG uyumlu / 0.7 mm tırnak aralığı), buji kabloları, distribütör kapağı ve tevzi makarası yenilenmelidir",
+        "Karbüratör alt flanş takozu ve tüm vakum hortumları hava kaçağına karşı kontrol edilmelidir",
+        "Stroboskop tabancası ile distribütör avans ayarı yapılıp ardından LPG regülatöründen egzoz gazı/rolanti-yük ayarı yapılmalıdır"
+      ],
+      "usta_notu": "Karbüratörlü LPG'de patlatma olunca sürekli gaz ayarıyla oynama; buji + kablo + tevzi makarasını yenilemeden yapılan hiçbir gaz ayarı tutmaz ve plastik hava filtresi kazanını parçalar."
+    },
+    {
+      "id": "distributor_tevzi_makarasi_atesleme",
+      "kategori": "Elektrik, Akü ve Beyin Sistemleri",
+      "acil_durum": "Sarı",
+      "yola_devam": false,
+      "obd_kodlari": [],
+      "sorular": [
+        "1995 model aracım giderken motor ısınınca aniden stop ediyor, 20-30 dakika soğuyunca tekrar çalışıyor. Distribütör ateşleme modülü mü bozuk?",
+        "2000 öncesi eski model aracımda marş dönüyor ama bujilere kıvılcım gelmiyor, sırayla neye bakılır?"
+      ],
+      "teshis_ozeti": "Distribütörlü eski tip araçlarda elektronik ateşleme modülü (komütatör), Hall/endüktif sensör veya ateşleme bobininin ısındığında kıvılcımı kesmesi.",
+      "olasi_nedenler": [
+        "Distribütör içindeki/yanındaki elektronik ateşleme modülünün (komütatör) ısınınca açık devreye düşmesi",
+        "Yağlı/kuru tip ateşleme bobininin sargı kısa devresi nedeniyle ısınınca zayıflaması",
+        "Distribütör kapağında kılcal çatlak/nemlenme veya tevzi makarası kömürünün bitmesi",
+        "Krank/distribütör okuyucu manyetik kaptörünün arızalanması"
+      ],
+      "cozum_adimlari": [
+        "Stop ettiği an buji kablosundan biri sökülüp blok şasisine 5 mm yaklaştırılarak marş basılır: Kıvılcım yoksa sorun %100 ateşleme hattındadır",
+        "Ateşleme bobinine kontak açıkken +12V gelip gelmediği kontrol lambasıyla doğrulanmalıdır",
+        "12V var ama çıkış yoksa distribütör ateşleme modülü (termal macun sürülerek!) ve ateşleme bobini test edilip yenilenmelidir"
+      ],
+      "usta_notu": "Eski model araçlarda ısınıp stop etme ve yarım saat sonra çalışma vakalarının neredeyse tamamı distribütör içindeki ateşleme modülü veya bobindir. Modülü takarken altına mutlaka ısı iletken macun sürdür."
+    },
+    {
+      "id": "eski_arac_fan_musuru_hararet",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [],
+      "sorular": [
+        "1996 Şahin / Broadway / Corolla aracımda trafikte hararet 100 dereceye çıkıyor ama radyatör fanı açmıyor, yola devam edebilir miyim?",
+        "2000 öncesi araçlarda yazlık düşük dereceli fan müşürü takmak doğru mu?"
+      ],
+      "teshis_ozeti": "Radyatör üzerindeki termik fan müşürü, fan rölesi/sigortası veya radyatör fan motoru arızasına bağlı trafikte hararet.",
+      "olasi_nedenler": [
+        "Radyatör alt/yan tarafındaki 2 veya 3 pinli fan müşürünün bozulup fanı devreye sokmaması",
+        "Fan rölesinin veya fan motoru soketinin eriyip temassızlık yapması",
+        "Yıllarca musluk suyu kullanımı yüzünden radyatör peteklerinin kireç ve pasla tıkanması (müşüre sıcak su ulaşmaz)",
+        "Termostatın kapalı kalması veya soğutma sisteminde hava olması"
+      ],
+      "cozum_adimlari": [
+        "Hararet kırmızıya yaklaşıyorsa motor hemen stop edilmelidir (yola devam etmek silindir kapak contasını yakar)",
+        "Acil test: Radyatör üzerindeki fan müşürü soketi çıkarılıp iki ucu kablo/ataşla kısa devre yapılır — fan çalışıyorsa fan motoru ve röle sağlam, FAN MÜŞÜRÜ bozuktur",
+        "Fan hiç dönmüyorsa fan sigortası, rölesi ve fan motoru doğrudan 12V ile test edilmeli; kireçli radyatör şişletilmeli veya yenilenip antifrizle doldurulmalıdır"
+      ],
+      "usta_notu": "Eski araçta 'su koyduk antifriz gerekmez' demek radyatörü ve blok tapalarını çürütür. Musluk suyu yerine organik/klasik uygun antifriz + saf su kullan; fan müşürü bozuksa 200 liralık parça için motoru yakma."
+    },
+    {
+      "id": "mekanik_benzin_otomatigi_karburator",
+      "kategori": "Yakıt Sistemi ve Enjeksiyon",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [],
+      "sorular": [
+        "Karbüratörlü eski aracım LPG'de çalışıyor ama benzine alınca hiç çalışmıyor (veya motor yağ çubuğunda seviye yükselmiş, benzin kokuyor). Sebebi nedir?",
+        "Tofaş / Renault 9-12 mekanik benzin otomatiği arızası nasıl anlaşılır?"
+      ],
+      "teshis_ozeti": "Motor bloğuna bağlı mekanik benzin otomatiği (pompası) diyaframının yırtılması, benzin kesici selenoid arızası veya karbüratör şamandırasının kuruması.",
+      "olasi_nedenler": [
+        "Sürekli LPG'de kullanıldığı için kuru kalan mekanik benzin otomatiği diyaframının çatlayıp yırtılması (yırtık diyaframdan motor bloğunun içine benzin sızar ve motor yağını inceltir!)",
+        "LPG düğmesiyle çalışan elektrikli benzin kesici selenoid valfinin sıkışması",
+        "Karbüratör içindeki şamandıra iğnesinin yapışması veya benzin hortumlarının kuruyup çatlayarak benzin damlatması (YANGIN RİSKİ!)"
+      ],
+      "cozum_adimlari": [
+        "Yağ çubuğunu çekip koklayın: Yağ seviyesi yükselmiş ve keskin benzin kokuyorsa motoru KESİNLİKLE ÇALIŞTIRMAYIN (incelen yağ anında yatak sardırır)",
+        "Motor etrafındaki tüm kauçuk benzin hortumları çatlak ve sızıntıya karşı kontrol edilmelidir (sıcak egzoza damlayan benzin aracı yakar)",
+        "Yırtık benzin otomatiği + benzin filtresi + sertleşmiş yakıt hortumları yenilenmeli, yağa benzin karıştıysa motor yağı ve yağ filtresi mutlaka değiştirilmelidir"
+      ],
+      "usta_notu": "Karbüratörlü LPG'li aracı haftada 1 kez birkaç kilometre benzinde sür ki karbüratör contaları ve benzin otomatiği diyaframı kuruyup çatlamasın. Motor içi benzin hortumlarını 2 yılda bir mutlaka yenile!"
+    },
+    {
+      "id": "eski_arac_obd1_ariza_tespit",
+      "kategori": "Elektrik, Akü ve Beyin Sistemleri",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [],
+      "sorular": [
+        "1998 model aracıma ucuz ELM327 OBD-II cihazı taktım ama bağlanmıyor, arıza kodunu nasıl okuyabilirim?",
+        "2000 öncesi araçlarda OBD-II soketi var mı, arıza tespiti nasıl yapılır?"
+      ],
+      "teshis_ozeti": "2001 öncesi (özellikle Avrupa/Türkiye pazarı) birçok araçta standart OBD-II protokolü bulunmaması — marka özel OBD-I soketi veya klasik elektriksel/mekanik ölçüm gerekliliği.",
+      "olasi_nedenler": [
+        "Avrupa'da benzinli araçlarda zorunlu OBD-II (EOBD) 2001'de, dizellerde 2004'te standart hâline geldi; 1990'lar araçlarında 16 pin soket olsa bile çoğu standart ELM327 protokolünü desteklemez",
+        "Honda 2-pin, Toyota 17-pin/TE1-E1, BMW 20-pin yuvarlak, Mercedes 38-pin, Opel 10-pin, Fiat/Alfa 3-pin gibi üreticiye özel eski soket kullanımı"
+      ],
+      "cozum_adimlari": [
+        "Araç 2000 öncesi ise önce üreticiye özel arıza okuma soketi/adaptörü (ör. Fiat 3-pin, BMW 20-pin, Opel 10-pin) veya bazı Japon araçlarında (Corolla AE101, Civic iES) arıza ışığı yanıp sönme (flash code) yöntemi kullanılmalıdır",
+        "Karbüratörlü araçlarda motor beyni yoktur; teşhis doğrudan kompresyon saati, vakum saati, avometre, avans tabancası ve yakıt basınç manometresiyle yapılır",
+        "Aracın tam marka, model, yıl ve belirtisini yazarsan OBD cihazı olmadan adım adım mekanik/elektrik kontrol sırasını çıkarabiliriz"
+      ],
+      "usta_notu": "1996-2000 model araca ELM327 bağlanmıyor diye 'beyin arızalı' sanma! O yıllardaki çoğu Avrupa aracında standart OBD-II protokolü zaten yoktur."
+    },
+    {
+      "id": "eski_arac_direksiyon_hidrolik_pompa",
+      "kategori": "Direksiyon, Süspansiyon ve Rot-Balans",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [],
+      "sorular": [
+        "1999 model hidrolik direksiyonlu aracımda direksiyonu tam sağa sola çevirince inleme/uğultu sesi geliyor ve direksiyon sertleşti. Ne yapmalıyım?",
+        "Hidrolik direksiyon yağı eksiliyor ve altından kırmızı yağ damlıyor, kutu mu pompa mı arızalı?"
+      ],
+      "teshis_ozeti": "Hidrolik direksiyon sisteminde ATF yağ eksilmesi, direksiyon kutusu keçelerinden veya basınç hortumundan kaçak ya da hidrolik pompa aşınması.",
+      "olasi_nedenler": [
+        "Direksiyon kutusu körükleri içindeki yağ keçelerinin patlayıp hidrolik yağı boşaltması",
+        "Yüksek basınçlı direksiyon hortumu rakorundan sızıntı yapması ve sistemin hava emip köpürmesi (tam turda yüksek uğultu)",
+        "Yağsız çalışan hidrolik direksiyon pompasının paletlerinin aşınması veya V kayışının gevşemesi"
+      ],
+      "cozum_adimlari": [
+        "Önce kaputu açıp direksiyon hidrolik kabındaki yağ seviyesini ve köpürme olup olmadığını kontrol edin (eksikse üreticiye uygun ATF Dexron II/III veya yeşil CHF sıvı tamamlayın)",
+        "Lifte kaldırılıp direksiyon kutusu körükleri (sıkınca yağ akıyor mu?) ve yüksek basınç hortumları incelenmelidir",
+        "Kaçak hortumdaysa hortum yenilenmeli, kutu keçelerindeyse direksiyon kutusu revize edilmeli ve yağ tamamen yenilenerek direksiyon sağ-sol tam turlarla havası alınmalıdır"
+      ],
+      "usta_notu": "Hidrolik direksiyonu park ederken son dayanma noktasında (tam turda) 5 saniyeden fazla zorlayarak tutma; basınç 100 bar'a vurur ve keçeleri/pompayı patlatır."
     }
   ],
   "takip_sorusu_ornekleri": [

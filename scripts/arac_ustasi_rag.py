@@ -146,7 +146,7 @@ class AracUstasiRAG:
             return None
 
         adaylar = self.engines_by_make[marka]
-        yillar = [int(y) for y in re.findall(r"\b(20\d{2}|199\d)\b", s_norm)]
+        yillar = [int(y) for y in re.findall(r"\b(20\d{2}|19[89]\d)\b", s_norm)]
         soru_hacim = set(HACIM_DESEN.findall(s_norm))
         soru_tok = kelimeler(soru)
 

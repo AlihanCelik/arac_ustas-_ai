@@ -330,11 +330,12 @@ def gorev_tr_rag_obd_uyum(engines, obd_listesi, rng, hedef_adet=600):
                 ],
             ),
         ])
+        tr_tanim = f"\n**Türkçe Karşılığı:** {kod['description_tr']}" if kod.get("description_tr") else ""
         cevap = (
             f"**Uyumluluk:** Evet, uyumludur.\n"
             f"**Araç ve Yakıt Tipi:** {arac['year_start']} {arac['make']} {arac['model']} — {YAKIT_TR[arac_yakit]} ({arac.get('fuel_type_detail') or YAKIT_TR[arac_yakit]})\n"
             f"**OBD-II Kodu:** {kod['code']} ({YAKIT_TR[kod['fuel_compatibility']]})\n"
-            f"**Kesin SAE/OBD Tanımı:** {kod['description_en']}\n"
+            f"**Kesin SAE/OBD Tanımı:** {kod['description_en']}{tr_tanim}\n"
             f"**Değerlendirme:** {kod['code']} kodu {YAKIT_TR[arac_yakit].lower()} motor sistemleriyle doğrudan uyumludur. "
             f"Parça değiştirmeden önce OBD cihazından ilgili sensör/sistemin canlı verileri ve tesisat/bağlantıları kontrol edilmelidir."
         )
@@ -436,11 +437,12 @@ def gorev_tr_rag_obd_tanim(obd_listesi, obd_map, rng, hedef_adet=300):
         soru = rng.choice(soru_kaliplari).format(code=code)
         baglam = obd_blogu_olustur([o])
 
+        tr_tanim = f"\n**Türkçe Karşılığı:** {o['description_tr']}" if o.get("description_tr") else ""
         cevap = (
             f"**OBD-II Kodu:** {code}\n"
             f"**Kod Tipi:** {tip_tr}\n"
             f"**Yakıt Uyumluluğu:** {yakit_tr}\n"
-            f"**Kesin SAE/OBD Tanımı:** {o['description_en']}\n"
+            f"**Kesin SAE/OBD Tanımı:** {o['description_en']}{tr_tanim}\n"
             f"**Kontrol Tavsiyesi:** Yalnızca koda bakarak parça değiştirmeyin; aracın marka/motor bilgisiyle birlikte "
             f"OBD cihazından canlı sensör verilerini, soket/kablo tesisatını ve ilgili mekanik bileşeni kontrol ettirin."
         )
@@ -456,10 +458,10 @@ def gorev_tr_rag_obd_tanim(obd_listesi, obd_map, rng, hedef_adet=300):
 
 
 def gorev_tr_rag_motor_teknik(engines, rng, hedef_adet=500):
-    """RAG bağlamlı araç-motor teknik özellik özeti (%100 Türkçe)."""
+    """RAG bağlamlı araç-motor teknik özellik özeti (1990-2026 arası %100 Türkçe)."""
     adaylar = [
         e for e in engines
-        if (e.get("year_start") or 0) >= 2005
+        if (e.get("year_start") or 0) >= 1990
         and e.get("engine_label")
         and e.get("power_hp")
         and e.get("fuel_category") != "unknown"
@@ -703,7 +705,7 @@ def main():
     ) / len(tum_ornekler)
 
     rapor = {
-        "versiyon": "v2 (100% Türkçe + RAG-Grounded Fine-Tuning)",
+        "versiyon": "v3 (%100 Türkçe + RAG-Grounded + TR OBD-II + TR Servis Bültenleri + 2000 Öncesi Klasikler)",
         "format": "ChatML messages (Qwen2.5 / Unsloth / TRL uyumlu)",
         "toplam_ornek": len(tum_ornekler),
         "train_sayisi": len(train),
@@ -715,12 +717,12 @@ def main():
         "val_gorev_dagilimi": dict(Counter(x["_meta"]["task"] for x in val)),
         "train_dil_dagilimi": dict(Counter(x["_meta"]["lang"] for x in train)),
         "val_dil_dagilimi": dict(Counter(x["_meta"]["lang"] for x in val)),
-        "not": "İngilizce NHTSA geri çağırma kayıtları (6.726) ve tam OBD sözlüğü (3.103) fine-tuning yerine çalışma zamanı RAG motorunda kullanılır.",
+        "not": "3.105 Türkçe OBD-II kodu, 20 motor ailesi, 74 TR sanayi vakası (2000 öncesi dahil), 1990-2026 motorlar ve Gemini ile Türkçeleştirilmiş TR geri çağırmalarından üretilmiştir.",
         "kaynaklar": {
             "tr_sanayi_uzman": "data/clean/tr_sanayi_uzman.json",
             "obd_temiz_havuz": "data/clean/obd_temiz_havuz.json",
+            "sorunlar_cozumler_tr": "data/clean/sorunlar_cozumler_tr.json",
             "engines_temiz": "data/clean/engines_temiz.json",
-            "sorunlar_cozumler_tr": "data/clean/sorunlar_cozumler.json",
         },
     }
     with open(RAPOR_YOLU, "w", encoding="utf-8") as f:

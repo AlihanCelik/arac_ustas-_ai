@@ -117,7 +117,7 @@ def tr_uygun_recall_filtrele(kayitlar, min_yil=2005):
     return secilen
 
 
-def gemini_json_cagir(api_key, model, sistem_talimati, kullanici_icerigi, max_deneme=5):
+def gemini_json_cagir(api_key, model, sistem_talimati, kullanici_icerigi, max_deneme=12):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     payload = json.dumps({
         "systemInstruction": {"parts": [{"text": sistem_talimati}]},
@@ -143,8 +143,8 @@ def gemini_json_cagir(api_key, model, sistem_talimati, kullanici_icerigi, max_de
         except urllib.error.HTTPError as e:
             govde = e.read().decode("utf-8", errors="ignore")[:300]
             if e.code in (429, 500, 503) and deneme < max_deneme:
-                bekle = min(60, 5 * (2 ** (deneme - 1)))
-                print(f"  [HTTP {e.code}] Rate limit / geçici hata, {bekle} sn bekleniyor (deneme {deneme}/{max_deneme})...")
+                bekle = min(35, 5 * deneme)
+                print(f"  [HTTP {e.code}] Sunucu yoğun / rate limit, {bekle} sn bekleniyor (deneme {deneme}/{max_deneme})...")
                 time.sleep(bekle)
                 continue
             raise RuntimeError(f"Gemini API HTTP {e.code}: {govde}")
@@ -317,12 +317,12 @@ def main():
         description="Araç Ustası AI — Gemini API ile Türkiye Otomotiv Türkçesine Çeviri (Kaldığı Yerden Devam)"
     )
     parser.add_argument("--hedef", choices=["obd", "recall", "hepsi"], default="hepsi")
-    parser.add_argument("--model", default="gemini-2.5-flash", help="Gemini model adı (varsayılan: gemini-2.5-flash)")
+    parser.add_argument("--model", default="gemini-3.5-flash-lite", help="Gemini model adı (varsayılan: gemini-3.5-flash-lite)")
     parser.add_argument("--api-key", default="", help="Gemini API anahtarı (boşsa GEMINI_API_KEY ortam değişkeni veya güvenli giriş)")
     parser.add_argument("--rpm", type=int, default=12, help="Dakikada en fazla istek (Ücretsiz katman: 10-12, Ücretli: 60)")
     parser.add_argument("--obd-batch", type=int, default=40)
     parser.add_argument("--recall-batch", type=int, default=12)
-    parser.add_argument("--min-yil", type=int, default=2005)
+    parser.add_argument("--min-yil", type=int, default=1990)
     parser.add_argument("--limit", type=int, default=0, help="Test için yalnızca ilk N kaydı çevir (0 = hepsi)")
     parser.add_argument("--dry-run", action="store_true", help="API çağırmadan yalnızca filtrelenmiş sayıları ve paketleri gösterir")
     args = parser.parse_args()

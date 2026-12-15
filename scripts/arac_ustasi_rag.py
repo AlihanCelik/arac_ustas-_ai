@@ -76,8 +76,13 @@ class AracUstasiRAG:
         with open(os.path.join(clean_dir, "engines_temiz.json"), encoding="utf-8") as f:
             self.engines = json.load(f)
 
-        with open(os.path.join(clean_dir, "sorunlar_cozumler.json"), encoding="utf-8") as f:
-            self.recalls = json.load(f)
+        tr_recall_yol = os.path.join(clean_dir, "sorunlar_cozumler_tr.json")
+        if os.path.exists(tr_recall_yol):
+            with open(tr_recall_yol, encoding="utf-8") as f:
+                self.recalls = json.load(f)
+        else:
+            with open(os.path.join(clean_dir, "sorunlar_cozumler.json"), encoding="utf-8") as f:
+                self.recalls = json.load(f)
 
         self.engines_by_make = {}
         for e in self.engines:
@@ -344,8 +349,9 @@ class AracUstasiRAG:
             satirlar = ["[DOĞRULANMIŞ OBD-II KOD VERİSİ]"]
             for o in obd_kayitlari:
                 tip = "Standart (Generic SAE/ISO)" if o.get("code_type") == "generic" else "Üreticiye Özel"
+                tr_ek = f" | Türkçe: {o['description_tr']}" if o.get("description_tr") else ""
                 satirlar.append(
-                    f"- Kod: {o['code']} | Tip: {tip} | Yakıt Uyumluluğu: {YAKIT_TR.get(o['fuel_compatibility'], o['fuel_compatibility'])} | Kesin SAE/OBD Tanımı: {o['description_en']}"
+                    f"- Kod: {o['code']} | Tip: {tip} | Yakıt Uyumluluğu: {YAKIT_TR.get(o['fuel_compatibility'], o['fuel_compatibility'])} | Kesin SAE/OBD Tanımı: {o['description_en']}{tr_ek}"
                 )
             bolumler.append("\n".join(satirlar))
 

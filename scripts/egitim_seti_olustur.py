@@ -12,6 +12,7 @@ if SCRIPT_DIR not in sys.path:
 from arac_ustasi_rag import OBD_DESEN, SISTEM_PROMPT_V2, YAKIT_TR
 
 SORUNLAR_YOLU = os.path.join(ROOT_DIR, "data", "clean", "sorunlar_cozumler.json")
+SORUNLAR_TR_YOLU = os.path.join(ROOT_DIR, "data", "clean", "sorunlar_cozumler_tr.json")
 TR_SANAYI_YOLU = os.path.join(ROOT_DIR, "data", "clean", "tr_sanayi_uzman.json")
 OBD_YOLU = os.path.join(ROOT_DIR, "data", "clean", "obd_temiz_havuz.json")
 ENGINES_YOLU = os.path.join(ROOT_DIR, "data", "clean", "engines_temiz.json")
@@ -64,10 +65,11 @@ def obd_blogu_olustur(obd_kayitlari):
     satirlar = ["[DOĞRULANMIŞ OBD-II KOD VERİSİ]"]
     for o in obd_kayitlari:
         tip = "Standart (Generic SAE/ISO)" if o.get("code_type") == "generic" else "Üreticiye Özel"
+        tr_ek = f" | Türkçe: {o['description_tr']}" if o.get("description_tr") else ""
         satirlar.append(
             f"- Kod: {o['code']} | Tip: {tip} | Yakıt Uyumluluğu: "
             f"{YAKIT_TR.get(o['fuel_compatibility'], o['fuel_compatibility'])} | "
-            f"Kesin SAE/OBD Tanımı: {o['description_en']}"
+            f"Kesin SAE/OBD Tanımı: {o['description_en']}{tr_ek}"
         )
     return "\n".join(satirlar)
 
@@ -554,8 +556,8 @@ def gorev_tr_takip_sorulari(tr_veri):
     return ornekler
 
 
-def gorev_tr_saha_kayitlari(sorunlar):
-    """sorunlar_cozumler.json içindeki yalnızca %100 Türkçe (dil == 'tr') saha kayıtları."""
+def gorev_tr_saha_kayitlari(sorunlar, sorunlar_tr, rng, max_tr_recall=800):
+    """%100 Türkçe saha kayıtları + (varsa) Gemini ile çevrilmiş TR geri çağırma kayıtları."""
     ornekler = []
     for idx, x in enumerate(sorunlar):
         if x.get("dil") != "tr":
@@ -570,6 +572,43 @@ def gorev_tr_saha_kayitlari(sorunlar):
         ornekler.append(
             chatml_kayit(soru, cevap, "tr_direkt_usta", f"tr_saha_{idx}")
         )
+
+    # Eğer scripts/tr_cevir_api.py ile sorunlar_cozumler_tr.json üretildiyse RAG-bağlamlı TR recall örnekleri ekle
+    tr_recalllar = [x for x in sorunlar_tr if x.get("dil") == "tr" and x.get("kaynak") == "nhtsa_tr_gemini"]
+    if tr_recalllar:
+        secilen = rng.sample(tr_recalllar, min(max_tr_recall, len(tr_recalllar)))
+        soru_kaliplari = [
+            "{yil} {marka} {model} aracımda {sistem} kaynaklı şu sorun bildirildi: {ariza} Riski ve yetkili servis çözümü nedir?",
+            "{yil} {marka} {model} için {sistem} geri çağırma/arıza kaydında risk ve kesin çözüm nedir?",
+        ]
+        for idx, r in enumerate(secilen):
+            a = r["arac"]
+            baglam = (
+                "[İLGİLİ GERİ ÇAĞIRMA / SERVİS BÜLTENİ]\n"
+                f"- {a['yil']} {a['marka']} {a['model']} ({r['sistem']}): {r['ariza']} -> Risk: {r['risk']} -> Çözüm: {r['kesin_cozum']}"
+            )
+            soru = rng.choice(soru_kaliplari).format(
+                yil=a["yil"],
+                marka=a["marka"],
+                model=a["model"],
+                sistem=r["sistem"],
+                ariza=r["ariza"][:180],
+            )
+            cevap = (
+                f"**Araç:** {a['yil']} {a['marka']} {a['model']}\n"
+                f"**Sistem:** {r['sistem']}\n"
+                f"**Arıza Özeti:** {r['ariza']}\n"
+                f"**Güvenlik / Mekanik Risk:** {r['risk']}\n"
+                f"**Kesin Çözüm:** {r['kesin_cozum']}"
+            )
+            ornekler.append(
+                chatml_kayit(
+                    rag_kullanici_mesaji(baglam, soru),
+                    cevap,
+                    "tr_rag_recall",
+                    f"tr_rec_{r.get('_id', idx)}",
+                )
+            )
     return ornekler
 
 
@@ -619,6 +658,10 @@ def main():
 
     with open(SORUNLAR_YOLU, "r", encoding="utf-8") as f:
         sorunlar = json.load(f)
+    sorunlar_tr = []
+    if os.path.exists(SORUNLAR_TR_YOLU):
+        with open(SORUNLAR_TR_YOLU, "r", encoding="utf-8") as f:
+            sorunlar_tr = json.load(f)
     with open(TR_SANAYI_YOLU, "r", encoding="utf-8") as f:
         tr_sanayi = json.load(f)
     with open(OBD_YOLU, "r", encoding="utf-8") as f:
@@ -635,7 +678,7 @@ def main():
         + gorev_tr_rag_obd_tanim(obd_listesi, obd_map, rng, hedef_adet=250)
         + gorev_tr_rag_motor_teknik(engines, rng, hedef_adet=350)
         + gorev_tr_takip_sorulari(tr_sanayi)
-        + gorev_tr_saha_kayitlari(sorunlar)
+        + gorev_tr_saha_kayitlari(sorunlar, sorunlar_tr, rng)
     )
 
     # Global kullanıcı mesajı tekilleştirme

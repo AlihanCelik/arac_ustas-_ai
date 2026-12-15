@@ -361,6 +361,49 @@
         "B2247",
         "U1108"
       ]
+    },
+    {
+      "kod": "Ford 1.0 EcoBoost (Islak Kayışlı) & 1.5 TDCi",
+      "yakit": "Benzin (Turbo Islak Kayışlı) / Dizel",
+      "kullanan_araclar": [
+        "Ford Focus 3 / 4",
+        "Ford Fiesta / Puma / EcoSport",
+        "Ford Tourneo Courier / Connect 1.5 TDCi",
+        "Ford Kuga 1.5 EcoBoost / TDCi"
+      ],
+      "kronik_noktalar": [
+        "1.0 EcoBoost (eski nesil) motorlarda yağ içinde çalışan ıslak triger kayışının ufalanıp karter yağ süzgecini tıkaması (P0524 düşük yağ basıncı)",
+        "1.0 EcoBoost'ta plastik soğutma geri dönüş hortumu çatlamasına bağlı ani su kaybı ve hararet",
+        "1.5 TDCi motorlarda intercooler/turbo hortumu çatlaması (P0299) ve kısa mesafede DPF doluluğu (P2002)",
+        "Focus 3 / Fiesta kuru kavrama PowerShift (DPS6) şanzımanda TCM beyin arızası ve kalkış titremesi"
+      ],
+      "kritik_bakim": "1.0 EcoBoost'ta yalnızca Ford WSS-M2C948-B (5W-20) onaylı yağ kullanılmalı; 80.000-100.000 km'de triger kayışı ile karter süzgeci mutlaka kontrol edilmelidir.",
+      "yaygin_obd_kodlari": [
+        "P0524",
+        "P0299",
+        "P2002",
+        "P0016",
+        "P0700"
+      ]
+    },
+    {
+      "kod": "Dacia / Renault 1.0 ECO-G (Fabrika Çıkışlı Turbo LPG)",
+      "yakit": "Benzin / LPG (Fabrika Çıkışlı Turbo)",
+      "kullanan_araclar": [
+        "Dacia Sandero / Stepway / Jogger / Duster 1.0 ECO-G",
+        "Renault Clio 5 / Taliant / Captur 1.0 TCe LPG"
+      ],
+      "kronik_noktalar": [
+        "Kirli gaz kullanımına bağlı fabrika LPG basınç sensörü ve LPG enjektörlerinde tıkanma (gazdan benzine atma)",
+        "Turbo wastegate aktüatör çubuğunda gaz keserken metalik şıngırtı sesi",
+        "Gaz filtresi değişimi aksatılırsa soğuk havalarda LPG'ye geçerken tekleme ve silkeleme"
+      ],
+      "kritik_bakim": "LPG gaz fazı ve sıvı fazı filtreleri her 15.000-20.000 km'de yenilenmeli; bujiler turbo + LPG nedeniyle 30.000-40.000 km'yi geçmeden orijinal iridyum bujiyle değişmelidir.",
+      "yaygin_obd_kodlari": [
+        "P0171",
+        "P0300",
+        "P0299"
+      ]
     }
   ],
   "sanayi_vakalari": [
@@ -1353,6 +1396,768 @@
         "Değişim sonrası soğutma antifrizi yenilenip havası alınmalıdır"
       ],
       "usta_notu": "Triger değişirken devirdaimi 'sağlam görünüyor' diye es geçme; 10 bin km sonra devirdaim su kaçırırsa tüm triger işçiliğini baştan ödersin, kitlerse motoru kırar."
+    },
+    {
+      "id": "benzin_fakir_karisim_pcv_p0171",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0171",
+        "P2187",
+        "P2279"
+      ],
+      "sorular": [
+        "Opel Astra 1.4 Turbo benzinli aracımda P0171 arıza kodu çıktı ve rölantide dalgalanma ile ıslık sesi var, neden olur?",
+        "Benzinli turbo aracımda P0171 fakir karışım ve P2279 emme hava kaçağı arızası çıktı, kesin çözümü nedir?"
+      ],
+      "teshis_ozeti": "Benzinli motorda ölçülmemiş hava emişi (PCV karter havalandırma membranı yırtığı, emme manifoldu vakum kaçağı, EVAP valfi veya MAF sensörü hatası).",
+      "olasi_nedenler": [
+        "Özellikle Opel 1.4 Turbo (A14NET) ve VW TSI motorlarda külbütör kapağındaki PCV membranının yırtılıp içeriye sürekli vakum çekmesi (rölantide tiz ıslık sesi)",
+        "Emme manifoldu contası, fren westinghouse hortumu veya turbo sonrası borularda kılcal hava kaçağı",
+        "EVAP kanister tahliye valfinin açık kalması veya MAF (hava akışmetre) sensörünün kirlenmesi",
+        "Düşük yakıt ray basıncı veya arızalı ön oksijen (lambda) sensörü"
+      ],
+      "cozum_adimlari": [
+        "Motor çalışırken yağ dolum kapağı açılmaya çalışılmalı; aşırı vakumla içeri yapışıyorsa ve tiz ıslık sesi geliyorsa PCV membranı (külbütör kapağı) yırtıktır",
+        "Emme hattına duman testi (smoke test) yapılarak tüm vakum hortumları ve manifold contası kontrol edilmelidir",
+        "OBD cihazından STFT + LTFT değerlerinin rölantide mi (+%15 üzeri) yoksa yüksek devirde mi yükseldiği izlenmelidir (rölantide yüksek, gazda düzeliyorsa %90 vakum/PCV kaçağıdır)",
+        "Kaçak yoksa MAF sensörü verisi, EVAP valfi sızdırmazlığı ve yakıt basıncı ölçülmelidir"
+      ],
+      "usta_notu": "Opel 1.4 Turbo'da P0171 görünce hemen oksijen sensörü değiştirme! Vakaların çoğunda külbütör kapağındaki PCV membranı veya emme manifoldundaki küçük turuncu çekvalf bozulmuştur."
+    },
+    {
+      "id": "opel_16_cdti_zincir_yag_basinci",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P0016",
+        "P0524"
+      ],
+      "sorular": [
+        "Opel Astra K 1.6 CDTI aracımda sabah soğuk marşta 3-5 saniye metalik zincir sesi geliyor, ne yapmalıyım?",
+        "Opel Insignia 1.6 CDTI (B16DTH) triger zinciri şanzıman tarafında mı, ses yapınca sürmek riskli mi?"
+      ],
+      "teshis_ozeti": "Opel 1.6 CDTI (B16DTH/B16DTL) şanzıman tarafındaki triger zinciri gergi contasının yağ basıncını kaçırması veya zincir/palet aşınması.",
+      "olasi_nedenler": [
+        "Zincir gergi mekanizmasının altındaki yağ basınç contasının (gasket) sertleşip sabah ilk marşta basıncı geç doldurması",
+        "120.000-160.000 km aralığında triger zincirinin uzaması ve plastik paletlerin aşınması",
+        "Dexos2 / OV0401547 dışı kalın yağ kullanımı veya yağ bakım aralığının uzatılması"
+      ],
+      "cozum_adimlari": [
+        "Ses sadece sabah 1-2 saniye değil de sıcak motorda da sürüyorsa araç kesinlikle yürütülmemeli, çekiciyle servise alınmalıdır",
+        "Şanzıman indirilerek güncellenmiş gergi contalı orijinal OEM komple triger zincir seti (zincir + gergi + paletler + dişliler) değiştirilmelidir",
+        "Değişim sırasında karter temizlenmeli ve üretici onaylı 5W-30 Dexos2 / 0W-20 OV0401547 yağ ile orijinal yağ filtresi takılmalıdır"
+      ],
+      "usta_notu": "1.6 CDTI'da zincir şanzıman tarafındadır; sadece gergi contası yenilenip uzamış zinciri bırakmak ikinci kez şanzıman indirme işçiliği ödetir. Ses belirginse komple orijinal setle değiş."
+    },
+    {
+      "id": "renault_13_tce_termostat_govdesi",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P0118",
+        "P0128"
+      ],
+      "sorular": [
+        "Renault Megane 4 1.3 TCe aracım su eksiltiyor ve motor bloğunun yan tarafı ıslak, kronik termostat arızası mıdır?",
+        "Dacia Duster / Nissan Qashqai 1.3 TCe plastik termostat gövdesi çatlaması nasıl anlaşılır?"
+      ],
+      "teshis_ozeti": "Renault-Nissan-Mercedes ortak 1.3 TCe (H5H) motorlarda plastik termostat gövdesinin dikiş yerinden çatlayıp ani soğutma suyu boşaltması.",
+      "olasi_nedenler": [
+        "Plastik termostat gövdesinin (su dağıtım kutusu) ısı döngüleriyle kaynak hattından kılcal çatlaması",
+        "Gövde üzerindeki sensör veya conta yuvalarından basınç altında antifriz sızması",
+        "Gözden kaçan yavaş su kaçağının seyir hâlinde gövdenin tamamen açılmasıyla ani hararete dönüşmesi"
+      ],
+      "cozum_adimlari": [
+        "Su seviyesi uyarısı veya hararet yükselmesi varsa motor hemen stop edilmeli, araç yürütülmeden çekiciyle servise götürülmelidir",
+        "Soğutma sistemine soğukken basınç testi uygulanarak termostat gövdesi birleşim yeri kontrol edilmelidir",
+        "Güncellenmiş parça kodlu orijinal termostat gövdesi komple değiştirilip Renault Tip D / Glaceol RX Type E antifrizle sistemin havası vakumlu cihazla alınmalıdır"
+      ],
+      "usta_notu": "1.3 TCe çok verimli bir motordur ama plastik termostat gövdesi patladığında saniyeler içinde suyu boşaltır. 60-80 bin km sonrası bakımlarda gövde etrafında pembe/sarı antifriz izi varsa beklemeden değiştir."
+    },
+    {
+      "id": "renault_09_10_tce_wastegate_zincir",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0299"
+      ],
+      "sorular": [
+        "Renault Clio 5 1.0 TCe aracımda gazdan ayağımı çekince metalik şıngırtı sesi geliyor, turbo mu arızalı?",
+        "Dacia Sandero 0.9 TCe / 1.0 TCe wastegate sesi ve çekiş düşüklüğü nasıl çözülür?"
+      ],
+      "teshis_ozeti": "0.9 / 1.0 TCe 3 silindirli turbo motorlarda elektronik/vakumlu turbo wastegate aktüatör çubuğunda boşluk (şıngırtı) veya ayar kayması.",
+      "olasi_nedenler": [
+        "Turbo wastegate bağlantı piminde ısıl aşınmaya bağlı mekanik boşluk oluşması",
+        "Aktüatör çubuğu boşluğu nedeniyle düşük devirde turbo basıncının geç dolması (P0299)",
+        "İleri kilometrede triger zincir gergisi zayıflaması"
+      ],
+      "cozum_adimlari": [
+        "Araç soğukken turbo arkasındaki wastegate bağlantı çubuğu elle kontrol edilerek boşluk olup olmadığı doğrulanmalıdır",
+        "Çekiş normal ve sadece hafif şıngırtı varsa yetkili servis yazılım güncellemesi veya wastegate klips/aktüatör ayarı ile ses azaltılabilir",
+        "P0299 basınç düşüklüğü de eşlik ediyorsa wastegate aktüatörü ve turbo klape kapağı revize edilmelidir"
+      ],
+      "usta_notu": "Clio 5 ve Sandero 1.0 TCe'de gaz bırakınca gelen hafif metalik şıngırtı çok yaygındır; hemen komple turbo değiştirtme, önce aktüatör çubuğunu ve basınç değerlerini ölçtür."
+    },
+    {
+      "id": "renault_edc_dc4_beyin_tcm",
+      "kategori": "Şanzıman ve Aktarma Organları",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P0700",
+        "P0805"
+      ],
+      "sorular": [
+        "Renault Fluence / Megane EDC aracımda 'Vites Kutusunu Kontrol Ettiriniz' uyarısı çıktı ve sadece tek viteslere (1-3-5) geçiyor, sebebi nedir?",
+        "Renault Clio 4 EDC geri vitese geçmiyor ve şanzıman ısınıyor, beyin mi kavrama mı arızalı?"
+      ],
+      "teshis_ozeti": "Getrag DC4 6 ileri kuru çift kavrama EDC şanzıman kontrol ünitesi (TCM beyin) arızası, debriyaj çatal/aktüatör sıkışması veya kavrama aşınması.",
+      "olasi_nedenler": [
+        "Şanzıman üzerindeki TCM (EDC beyin) içindeki lehim/sürücü transistörlerinin aşırı ısıdan arızalanması (tek veya çift vites grubunun devre dışı kalması)",
+        "K1 veya K2 elektrikli kavrama aktüatör motorunun ya da debriyaj rulman/çatalının sıkışması",
+        "Aşınmış çift kavrama seti nedeniyle kalibrasyon sınırının aşılması"
+      ],
+      "cozum_adimlari": [
+        "Renault Clip veya uyumlu OBD cihazıyla şanzıman beynindeki kesin arıza kodu (debriyaj 1/2 motoru, konum sensörü, iç beyin hatası) okunmalıdır",
+        "Vites geçişleri tamamen kesildiyse veya geri vites yoksa araç zorlanmadan çekiciyle şanzıman uzmanına götürülmelidir",
+        "Önce akü voltajı ve şasi bağlantıları doğrulanmalı; beyin arızası kesinleşirse TCM beyin onarımı/değişimi, mekanik kavrama aşınması varsa komple kavrama + çatal seti yenilenip kavrama kavrama noktası adaptasyonu yapılmalıdır"
+      ],
+      "usta_notu": "EDC araçlarda akü zayıfladığında bile ilk arıza veren yer şanzıman beynidir. Beyin değiştirmeden önce akü voltajını ve şanzıman tesisat soketlerini mutlaka kontrol ettir."
+    },
+    {
+      "id": "ford_powershift_tcm_kavrama",
+      "kategori": "Şanzıman ve Aktarma Organları",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P0700",
+        "P0805",
+        "P0900"
+      ],
+      "sorular": [
+        "Ford Focus 3 PowerShift otomatik aracım 1-2. viteste çok titriyor ve bazen R (geri) vitese geçmiyor, ne arızalıdır?",
+        "Ford Fiesta PowerShift şanzıman arızası uyarısı verdi ve gaz yemiyor, TCM beyni mi yandı?"
+      ],
+      "teshis_ozeti": "Ford DPS6 6 ileri kuru kavrama PowerShift TCM (şanzıman beyni) arızası, giriş mili keçesinden kavramaya yağ sızması veya kavrama çatalı kilitlenmesi.",
+      "olasi_nedenler": [
+        "PowerShift TCM şanzıman kontrol modülünde kronik devre/lehim arızası (vites kaybı, R vitesine geçmeme, marş almama)",
+        "Şanzıman giriş mili keçesinden sızan yağın kuru çift kavrama balatalarını yağlayarak kalkışta şiddetli titreme yapması",
+        "Kavrama A/B elektrikli aktüatör motorlarının veya mekanik çatalların toz/pas yüzünden sıkışması"
+      ],
+      "cozum_adimlari": [
+        "Geri vites kaybı veya 'Şanzıman Arızası Hemen Servis' uyarısında aracı zorlamadan çekiciyle servise alınmalıdır",
+        "Ford IDS / ForScan cihazıyla TCM arıza kodları ve A/B kavrama aktüatör akım/kurs değerleri okunmalıdır",
+        "Sorun yalnızca TCM kaynaklıysa güncel revizyonlu TCM takılıp programlanmalı; kavrama titremesi ve yağlanma varsa şanzıman indirilip giriş mili keçeleri + çift kavrama + çatallar set hâlinde yenilenmelidir"
+      ],
+      "usta_notu": "PowerShift'te sadece kavrama değiştirip sızdıran giriş mili keçelerini yenilemezsen 10 bin km sonra titreme aynen geri döner."
+    },
+    {
+      "id": "fiat_16_multijet_yag_pompasi_oring",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P0524"
+      ],
+      "sorular": [
+        "Fiat Egea 1.6 Multijet aracımda özellikle soğuk sabahlarda ilk çalıştırmada 2-3 saniye 'Düşük Motor Yağ Basıncı' uyarısı yanıp sönüyor, sebebi nedir?",
+        "Jeep Renegade / Doblo 1.6 Multijet sabahları yağ basıncı uyarısı veriyor, önemli mi?"
+      ],
+      "teshis_ozeti": "1.6 ve 2.0 Multijet motorlarda karter içindeki yağ pompası emiş borusu kauçuk O-ring contasının sertleşip sabahları yağ yerine hava emmesi.",
+      "olasi_nedenler": [
+        "Yağ pompası emiş süzgeci ile blok arasındaki kauçuk O-ring contanın 100.000+ km ve ısı etkisiyle taşlaşması",
+        "Sertleşen contadan soğuk yağın geç emilmesi sonucu ilk 2-5 saniyede motorun yağsız kalması (P0524)",
+        "İhmal edildiğinde ana yatak ve kol yataklarında aşınma ve yatak sarma riski"
+      ],
+      "cozum_adimlari": [
+        "Uyarı sürekli yanıyorsa araç kesinlikle yürütülmemeli; sadece sabah 2-3 saniye yanıyorsa da hiç geciktirmeden servise gidilmelidir",
+        "Karter sökülerek sertleşmiş yağ pompası emiş O-ring contası orijinal (veya güçlendirilmiş alüminyum adaptörlü) conta ile değiştirilmelidir",
+        "Karter içindeki yağ süzgeci temizlenip 0W-30 / 5W-30 Fiat 9.55535-DS1 onaylı yağ ve orijinal yağ filtresi takılmalıdır"
+      ],
+      "usta_notu": "1.6 Multijet'te o 300 liralık O-ring contayı 'sabah 2 saniye yanıp sönüyor bir şey olmaz' diye ertelersen, soğuk bir kış sabahı motoru yatak sardırıp 100 bin liralık masraf açarsın."
+    },
+    {
+      "id": "fiat_13_multijet_enjektor_kizdirma",
+      "kategori": "Yakıt Sistemi ve Enjeksiyon",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0670",
+        "P0671",
+        "P0672",
+        "P0380"
+      ],
+      "sorular": [
+        "Fiat Egea / Linea 1.3 Multijet aracım kışın soğukta çok zor çalışıyor ve ekranda 'Kızdırma Bujilerini Kontrol Ettirin' uyarısı yanıyor, ne yapmalıyım?",
+        "Opel Corsa 1.3 CDTI soğuk havalarda uzun marşta çalışıp beyaz duman atıyor, sebebi nedir?"
+      ],
+      "teshis_ozeti": "1.3 Multijet / CDTI dizel motorda bir veya birden fazla kızdırma (ısıtma) bujisinin yanması, kızdırma rölesi arızası veya enjektör geri dönüş kaçağı.",
+      "olasi_nedenler": [
+        "Kızdırma bujilerinin direncinin bozulması veya tamamen açık devre olması (P0671-P0674)",
+        "Kızdırma bujisi kontrol rölesi / sigortası arızası (P0670 / P0380)",
+        "Yüksek km'de enjektörlerin geri dönüşe fazla mazot kaçırıp rail basıncını geç yükseltmesi"
+      ],
+      "cozum_adimlari": [
+        "Önce avometre veya OBD cihazıyla 4 kızdırma bujisinin direnci (sağlam buji ~0.5-1.5 Ohm) ve röle çıkışı ölçülmelidir",
+        "Arızalı kızdırma bujileri motor ılıkken özel tork anahtarıyla (kırılmaması için zorlamadan) orijinal Bosch/NGK/Beru set ile değiştirilmelidir",
+        "Bujiler sağlam olduğu hâlde soğukta uzun marş sürüyorsa enjektör geri dönüş (şırınga) testi ve marş devri (akü/marş motoru) kontrol edilmelidir"
+      ],
+      "usta_notu": "1.3 Multijet'te kızdırma bujisi ince ve uzundur; soğuk motorda zorlayıp kırınca silindir kapağı söktürmek gerekir. Mutlaka motor sıcak/ılıkken ve pas çözücüyle profesyonel ustaya söktür."
+    },
+    {
+      "id": "vw_tsi_devirdaim_termostat_modulu",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P2681",
+        "P0128"
+      ],
+      "sorular": [
+        "VW Golf 7 / Passat 1.4 TSI aracım yavaş yavaş antifriz eksiltiyor ama yere damlamıyor, kronik termostat modülü müdür?",
+        "Skoda Octavia / Seat Leon 1.4-1.5 TSI motor altından pembe antifriz izi geliyor, çözümü nedir?"
+      ],
+      "teshis_ozeti": "VW Grubu EA211 (1.0/1.4/1.5 TSI) ve EA888 (1.8/2.0 TSI) motorlarda plastik termostat-devirdaim modülü contasından soğutma suyu kaçağı.",
+      "olasi_nedenler": [
+        "Plastik termostat/su pompası gövdesindeki kauçuk contaların yüksek sıcaklık ve yağ buharıyla bozulması",
+        "Gövde plastik kaynağında kılcal çatlak oluşması (su motor sıcaklığıyla blok üzerinde buharlaştığı için yere damlamayabilir)",
+        "Su pompası mil keçesinden sızıntı"
+      ],
+      "cozum_adimlari": [
+        "Soğutma sistemine basınç testi uygulanarak termostat gövdesi ve küçük tahrik kayışı etrafında pembe/mor G12evo antifriz kalıntısı aranmalıdır",
+        "Kaçak tespit edilirse termostat-devirdaim modülü komple OEM/orijinal (INA/Hepu/VW) set olarak yenilenmelidir",
+        "Değişim sonrası G12++/G12evo antifriz konularak OBD cihazıyla soğutma sistemi hava alma prosedürü uygulanmalıdır"
+      ],
+      "usta_notu": "Su eksilten TSI motorda sadece genleşme kabına sürekli saf su ekleyip devam etme; antifriz oranı düştükçe korozyon ve hararet riski büyür. Kaçağı basınç testiyle buldur."
+    },
+    {
+      "id": "vw_tdi_elektrikli_devirdaim_perde",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P2681",
+        "P2181"
+      ],
+      "sorular": [
+        "2016 VW Passat B8 / Golf 7 1.6 TDI aracımda uzun yolda hararet aniden 110 dereceye çıkıyor, kalorifer soğuk üflüyor. Sorun nedir?",
+        "Skoda Octavia 1.6 TDI EA288 elektrikli devirdaim perdesi sıkışması nasıl anlaşılır?"
+      ],
+      "teshis_ozeti": "VW EA288 1.6/2.0 TDI motorlarda elektrik kontrollü değişken devirdaim (su pompası) mekanik perdesinin kapalı konumda sıkışması.",
+      "olasi_nedenler": [
+        "Motoru çabuk ısıtmak için su pompasının etrafını kapatan hareketli metal perdenin kireç/korozyon yüzünden kapalı konumda takılı kalması",
+        "Devirdaim soketinin veya selenoid aktüatörünün arızalanması (P2681)",
+        "Sirkülasyon durduğu için su sıcaklığının hızla 110-120°C'ye fırlaması ve kaloriferin soğuması"
+      ],
+      "cozum_adimlari": [
+        "Hararet 100°C'yi geçtiği an motor stop edilmeli, araç yürütülmeden çekiciyle servise alınmalıdır",
+        "OBD cihazından su sıcaklığı sensörü ve devirdaim aktüatör komutu kontrol edilmeli; radyatör alt hortumu buz gibi kalıyorsa devirdaim perdesi sıkışmıştır",
+        "Triger seti ile birlikte devirdaim pompası (mümkünse güncellenmiş revizyonlu orijinal/Hepu pompa ile) yenilenmeli ve G13 silikat torbası/antifrizi kontrol edilerek G12evo'ya geçilmelidir"
+      ],
+      "usta_notu": "EA288 1.6 TDI'da hararet yapınca hemen 'conta yandı' diye motor açtırma! Vakaların %80'i elektrikli devirdaim perdesinin sıkışmasından çıkar — ama hararetli sürersen gerçekten contayı yakarsın."
+    },
+    {
+      "id": "psa_15_bluehdi_7mm_eksantrik_zinciri",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P0016",
+        "P0017"
+      ],
+      "sorular": [
+        "Peugeot 3008 / 2008 1.5 BlueHDi aracımda motorun üst tarafından şakırtı sesi geliyor, 7 mm eksantrik zinciri kopar mı?",
+        "Citroen C5 Aircross / Opel Grandland 1.5 BlueHDi 8 mm zincir revizyonu ne zaman yapılmalı?"
+      ],
+      "teshis_ozeti": "PSA/Stellantis/Ford DV5 1.5 BlueHDi (EcoBlue) 2018-2023 üretimlerinde 7 mm ince eksantrik zincirinin uzaması ve kopma (motor hasarı) riski.",
+      "olasi_nedenler": [
+        "Fabrika çıkışlı 7 mm genişliğindeki üst eksantrik zincirinin zamanla uzayıp gergi sınırını aşması",
+        "Üst kapaktan gelen metalik zincir şakırtısının ihmal edilmesi sonucu zincirin kopup subap/külbütör kırması",
+        "Eski 0W-20 yağ spesifikasyonu yerine güncel Stellantis 5W-30 FPW9.55535/03 yağa geçilmemesi"
+      ],
+      "cozum_adimlari": [
+        "Üst eksantrik kapağından belirgin zincir şakırtısı duyuluyorsa aracı kesinlikle sürmeyin, çekiciyle servise alın",
+        "Şase numarası ve üst kapak seri numarasından mevcut zincirin 7 mm mi yoksa 8 mm mi olduğu kontrol ettirilmelidir",
+        "7 mm ise üreticinin 8 mm güçlendirilmiş revizyon kiti (üst eksantrik kapağı + 2 eksantrik mili + 8 mm zincir + gergi) ile komple dönüşüm yapılmalı ve 5W-30 FPW9.55535/03 yağa geçilmelidir"
+      ],
+      "usta_notu": "1.5 BlueHDi'da 7 mm zincir kopmadan önce mutlaka üst kapaktan hafif çıtırtı/şakırtı verir. Ses başladığı an 8 mm sete geçersen motoru kurtarırsın; koparsa komple üst kapak dağılır."
+    },
+    {
+      "id": "bmw_n47_b47_egr_sogutucu_yangin",
+      "kategori": "Egzoz ve Emisyon Sistemleri",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P0401",
+        "P2181"
+      ],
+      "sorular": [
+        "BMW 320d / 520d (N47/B47) aracım su eksiltiyor ve kaputtan hafif yanık/tatlı koku geliyor, EGR soğutucu geri çağırması mıdır?",
+        "BMW dizel EGR soğutucu kaçağı emme manifoldunu eritir mi, ne yapmalıyım?"
+      ],
+      "teshis_ozeti": "BMW N47/B47 dizel motorlarda EGR soğutucu içi kılcal antifriz kaçağı — glikol + sıcak kurum birleşimiyle emme manifoldu erimesi ve yangın riski.",
+      "olasi_nedenler": [
+        "EGR soğutucu iç kanallarında kılcal çatlak oluşarak soğutma suyunun egzoz gazı hattına sızması",
+        "Antifriz (glikol) ve egzoz kurumunun plastik emme manifoldunda birikip yüksek ısıda tutuşması",
+        "EGR valfinin kurumdan açık kalıp sıcak gazı sürekli emme manifolduna basması"
+      ],
+      "cozum_adimlari": [
+        "Su eksiltme ile birlikte yanık plastik/antifriz kokusu veya duman varsa araç kesinlikle sürülmemeli, çekici çağırılmalıdır",
+        "Şase numarası ile BMW yetkili servisinden açık EGR soğutucu geri çağırma kampanyası (ücretsiz değişim) sorgulanmalıdır",
+        "EGR soğutucu endoskopik kamerayla incelenmeli; kaçak varsa soğutucu + EGR valfi yenilenmeli ve emme manifoldundaki kurum/erime temizlenip kontrol edilmelidir"
+      ],
+      "usta_notu": "BMW dizellerde EGR soğutucu kaçağı sadece su eksiltme değildir, dünya çapında geri çağırmaya konu olan gerçek yangın riskidir. Şase numaranla ücretsiz kampanya hakkın olup olmadığını mutlaka kontrol et."
+    },
+    {
+      "id": "mercedes_om651_plastik_su_pompasi_nox",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P2200",
+        "P20EE",
+        "P0118"
+      ],
+      "sorular": [
+        "Mercedes C220d / E220d (OM651) aracım soğutma suyu eksiltiyor ve motor arıza ışığıyla P2200 NOx hatası veriyor, kronik midir?",
+        "Mercedes OM651 2.1 dizel plastik yakıt filtresi yuvasından su kaçağı nasıl çözülür?"
+      ],
+      "teshis_ozeti": "Mercedes OM651 2.1 dizel motorlarda plastik yakıt filtresi/su geçiş gövdesi çatlağı ve SCR egzoz hattında NOx sensörü arızası.",
+      "olasi_nedenler": [
+        "Motor sol tarafındaki plastik yakıt filtresi tutucu ve soğutma suyu geçiş gövdesinin çatlayıp antifriz sızdırması",
+        "Plastik gövdeli su pompasının vakum diyaframından veya contasından kaçırması",
+        "Egzozdaki ön veya arka NOx sensörünün nem/kurum yüzünden bozulması (P2200)"
+      ],
+      "cozum_adimlari": [
+        "Soğutma sistemine basınç testi yapılarak plastik yakıt filtresi yuvası ve su pompası kontrol edilip güncellenmiş alüminyum/revizyonlu parçayla değiştirilmelidir",
+        "P2200 arızasında Xentry/OBD cihazıyla ön ve arka NOx sensörü ppm değerleri karşılaştırılmalıdır",
+        "Arızalı NOx sensörü güncel parça numarasıyla değiştirilip motor/SCR yazılım güncellemesi ve adaptasyonu yapılmalıdır"
+      ],
+      "usta_notu": "OM651 çok sağlam bloktur ama plastik su geçiş yuvası çatlayınca suyu fark ettirmeden eksiltir; su uyarısı yandığında ihmal etme."
+    },
+    {
+      "id": "toyota_hybrid_hv_batarya_fan_filtresi",
+      "kategori": "Elektrik, Akü ve Beyin Sistemleri",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0A80",
+        "P0A7F"
+      ],
+      "sorular": [
+        "Toyota Corolla / C-HR Hybrid aracımda 'Hibrit Sistemini Kontrol Edin' uyarısı çıktı ve yakıt tüketimi arttı, batarya mı bitti?",
+        "Toyota hibrit batarya soğutma fanı filtresi nerede ve ne sıklıkla temizlenmeli?"
+      ],
+      "teshis_ozeti": "Hibrit yüksek voltaj (HV) batarya soğutma fanı filtresinin toz/tüy ile tıkanıp bataryanın aşırı ısınması veya tekil batarya modülü zayıflaması.",
+      "olasi_nedenler": [
+        "Arka koltuk altındaki HV batarya soğutma hava giriş filtresinin toz, evcil hayvan tüyü veya paspasla kapanıp bataryayı aşırı ısıtması",
+        "12V küçük yardımcı akünün zayıflaması nedeniyle hibrit sistemin hata vermesi",
+        "Yüksek km (250.000+ km) veya yıllanmaya bağlı HV batarya hücre blokları arasında voltaj dengesizliği (P0A80)"
+      ],
+      "cozum_adimlari": [
+        "İlk olarak arka koltuk altındaki HV batarya soğutma fanı ızgarası ve filtresi sökülüp temizlenmelidir",
+        "12V yardımcı akünün voltajı ölçülmeli (12.2V altı zayıftır, hibrit beyinlerde sahte arıza üretir)",
+        "Techstream / OBD cihazıyla HV batarya bloklarının tek tek voltaj farkları ve iç dirençleri okunarak zayıf modül olup olmadığı doğrulanmalıdır"
+      ],
+      "usta_notu": "Toyota hibrit bataryasının en büyük düşmanı sıcaklıktır! Arka koltuk altındaki hava ızgarasının önünü asla poşet/paspasla kapatma ve her 10-15 bin km'de filtresini temizle."
+    },
+    {
+      "id": "honda_civic_lpg_subap_ayari",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0300",
+        "P0171"
+      ],
+      "sorular": [
+        "Honda Civic 1.6 i-VTEC LPG'li aracım sabahları soğukken rölantide stop ediyor ve titriyor, ısınınca düzeliyor. Sebebi nedir?",
+        "Honda Civic Eco LPG'li araçlarda subap ayarı kaç bin km'de yapılmalıdır?"
+      ],
+      "teshis_ozeti": "Honda i-VTEC (R16/R18) motorlarda mekanik iticili subap boşluklarının LPG kullanımıyla sıkışması (egzoz subaplarının kapanmaması).",
+      "olasi_nedenler": [
+        "LPG'nin yüksek yanma sıcaklığı nedeniyle egzoz subaplarının yuvalarına oturup boşluğun (sentil aralığının) sıfırlanması",
+        "Soğuk motorda kompresyon düşmesine bağlı rölanti bozukluğu, stop etme ve tekleme (P0300)",
+        "40.000 km'de bir yapılması gereken periyodik subap ayarının geciktirilmesi"
+      ],
+      "cozum_adimlari": [
+        "Araç 1 gece boyunca tamamen soğutulmalıdır (Honda subap ayarı kesinlikle buz gibi soğuk motorda yapılır)",
+        "Külbütör kapağı sökülerek fabrika sentil ölçülerine göre (genelde emme ~0.20 mm, egzoz ~0.25-0.30 mm) tüm subap boşlukları hassasça ayarlanmalıdır",
+        "Ayar sonrası yeni külbütör kapak contası takılmalı ve yolda AFR (LPG) ayarı yapılarak karışım fakirlikten kurtarılmalıdır"
+      ],
+      "usta_notu": "Honda i-VTEC'te subap ayarı ucuz bir bakımdır; 40 bin km'de bir yaptırırsan o motor LPG'de 400 bin km gider. Geciktirip subapları yakarsan üst kapak açtırırsın."
+    },
+    {
+      "id": "hyundai_kia_7dct_isinma_kavrama",
+      "kategori": "Şanzıman ve Aktarma Organları",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0700"
+      ],
+      "sorular": [
+        "Hyundai Tucson / i30 7DCT otomatik aracımda yoğun trafikte 'Şanzıman Sıcaklığı Yüksek, Güvenle Durun' uyarısı çıktı, ne yapmalıyım?",
+        "Kia Sportage / Ceed 7DCT 1-2. viteste kalkış titremesi neden olur, nasıl önlenir?"
+      ],
+      "teshis_ozeti": "Hyundai/Kia 7 ileri kuru çift kavrama (7DCT) şanzımanda dur-kalk yokuş trafiğinde kavrama aşırı ısınması veya çift kavrama/aktüatör aşınması.",
+      "olasi_nedenler": [
+        "Yoğun yokuş veya dur-kalk trafikte ayağı frende yarım tutarak aracı kavrama kaydırmasıyla yürütmek",
+        "Çift kavrama disklerinin aşınması ve kavrama temas noktası (touch point) adaptasyonunun bozulması",
+        "Elektrikli kavrama aktüatörü (DCA) veya rulman aşınması"
+      ],
+      "cozum_adimlari": [
+        "Isınma uyarısı çıktığında aracı kenara çekip motoru STOP ETMEDEN (soğuma ve yağ dolaşımı için) vitesi P konumuna alıp 10-15 dakika bekleyin",
+        "OBD cihazıyla 7DCT kavrama kalınlık değerleri ve aktüatör hata kayıtları okunmalı, sınırlar dâhilindeyse kavrama dokunma noktası adaptasyonu yapılmalıdır",
+        "Balata sınır altındaysa çift kavrama seti + rulman (+ gerekiyorsa volan) yenilenmelidir"
+      ],
+      "usta_notu": "7DCT kuru kavramadır; dur-kalk trafikte araba milim milim giderken ayağını frenden yarım kaldırma, önündeki araç 1 boy açılınca temiz gazla kalk. Bu alışkanlık kavrama ömrünü 2 katına çıkarır."
+    },
+    {
+      "id": "cvt_sanziman_yag_degisimi_ugultu",
+      "kategori": "Şanzıman ve Aktarma Organları",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0700",
+        "P0868"
+      ],
+      "sorular": [
+        "Toyota Corolla / Honda Civic / Nissan Qashqai CVT şanzımanda gaza basınca devir dalgalanıyor ve uğultu geliyor, yağı değişir mi?",
+        "CVT şanzıman yağı ömürlük müdür, kaç bin km'de değişmelidir?"
+      ],
+      "teshis_ozeti": "CVT şanzıman yağının özelliğini kaybetmesi sonucu kasnak-çelik kayış basıncının düşmesi (P0868), kayış kaydırması veya kasnak rulmanı uğultusu.",
+      "olasi_nedenler": [
+        "'Ömürlük yağ' yanılgısıyla CVT sıvısının 60.000 km üzerinde hiç değiştirilmemesi ve metal talaşı birikmesi",
+        "CVT yağı yerine yanlışlıkla normal ATF şanzıman yağı konulması (çelik kayışı anında bozar)",
+        "İleri aşamada kasnak rulmanı aşınması veya hidrolik basınç valf gövdesi arızası"
+      ],
+      "cozum_adimlari": [
+        "OBD cihazıyla CVT birincil/ikincil hat basıncı (P0868 basınç düşüklüğü var mı) ve yağ bozulma sayacı okunmalıdır",
+        "Her 50.000-60.000 km'de kesinlikle sadece üretici onaylı orijinal CVT sıvısı (Toyota FE/TC, Honda HCF-2, Nissan NS-3) ile yağ + karter/kağıt filtre yenilenmelidir",
+        "Karterde yoğun parlak metal talaşı ve sürekli uğultu varsa şanzıman indirilip kasnak rulmanları ve çelik kayış kontrol edilmelidir"
+      ],
+      "usta_notu": "Hiçbir CVT şanzıman yağı ömürlük değildir! 60 bin km'de bir orijinal CVT yağıyla değiştirirsen 300 bin km sorunsuz binersin; yanlış ATF koyarsan şanzımanı bitirirsin."
+    },
+    {
+      "id": "dizel_kizdirma_bujisi_rolesi",
+      "kategori": "Elektrik, Akü ve Beyin Sistemleri",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0380",
+        "P0670",
+        "P0671",
+        "P0672",
+        "P0673",
+        "P0674"
+      ],
+      "sorular": [
+        "Dizel aracımda P0380 veya P0671 kızdırma bujisi arıza kodu çıktı, yola devam edebilir miyim ve DPF'yi etkiler mi?",
+        "Kızdırma bujisi arızalı dizel aracı uzun süre böyle kullanırsam ne olur?"
+      ],
+      "teshis_ozeti": "Dizel motor ön ısıtma (kızdırma) bujilerinden birinin veya kızdırma kontrol rölesinin arızalanması.",
+      "olasi_nedenler": [
+        "Kızdırma bujisi ısıtıcı ucunun yanması veya kısa devre yapması (P0671-P0674)",
+        "Kızdırma bujisi kontrol modülü (röle) veya ana besleme sigortası arızası (P0380 / P0670)",
+        "Kızdırma bujisi soketlerinde oksitlenme veya kablo kopukluğu"
+      ],
+      "cozum_adimlari": [
+        "Kısa vadede yola devam edilebilir ancak özellikle DPF rejenerasyonu başlatmak için birçok modern dizel sağlam kızdırma bujisi şartı arar",
+        "Her bujinin direnci ölçülüp arızalı olan (tercihen yüksek km'de 4'lü set olarak) orijinal voltaj değerine uygun bujiyle değiştirilmelidir",
+        "4 buji de sağlam ama P0380/P0670 sürüyorsa kızdırma rölesi ve tesisatı kontrol edilmelidir"
+      ],
+      "usta_notu": "Kızdırma bujisi sadece kışın çalıştırmaya yaramaz; birçok modern dizelde kızdırma arızası varken beyin DPF temizliğini (rejenerasyonu) iptal eder ve DPF tıkanır!"
+    },
+    {
+      "id": "evap_kanister_valfi_benzin_kokusu",
+      "kategori": "Egzoz ve Emisyon Sistemleri",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0440",
+        "P0442",
+        "P0455"
+      ],
+      "sorular": [
+        "Benzinli aracım yakıt aldıktan sonra ilk marşta çok zor çalışıyor ve P0442 / P0455 arıza kodu veriyor, sebebi nedir?",
+        "Aracın etrafından benzin buharı kokusu geliyor ve motor ışığı yandı (EVAP arızası), çözümü nedir?"
+      ],
+      "teshis_ozeti": "EVAP (yakıt buharı geri kazanım) sisteminde kanister tahliye (purge) valfinin açık kalması veya yakıt deposu kapağı/hortum kaçağı.",
+      "olasi_nedenler": [
+        "Kanister selenoid (purge) valfinin açık konumda sıkışması (yakıt doldururken yakıt buharının emme manifolduna dolup motoru boğması)",
+        "Yakıt deposu kapağı contasının eskimesi veya tam sıkılmaması (P0442 / P0455)",
+        "Aktif karbon kanister kutusu veya buhar hortumlarında çatlak"
+      ],
+      "cozum_adimlari": [
+        "Önce depo kapağının tam kapandığı ve lastik contasının sağlam olduğu kontrol edilmelidir",
+        "Kanister selenoid (purge) valfi sökülüp elektriksiz hâldeyken hava geçirip geçirmediği (üfleme/vakum testi) kontrol edilmelidir — kapalıyken hava geçiyorsa valf bozuktur",
+        "Valf sağlamsa EVAP hattına duman testi yapılarak çatlak hortum veya kanister kutusu tespit edilmelidir"
+      ],
+      "usta_notu": "Benzin alırken pompa tabancası attıktan sonra 'ağzına kadar taşırarak' yakıt doldurtma! Sıvı benzin karbon kanister kutusuna dolup EVAP valfini bozar."
+    },
+    {
+      "id": "maf_map_sensoru_kirlenme",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0100",
+        "P0101",
+        "P0106"
+      ],
+      "sorular": [
+        "Aracımda P0101 hava akışmetre (MAF) arızası çıktı, yakıt arttı ve çekiş düştü. Temizlesem düzelir mi?",
+        "P0106 MAP sensörü arızası nedir, hangi belirtileri verir?"
+      ],
+      "teshis_ozeti": "MAF (hava akışmetre) veya MAP (emme manifoldu basınç) sensörünün yağ buharı/kurumla kirlenmesi ya da emme hattında hava kaçağı.",
+      "olasi_nedenler": [
+        "Kalitesiz/geç değişen hava filtresi veya yağlı açık hava filtresi yüzünden MAF sıcak telinin kirlenmesi",
+        "Dizel motorlarda EGR kurumunun emme manifoldundaki MAP sensörünün deliğini tamamen tıkaması (P0106)",
+        "Hava filtresi ile turbo/gaz kelebeği arasındaki körük hortumunda yırtık olması (P0101)"
+      ],
+      "cozum_adimlari": [
+        "Önce hava filtresi kutusundan motora giden tüm emiş boruları yırtık/gevşek kelepçe açısından gözle incelenmelidir",
+        "OBD cihazıyla rölantide MAF g/s değeri (kabaca motor hacmi litre cinsinden × 1.8-2.5 g/s civarı) ve kontak açıkken MAP barometrik basıncı (~100 kPa) kontrol edilmelidir",
+        "Sensör kirliyse kesinlikle balata spreyi DEĞİL, yağsız elektronik/MAF sensör temizleyici sprey ile dokunmadan temizlenmeli; değer düzelmiyorsa orijinal (Bosch/Pierburg/Denso) sensör takılmalıdır"
+      ],
+      "usta_notu": "MAF sensörüne asla balata spreyi sıkma ve pamuklu çubukla dokunma — saç teli kadar ince ısıtıcı filmi anında bozarsın."
+    },
+    {
+      "id": "enjektor_bakir_pulu_ziftlenme",
+      "kategori": "Yakıt Sistemi ve Enjeksiyon",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [],
+      "sorular": [
+        "1.5 dCi / 1.6 HDi dizel aracımın motor üstünden 'puf puf' ses geliyor, içeri egzoz kokusu giriyor ve enjektör dibinde siyah zift gibi madde birikmiş. Nedir bu?",
+        "Enjektör bakır pulu yanması nasıl anlaşılır ve zamanında yapılmazsa ne olur?"
+      ],
+      "teshis_ozeti": "Dizel enjektör altındaki bakır sızdırmazlık pulunun yanarak silindir kompresyonunu dışarı kaçırması (enjektör dibinde ziftleşme / 'black death').",
+      "olasi_nedenler": [
+        "Enjektör altındaki bakır pulun zamanla ezilip/yanarak silindir içi yüksek basıncı yukarı sızdırması",
+        "Enjektör sabitleme cıvatasının gevşemesi veya tek kullanımlık cıvatanın eski hâliyle tekrar sıkılması",
+        "Sızan yanma gazlarının motor yağıyla birleşip enjektör yuvasında taş gibi siyah katran (zift) oluşturması"
+      ],
+      "cozum_adimlari": [
+        "Motor kapağı sökülüp enjektör diplerinde siyah zift, ıslaklık veya köpüklü suyla hava kabarcığı olup olmadığı kontrol edilmelidir",
+        "Enjektörler sökülüp yuvalar özel freze takımıyla pürüzsüzleştirilmeli, tüm bakır pullar + O-ringler + tek kullanımlık enjektör saplama cıvataları yenilenerek torkunda sıkılmalıdır",
+        "Ziftleşme çok ilerlediyse turbo yağ besleme süzgeci ve motor yağı da (karbon kurum karışma riskine karşı) kontrol edilip yenilenmelidir"
+      ],
+      "usta_notu": "Enjektör dibindeki 'puf puf' sesi ucuz bir bakır pul arızasıdır ama aylarca beklersen siyah zift enjektörü kapağa kaynak gibi yapıştırır; sökerken enjektör kırılır ve kurum motor yağını çamurlaştırıp turboyu yer!"
+    },
+    {
+      "id": "tekerlek_porya_rulmani_ugultu",
+      "kategori": "Direksiyon, Süspansiyon ve Rot-Balans",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [],
+      "sorular": [
+        "Aracım 60-80 km hıza çıkınca uçak sesi gibi uğultu yapıyor, sağa dönünce ses artıyor sola dönünce azalıyor. Lastik mi porya bilyası mı?",
+        "Tekerlek porya rulmanı bozulursa ne olur, yola devam edebilir miyim?"
+      ],
+      "teshis_ozeti": "Tekerlek porya rulmanı (teker bilyası) aşınması ve bilya yataklarında karıncalanma.",
+      "olasi_nedenler": [
+        "Çukur/kaldırım darbesi veya yüksek km sonucu porya rulmanı bilyalarının aşınması",
+        "Rulman keçesinden su girip gres yağının bozulması",
+        "Düzensiz aşınmış/diş yapmış sert lastikler (ancak lastik uğultusu virajda belirgin yön değiştirmez)"
+      ],
+      "cozum_adimlari": [
+        "Güvenli boş yolda 70-80 km hızda hafif sağ-sol manevra yapılır: Sağa dönerken yük SOL tekerlere biner, ses artıyorsa genelde SOL porya; sola dönerken artıyorsa SAĞ porya bozuktur",
+        "Araç lifte kaldırılıp tekerlekler elle döndürülerek ve helezon yayına dokunularak titreşim/boşluk testiyle arızalı tekerlek kesinleştirilmelidir",
+        "Arızalı porya rulmanı (ABS sensör halkası yönüne dikkat edilerek) kaliteli OEM marka (SKF/FAG/SNR) ile değiştirilmelidir"
+      ],
+      "usta_notu": "Hafif uğultuyla servise kadar sakin gidersin ama aylarca ihmal edip uğultuyu metalik sürtmeye çevirirsen rulman kilitler veya tekerlek boşluk yapıp ABS arızası verir."
+    },
+    {
+      "id": "fren_hidroligi_kaynama_degisimi",
+      "kategori": "Fren Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [],
+      "sorular": [
+        "Uzun rampa inerken fren pedalım yumuşadı ve neredeyse dibe kadar inmeye başladı, neden olur?",
+        "Fren hidroliği kaç yılda bir değişir, değişmezse ne olur?"
+      ],
+      "teshis_ozeti": "Nem kapmış eski fren hidroliğinin aşırı ısınıp kaynaması (buhar kilidi — vapor lock) veya fren hattında hidrolik kaçağı/ana merkez arızası.",
+      "olasi_nedenler": [
+        "Higroskopik (nem çeken) fren hidroliğinin 3-5 yıl değişmeyip su oranının %3 üzerine çıkması ve kaynama noktasının düşmesi",
+        "Uzun inişlerde motor freni yerine sürekli frene basılarak disk ve hidroliğin aşırı ısıtılması",
+        "Fren hortumu/kaliper kaçağı veya fren ana merkez keçelerinin kaçırması"
+      ],
+      "cozum_adimlari": [
+        "Fren pedalı dibe iniyorsa araç kesinlikle yürütülmemeli, güvenli yerde durup çekici çağırılmalıdır",
+        "Fren hidrolik seviyesi, 4 tekerlek fren hortumları ve kaliperler kaçak açısından kontrol edilmelidir",
+        "Kaçak yoksa tüm fren sistemi taze DOT4 (modern ESP/ABS araçlarda DOT4 LV / Class 6) hidrolikle 4 tekerlekten basınçlı cihazla boşaltılıp yenilenmelidir"
+      ],
+      "usta_notu": "Fren hidroliği rengi koyulaşmasa bile 2 yılda bir mutlaka değiştirilmelidir. Rampa inerken vitesi küçültüp motor freni kullan; sürekli frene basarsan en iyi fren bile şişer."
+    },
+    {
+      "id": "v_kayisi_gergi_alternator_kasnagi",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [],
+      "sorular": [
+        "Sabahları aracı ilk çalıştırınca kaputtan cıyaklama/cırcır sesi geliyor, ısınınca azalıyor. V kayışı mı bilya mı?",
+        "Rölantide V kayışı çok zıplıyor ve gergi kütüğü titriyor, sebebi nedir?"
+      ],
+      "teshis_ozeti": "V (aksesuar) kayışı sertleşmesi, gergi bilyası aşınması veya tek yönlü şarj dinamosu (alternatör) kasnağının kilitlenmesi.",
+      "olasi_nedenler": [
+        "V kayışının kauçuğunun kuruyup çatlaması veya üzerine yağ/antifriz damlaması",
+        "Özellikle dizel motorlarda serbest dönüşlü alternatör kasnağının (OAP) kilitlenip rölantide kayışı ve gergi kütüğünü şiddetle zıplatması",
+        "Krank kasnağı kauçuğunun (damper) ayrılması veya klima kompresörü/avare bilya rulmanı sesi"
+      ],
+      "cozum_adimlari": [
+        "V kayışı sökülerek motor kısa süreli (10-15 sn) çalıştırılır: Ses kesiliyorsa sorun %100 V kayışı ve kasnak grubundadır",
+        "Kayış sökükken alternatör kasnağının tek yöne boşa dönüp dönmediği, gergi/avare bilyalarının boşluğu ve krank kasnağı kauçuğu elle kontrol edilmelidir",
+        "Arızalı kasnak/gergi ile birlikte V kayışı (Gates/ContiTech/Dayco) set olarak yenilenmelidir"
+      ],
+      "usta_notu": "V kayışı koparsa sadece şarj ve klima gitmez; kopan kayış parçaları triger kapağının altına sarılıp trigeri attırabilir ve motoru kırabilir! Çatlak veya zıplayan kayışı erteleme."
+    },
+    {
+      "id": "motor_sanziman_kulagi_titreme",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [],
+      "sorular": [
+        "Aracım rölantide ve özellikle otomatik viteste D veya R'ye alınca direksiyon ile göğüste çok titreme yapıyor ama motor devri sabit. Sebebi nedir?",
+        "Motor kulağı (takozu) koptuğu veya çöktüğü nasıl anlaşılır?"
+      ],
+      "teshis_ozeti": "Hidrolik sağ motor kulağı, şanzıman kulağı veya alt tork (kemik) takozunun kauçuğunun çökmesi/yırtılması.",
+      "olasi_nedenler": [
+        "Yağ dolgulu sağ motor kulağının patlayıp oturması (metal metale değdiği için tüm motor titreşimi kasaya geçer)",
+        "Alt şanzıman tork takozunun (kemik kulak) yırtılması (vites geçişlerinde ve gaz verip bırakınca küt sesi)",
+        "Yan sanayi çok sert kauçuk motor kulağı takılması (sıfır takılsa bile rölantide aracı titretir)"
+      ],
+      "cozum_adimlari": [
+        "Motor devri sabit ve OBD'de tekleme (misfire) yoksa rölantideki kasa titreşiminin bir numaralı şüphelisi motor kulaklarıdır",
+        "Sağ motor kulağı etrafında siyah hidrolik yağ izi veya metal gövdeyle temas/çökme olup olmadığı kontrol edilmeli; lifte kaldırılıp alt kemik kulak levyeyle esnetilerek incelenmelidir",
+        "Değişimde mümkünse orijinal OEM veya kaliteli (Lemförder/Corteco/Hutchinson) kulak kullanılmalıdır"
+      ],
+      "usta_notu": "Motor kulağında ucuz yan sanayi parça taktırmak pişmanlıktır; sert kauçuk yüzünden sıfır kulakla araba traktör gibi titremeye devam eder."
+    },
+    {
+      "id": "airbag_sargisi_zemberek_isigi",
+      "kategori": "Güvenlik ve Airbag Sistemleri",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [],
+      "sorular": [
+        "Gösterge panelinde kırmızı Airbag (hava yastığı) lambası yandı, korna ve direksiyon tuşları da bazen çalışmıyor. Sebebi nedir?",
+        "Koltuk ileri-geri çekince airbag ışığı yandı, nasıl çözülür?"
+      ],
+      "teshis_ozeti": "Direksiyon airbag sargısı (zemberek / clock spring) kopması veya ön koltuk altındaki yan airbag/kemer gergi soketinde temassızlık.",
+      "olasi_nedenler": [
+        "Direksiyon arkasındaki spiral airbag sargısı (zemberek) içindeki şerit kablonun yıpranıp kopması (korna + direksiyon tuşları + sürücü airbag hatası birlikte görülür)",
+        "Ön koltukların ileri-geri hareketi veya koltuk altına sıkışan eşyalar yüzünden sarı airbag soketinin gevşemesi",
+        "Akü zayıflığına bağlı düşük voltaj arıza kaydı"
+      ],
+      "cozum_adimlari": [
+        "Airbag lambası yanıyorken kaza anında hava yastıkları devre dışı kalabilir; bu nedenle hızla kontrol ettirilmelidir",
+        "OBD cihazıyla SRS/Airbag modülünden tam hangi devrenin (sürücü direksiyon, koltuk yan airbag, kemer gergisi) yüksek direnç verdiği okunmalıdır",
+        "Koltuk altı soketiyse kontak kapalı ve akü sökükken soket temizlenip sabitlenmeli; zemberek koptuysa orijinal zemberek direksiyon düz konumda kilitlenerek takılmalıdır"
+      ],
+      "usta_notu": "Airbag sistemine asla direnç attırıp ışığı kandırtma! Hem kendi can güvenliğin riske girer hem de ağır kusur/yasal sorumluluk doğurur."
+    },
+    {
+      "id": "immobilizer_anahtar_tanimama",
+      "kategori": "Elektrik, Akü ve Beyin Sistemleri",
+      "acil_durum": "Sarı",
+      "yola_devam": false,
+      "obd_kodlari": [],
+      "sorular": [
+        "Aracım marş basıyor, motor 1 saniye çalışıp hemen stop ediyor ve ekranda anahtar/kilit ışığı yanıp sönüyor. Neden olur?",
+        "İmmobilizer arızası nasıl anlaşılır, yolda kalınca ilk ne denenmeli?"
+      ],
+      "teshis_ozeti": "İmmobilizer sisteminin anahtar çipini (transponder) okuyamaması nedeniyle motor beyninin yakıt/ateşlemeyi 1 saniye içinde kesmesi.",
+      "olasi_nedenler": [
+        "Anahtarın düşmesi sonucu içindeki küçük cam/karbon transponder çipinin kırılması veya yerinden çıkması",
+        "Kontak etrafındaki immobilizer okuyucu anten halkasının arızalanması veya soket temassızlığı",
+        "Akü kutup başı zayıflığı veya anahtarlıkta başka bir arabanın çipli anahtarının sinyali bozması"
+      ],
+      "cozum_adimlari": [
+        "İlk ve en hızlı test: Varsa YEDEK ANAHTAR ile çalıştırmayı deneyin; yedek anahtar çalıştırıyorsa sorun anahtar çipindedir",
+        "Anahtarlıktaki diğer araç anahtarlarını ayırın ve akü kutup başını 5 dakika söküp takarak sıfırlama deneyin",
+        "Yedek anahtar da çalıştırmıyorsa oto elektrik/anahtarcı tarafından OBD ile immobilizer anteni ve beyin senkronizasyonu kontrol edilmelidir"
+      ],
+      "usta_notu": "Anahtar kumandasının pili bitse bile (kapıları açmasa bile) immobilizer çipi pilsiz çalışır; yani sadece pil değiştirmek immobilizer sorununu çözmez, önce yedek anahtarı dene."
+    },
+    {
+      "id": "yakit_karistirma_benzin_dizel",
+      "kategori": "Yakıt Sistemi ve Enjeksiyon",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [],
+      "sorular": [
+        "Dizel aracıma yanlışlıkla benzin koydular (veya benzinli aracıma mazot koydular), kontağı çevirmeli miyim? Ne yapmalıyım?",
+        "Dizele benzin konulduktan sonra 500 metre gidip araba stop etti, masrafı ne olur?"
+      ],
+      "teshis_ozeti": "Yanlış yakıt dolumu — özellikle common-rail dizel araçta benzin yağlama yapmadığı için yüksek basınç pompası ve enjektörlerde saniyeler içinde ağır talaş/hasar riski.",
+      "olasi_nedenler": [
+        "Dizel motorlarda mazot yüksek basınç pompasını yağlar; benzin yağlamayı yok edip pompayı aşındırır ve tüm yakıt hattına metal talaşı basar",
+        "Benzinli motorda mazot bujileri yağlayıp motoru boğar ve katalizörü tıkar (dizele benzin koymaya göre hasar riski daha düşüktür)"
+      ],
+      "cozum_adimlari": [
+        "Fark ettiğiniz an KESİNLİKLE KONTAĞI BİLE AÇMAYIN (kontağı açınca depo pompası yanlış yakıtı motora basar) ve aracı çekiciyle servise alın",
+        "Kontak açılmadıysa yalnızca depo boşaltılıp temizlenir ve doğru yakıtla sorunsuz kurtulur",
+        "Araç çalıştırılıp yürütüldüyse depo + tüm yakıt boruları + yakıt filtresi temizlenmeli; dizel araçta pompa ve enjektörlerde metal talaşı kontrolü yapılmalıdır"
+      ],
+      "usta_notu": "İstasyonda yanlış yakıtı fark ettiğin an bırak marşı, sadece kontağı bile açma! Fişini mutlaka sakla, istasyon sorumluluğu/sigortası için delil gerekir."
+    },
+    {
+      "id": "su_birikintisi_hidrokilit_motor",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [],
+      "sorular": [
+        "Yağmurda derin su birikintisine girdim, araç suyun içinde aniden stop etti. Tekrar marşa basayım mı?",
+        "Motor su çekerse (hidrokilit) ne olur ve nasıl kurtarılır?"
+      ],
+      "teshis_ozeti": "Hava filtresinden silindirlere su emilmesi sonucu hidrolik kilitlenme (hidrolock) — tekrar marş basılırsa biyel kolu eğilmesi ve blok kırılması riski.",
+      "olasi_nedenler": [
+        "Tampon altından hava emiş borusuyla silindirlere su girmesi",
+        "Su sıkıştırılamadığı için piston yukarı çıkarken durur; tekrar marş basılırsa marş motorunun/diğer silindirlerin gücüyle biyel kolu eğilir veya motor bloğunu deler"
+      ],
+      "cozum_adimlari": [
+        "KESİNLİKLE TEKRAR MARŞA BASMAYIN ve vurdurarak çalıştırmaya çalışmayın; aracı çekiciyle servise alın",
+        "Serviste önce hava filtresi ve emme boruları açılıp ıslaklık kontrol edilir",
+        "Hava filtresi ıslaksa tüm bujiler (dizelde enjektörler/kızdırma bujileri) sökülüp motor elle döndürülerek silindirlerdeki su dışarı tahliye edilir, motor yağı + filtre yenilenir ve kompresyon ölçülür"
+      ],
+      "usta_notu": "Derin suda stop eden araca 'bir daha marş basayım belki çalışır' dersen 5 bin liralık kurtarma işini 150 bin liralık komple motor rektefiyesine çevirirsin!"
+    },
+    {
+      "id": "katalizor_dpf_iptali_muayene_riski",
+      "kategori": "Egzoz ve Emisyon Sistemleri",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P2002",
+        "P0420",
+        "P20E8"
+      ],
+      "sorular": [
+        "Dizel aracımın DPF ve EGR'sini iptal ettirip içini boşalttırsam sorun kökten çözülür mü, zararı var mı?",
+        "AdBlue veya katalizör iptali TÜVTÜRK muayeneden geçer mi, motora zarar verir mi?"
+      ],
+      "teshis_ozeti": "Emisyon sistemlerinin (DPF, EGR, AdBlue, Katalizör) fiziksel/yazılımsal iptalinin yasal, muayene ve mekanik yan etkileri.",
+      "olasi_nedenler": [
+        "DPF içi boşaltıldığında egzoz geri basıncı değiştiği için özellikle turbo milinde aşırı devirlenme (overspeed) ve ıslık/yağ kaçağı riski",
+        "Kötü yapılan iptal yazılımlarında motorun arıza hata tablosunun (DTC) kapatılması nedeniyle gelecekteki gerçek motor arızalarının ekranda görünmemesi",
+        "TÜVTÜRK egzoz emisyon ve görsel kontrolden ağır kusurla kalma, kara duman ve yoğun koku"
+      ],
+      "cozum_adimlari": [
+        "İptal yerine DPF'yi tıkayan kök sebep (enjektör kaçırması, arızalı termostat, kızdırma bujisi, kısa mesafe kullanımı, yanlış C3/C4 dışı yağ) tespit edilip giderilmelidir",
+        "Tıkalı ama seramiği sağlam DPF profesyonel makinede yıkanarak fabrika akış değerine döndürülebilir",
+        "AdBlue veya EGR arızasında önce enjektör temizliği, sensör ölçümü ve revizyon gibi ekonomik yasal çözümler uygulanmalıdır"
+      ],
+      "usta_notu": "Ucuz yazılım iptallerinde arıza kodlarının tamamını siliyorlar; yarın motorun yağ basıncı düşse veya turbo aşırı bassın ekranda ışık bile yanmıyor. Önce kök sebebi bulup onarmak her zaman en doğrusudur."
     }
   ],
   "takip_sorusu_ornekleri": [

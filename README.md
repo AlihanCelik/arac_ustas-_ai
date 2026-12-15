@@ -20,7 +20,7 @@
 ![](https://img.shields.io/badge/Motor_Verisi-30.904-0EA5E9?style=flat-square)
 ![](https://img.shields.io/badge/OBD--II_Kodu-3.105-F59E0B?style=flat-square)
 ![](https://img.shields.io/badge/Çözümlü_Arıza-6.726-8B5CF6?style=flat-square)
-![](https://img.shields.io/badge/v2_Eğitim_Seti-1.453_(%25100_TR_RAG)-EC4899?style=flat-square)
+![](https://img.shields.io/badge/v2_Eğitim_Seti-1.665_(%25100_TR_RAG)-EC4899?style=flat-square)
 ![](https://img.shields.io/badge/Veri_Sızıntısı-0%25-22C55E?style=flat-square)
 
 </div>
@@ -45,7 +45,7 @@ flowchart LR
         direction TB
         D1["OBD-II Havuzu\n3.105 Kod + Yakıt Uyumu"]
         D2["Motor Veritabanı\n30.904 Motor + Turbo"]
-        D3["TR Sanayi Uzman\n16 Motor Ailesi · 38 Vaka"]
+        D3["TR Sanayi Uzman\n18 Motor Ailesi · 68 Vaka"]
         D4["Servis & Geri Çağırma\n6.726 Çözümlü Kayıt"]
     end
 
@@ -147,10 +147,10 @@ python3 scripts/arac_ustasi_rag.py --test
 | Kaynak Dosya | Tür | Kapsam | Boyut | Açıklama |
 |---|---|---:|---:|---|
 | [`data/clean/sorunlar_cozumler.json`](data/clean/sorunlar_cozumler.json) | ![](https://img.shields.io/badge/Arıza_%2B_Çözüm-8B5CF6?style=flat-square) | `6.726` kayıt | ~5,8 MB | 2000–2026 binek araçlara filtrelenmiş, tekilleştirilmiş arıza, risk ve servis çözümleri |
-| [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | ![](https://img.shields.io/badge/TR_Uzman-EC4899?style=flat-square) | `16` motor · `38` vaka · `10` takip | ~92 KB | %100 anadili Türkçe ortak motor aileleri, günlük sanayi vakaları ve takip soruları |
+| [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | ![](https://img.shields.io/badge/TR_Uzman-EC4899?style=flat-square) | `18` motor · `68` vaka · `10` takip | ~155 KB | %100 anadili Türkçe ortak motor aileleri, günlük sanayi vakaları ve takip soruları |
 | [`data/clean/obd_temiz_havuz.json`](data/clean/obd_temiz_havuz.json) | ![](https://img.shields.io/badge/OBD--II-F59E0B?style=flat-square) | `3.105` kod | ~516 KB | SAE J2012 hizalı `generic` & üreticiye özel kodlar + doğrulanmış yakıt uyumu |
 | [`data/clean/engines_temiz.json`](data/clean/engines_temiz.json) | ![](https://img.shields.io/badge/Motor_Teknik-0EA5E9?style=flat-square) | `30.904` motor | ~16,9 MB | Normalize yakıt kategorisi, `is_turbo`, HP/Nm, cc, şanzıman ve tüketim verileri |
-| [`data/training/train.jsonl`](data/training/train.jsonl) / [`val.jsonl`](data/training/val.jsonl) | ![](https://img.shields.io/badge/ChatML_v2-10B981?style=flat-square) | `1.303` / `150` | ~3,0 MB | %100 Türkçe, RAG-bağlamlı, sıfır sızıntılı Unsloth / TRL ChatML eğitim seti |
+| [`data/training/train.jsonl`](data/training/train.jsonl) / [`val.jsonl`](data/training/val.jsonl) | ![](https://img.shields.io/badge/ChatML_v2-10B981?style=flat-square) | `1.492` / `173` | ~3,5 MB | %100 Türkçe, RAG-bağlamlı, sıfır sızıntılı Unsloth / TRL ChatML eğitim seti |
 
 ---
 
@@ -175,6 +175,7 @@ arac_ustasi_ai/
 ├── scripts/                            # Veri işleme, doğrulama ve RAG motoru
 │   ├── arac_ustasi_rag.py              # 4 kaynaklı RAG + Ollama sohbet/test motoru
 │   ├── egitim_seti_olustur.py          # Grup-bazlı sıfır sızıntılı train/val üretici
+│   ├── tr_cevir_api.py                 # Gemini 2.5 Flash API TR-filtreli otomotiv çevirici
 │   ├── nhtsa_cozum_temizle.py          # Binek araç filtreli NHTSA temizleyici
 │   ├── obd_temizle.py                  # OBD-II yakıt uyumu ve kod tipi temizleyici
 │   ├── engines_temizle.py              # Motor tablosu normalizasyon scripti

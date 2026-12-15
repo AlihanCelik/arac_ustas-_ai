@@ -71,6 +71,7 @@ BENZIN_DESENLERI = [
 
 # Eski ham JSON'da eksik olan yaygın modern OBD-II (özellikle P0xxx / P2xxx) standart kodları
 EK_MODERN_KODLAR = {
+    "P0011": "Intake Camshaft Position Timing - Over-Advanced (Bank 1)",
     "P0016": "Crankshaft Position - Camshaft Position Correlation (Bank 1 Sensor A)",
     "P0017": "Crankshaft Position - Camshaft Position Correlation (Bank 1 Sensor B)",
     "P0087": "Fuel Rail/System Pressure - Too Low",
@@ -78,16 +79,20 @@ EK_MODERN_KODLAR = {
     "P0089": "Fuel Pressure Regulator 1 Performance",
     "P0090": "Fuel Pressure Regulator 1 Control Circuit/Open",
     "P0299": "Turbocharger/Supercharger A Underboost Condition",
+    "P0524": "Engine Oil Pressure Too Low",
     "P0670": "Glow Plug Control Module Control Circuit/Open",
     "P0671": "Cylinder 1 Glow Plug Circuit/Open",
     "P0672": "Cylinder 2 Glow Plug Circuit/Open",
     "P0673": "Cylinder 3 Glow Plug Circuit/Open",
     "P0674": "Cylinder 4 Glow Plug Circuit/Open",
+    "P17BF": "Hydraulic Pump Play Protection (DSG DQ200 Mechatronic)",
+    "P189C": "Function Restriction due to Insufficient Pressure Build-Up (DSG DQ200)",
     "P2002": "Diesel Particulate Filter Efficiency Below Threshold (Bank 1)",
     "P2004": "Intake Manifold Runner Control Stuck Open (Bank 1)",
     "P2015": "Intake Manifold Runner Position Sensor/Switch Circuit Range/Performance",
     "P2080": "Exhaust Gas Temperature Sensor Circuit Range/Performance (Bank 1 Sensor 1)",
     "P2096": "Post Catalyst Fuel Trim System Too Lean (Bank 1)",
+    "P20E8": "Reductant Pressure Too Low",
     "P20EE": "SCR NOx Catalyst Efficiency Below Threshold (Bank 1)",
     "P2101": "Throttle Actuator A Control Motor Circuit Range/Performance",
     "P2135": "Throttle/Pedal Position Sensor/Switch A/B Voltage Correlation",
@@ -95,6 +100,7 @@ EK_MODERN_KODLAR = {
     "P2187": "System Too Lean at Idle (Bank 1)",
     "P2188": "System Too Rich at Idle (Bank 1)",
     "P2196": "O2 Sensor Signal Biased/Stuck Rich (Bank 1 Sensor 1)",
+    "P2200": "NOx Sensor Circuit (Bank 1)",
     "P2263": "Turbocharger/Supercharger Boost System Performance",
     "P2270": "O2 Sensor Signal Biased/Stuck Lean (Bank 1 Sensor 2)",
     "P2279": "Intake Air System Leak",
@@ -104,6 +110,7 @@ EK_MODERN_KODLAR = {
     "P2459": "Diesel Particulate Filter Regeneration Frequency",
     "P2463": "Diesel Particulate Filter Restriction - Soot Accumulation",
     "P2563": "Turbocharger Boost Control Position Sensor A Circuit Range/Performance",
+    "P2681": "Engine Coolant Bypass Valve Control Circuit/Open",
 }
 
 

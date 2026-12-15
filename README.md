@@ -18,7 +18,7 @@
 ![](https://img.shields.io/badge/v2_Val_Loss-0.1607-10B981?style=flat-square)
 ![](https://img.shields.io/badge/8%2F8_Canlı_Test-Geçti-22C55E?style=flat-square)
 ![](https://img.shields.io/badge/Motor_Verisi-30.904-0EA5E9?style=flat-square)
-![](https://img.shields.io/badge/OBD--II_Kodu-3.103-F59E0B?style=flat-square)
+![](https://img.shields.io/badge/OBD--II_Kodu-3.105-F59E0B?style=flat-square)
 ![](https://img.shields.io/badge/Çözümlü_Arıza-6.726-8B5CF6?style=flat-square)
 ![](https://img.shields.io/badge/v2_Eğitim_Seti-1.453_(%25100_TR_RAG)-EC4899?style=flat-square)
 ![](https://img.shields.io/badge/Veri_Sızıntısı-0%25-22C55E?style=flat-square)
@@ -43,7 +43,7 @@ flowchart LR
 
     subgraph KB["Doğrulanmış Bilgi Bankası (data/clean/)"]
         direction TB
-        D1["OBD-II Havuzu\n3.103 Kod + Yakıt Uyumu"]
+        D1["OBD-II Havuzu\n3.105 Kod + Yakıt Uyumu"]
         D2["Motor Veritabanı\n30.904 Motor + Turbo"]
         D3["TR Sanayi Uzman\n16 Motor Ailesi · 38 Vaka"]
         D4["Servis & Geri Çağırma\n6.726 Çözümlü Kayıt"]
@@ -76,7 +76,7 @@ flowchart LR
 
 | Yetenek | Katman | Ne Yapar? |
 |---|---|---|
-| **OBD-II Kesin Teşhis** | ![](https://img.shields.io/badge/RAG_Lookup-F59E0B?style=flat-square) | `P0299`, `P2002`, `P17BF`, `P0420` gibi 3.103 kodun kesin SAE/ISO tanımını sıfır halüsinasyonla getirir |
+| **OBD-II Kesin Teşhis** | ![](https://img.shields.io/badge/RAG_Lookup-F59E0B?style=flat-square) | `P0299`, `P2002`, `P17BF`, `P0420` gibi 3.105 kodun kesin SAE/ISO tanımını sıfır halüsinasyonla getirir |
 | **Yakıt–OBD Çapraz Kontrol** | ![](https://img.shields.io/badge/Otomatik_Doğrulama-EF4444?style=flat-square) | Benzinli araçta dizel kodu (`1.4 TSI + P2002`) girildiğinde anında **kritik uyumsuzluk uyarısı** verir |
 | **Ortak Motor Ailesi Eşleme** | ![](https://img.shields.io/badge/TR_%2F_EU_Platform-EC4899?style=flat-square) | `Mercedes A180d ↔ Renault K9K`, `Opel CDTI ↔ Fiat Multijet`, `Skoda/Seat ↔ VW DSG` eşleşmelerini tanır |
 | **Usta Üslubu & Takip Sorusu** | ![](https://img.shields.io/badge/Fine--Tuned_7B-6366F1?style=flat-square) | Eksik bilgili sorularda (*"arabam titriyor"*) rastgele parça önermek yerine doğru soruları sorup daraltır |
@@ -148,7 +148,7 @@ python3 scripts/arac_ustasi_rag.py --test
 |---|---|---:|---:|---|
 | [`data/clean/sorunlar_cozumler.json`](data/clean/sorunlar_cozumler.json) | ![](https://img.shields.io/badge/Arıza_%2B_Çözüm-8B5CF6?style=flat-square) | `6.726` kayıt | ~5,8 MB | 2000–2026 binek araçlara filtrelenmiş, tekilleştirilmiş arıza, risk ve servis çözümleri |
 | [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | ![](https://img.shields.io/badge/TR_Uzman-EC4899?style=flat-square) | `16` motor · `38` vaka · `10` takip | ~92 KB | %100 anadili Türkçe ortak motor aileleri, günlük sanayi vakaları ve takip soruları |
-| [`data/clean/obd_temiz_havuz.json`](data/clean/obd_temiz_havuz.json) | ![](https://img.shields.io/badge/OBD--II-F59E0B?style=flat-square) | `3.103` kod | ~515 KB | `generic` (`911`) & üreticiye özel (`2.192`) kodlar + doğrulanmış yakıt uyumu |
+| [`data/clean/obd_temiz_havuz.json`](data/clean/obd_temiz_havuz.json) | ![](https://img.shields.io/badge/OBD--II-F59E0B?style=flat-square) | `3.105` kod | ~516 KB | SAE J2012 hizalı `generic` & üreticiye özel kodlar + doğrulanmış yakıt uyumu |
 | [`data/clean/engines_temiz.json`](data/clean/engines_temiz.json) | ![](https://img.shields.io/badge/Motor_Teknik-0EA5E9?style=flat-square) | `30.904` motor | ~16,9 MB | Normalize yakıt kategorisi, `is_turbo`, HP/Nm, cc, şanzıman ve tüketim verileri |
 | [`data/training/train.jsonl`](data/training/train.jsonl) / [`val.jsonl`](data/training/val.jsonl) | ![](https://img.shields.io/badge/ChatML_v2-10B981?style=flat-square) | `1.303` / `150` | ~3,0 MB | %100 Türkçe, RAG-bağlamlı, sıfır sızıntılı Unsloth / TRL ChatML eğitim seti |
 

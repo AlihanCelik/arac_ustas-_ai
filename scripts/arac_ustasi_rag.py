@@ -277,10 +277,15 @@ class AracUstasiRAG:
         return None
 
     def tr_vaka_bul(self, soru, kodlar):
+        s_norm = norm(soru)
         soru_tok = kelimeler(soru)
         kod_set = set(kodlar)
+        lpg_var = any(k in s_norm for k in ("lpg", "tup", "otogaz", "gazli"))
+        kritik_belirtiler = {"hararet", "conta", "kayniyor", "debriyaj", "adblue", "dsg", "puretech", "islik"}
         sonuclar = []
         for v in self.tr_uzman.get("sanayi_vakalari", []):
+            if "lpg" in v["id"] and not lpg_var:
+                continue
             skor = 0
             ortak_kod = kod_set & set(v.get("obd_kodlari", []))
             if ortak_kod:
@@ -292,7 +297,9 @@ class AracUstasiRAG:
                 " ".join(v["olasi_nedenler"]),
             ])
             vaka_tok = kelimeler(vaka_metin)
-            skor += len(soru_tok & vaka_tok) * 2
+            ortak_tok = soru_tok & vaka_tok
+            skor += len(ortak_tok) * 2
+            skor += len(ortak_tok & kritik_belirtiler) * 5
             if skor >= 8:
                 sonuclar.append((skor, v))
         sonuclar.sort(key=lambda x: x[0], reverse=True)
@@ -352,10 +359,20 @@ class AracUstasiRAG:
                 f"- Araç: {motor['make']} {motor['model']} ({motor.get('year_start')}-{motor.get('year_end') or 'güncel'}) | Motor: {motor.get('engine_label')}",
                 f"- Yakıt Tipi: {YAKIT_TR.get(yakit, yakit)} ({motor.get('fuel_type_detail')}) | Turbo: {'Evet' if motor.get('is_turbo') else 'Hayır'} | Güç: {motor.get('power_hp')} HP | Tork: {motor.get('torque_nm')} Nm | Şanzıman: {motor.get('transmission')}",
             ]
+            hibrit_mi = (
+                "hybrid" in norm(motor.get("fuel_type_detail", ""))
+                or "hybrid" in norm(motor.get("engine_label", ""))
+                or "hibrit" in s_norm
+                or "hybrid" in s_norm
+            )
             for o in obd_kayitlari:
                 ok_yakit = o["fuel_compatibility"]
                 if ok_yakit != "all" and yakit != "unknown":
-                    uyumlu = (ok_yakit == yakit) or (ok_yakit == "gasoline" and yakit == "lpg_cng")
+                    uyumlu = (
+                        (ok_yakit == yakit)
+                        or (ok_yakit == "gasoline" and yakit == "lpg_cng")
+                        or (ok_yakit == "gasoline" and yakit == "electric_hybrid" and hibrit_mi)
+                    )
                     if not uyumlu:
                         yakit_uyumsuzlugu = True
                         sat.append(
@@ -363,6 +380,8 @@ class AracUstasiRAG:
                         )
                     else:
                         sat.append(f"- Yakıt-OBD Kontrolü: {o['code']} kodu bu aracın yakıt tipiyle ({YAKIT_TR[yakit]}) uyumludur.")
+                elif ok_yakit == "all":
+                    sat.append(f"- Yakıt-OBD Kontrolü: {o['code']} kodu standart (tüm içten yanmalı/hibrit yakıt tipleriyle uyumlu) bir koddur.")
             bolumler.append("\n".join(sat))
 
         if yakit_uyumsuzlugu:

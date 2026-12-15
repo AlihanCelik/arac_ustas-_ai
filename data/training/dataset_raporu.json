@@ -2,36 +2,36 @@
   "versiyon": "v2 (100% Türkçe + RAG-Grounded Fine-Tuning)",
   "format": "ChatML messages (Qwen2.5 / Unsloth / TRL uyumlu)",
   "toplam_ornek": 1453,
-  "train_sayisi": 1303,
-  "val_sayisi": 150,
-  "maksimum_karakter": 3992,
-  "ortalama_karakter": 1885.6,
-  "tahmini_max_token": 1394,
+  "train_sayisi": 1304,
+  "val_sayisi": 149,
+  "maksimum_karakter": 4002,
+  "ortalama_karakter": 1888.6,
+  "tahmini_max_token": 1398,
   "train_gorev_dagilimi": {
     "tr_rag_motor_teknik": 315,
-    "tr_rag_motor_ailesi": 92,
-    "tr_rag_vaka": 178,
-    "tr_rag_obd_uyum": 405,
     "tr_rag_obd_tanim": 225,
+    "tr_rag_obd_uyum": 405,
+    "tr_rag_motor_ailesi": 92,
     "tr_direkt_usta": 52,
+    "tr_rag_vaka": 179,
     "tr_rag_takip": 27,
     "tr_direkt_takip": 9
   },
   "val_gorev_dagilimi": {
-    "tr_rag_obd_uyum": 45,
+    "tr_rag_vaka": 21,
     "tr_rag_motor_teknik": 35,
-    "tr_rag_vaka": 22,
-    "tr_direkt_usta": 7,
-    "tr_rag_obd_tanim": 25,
-    "tr_rag_takip": 3,
+    "tr_rag_obd_uyum": 45,
     "tr_rag_motor_ailesi": 12,
+    "tr_rag_obd_tanim": 25,
+    "tr_direkt_usta": 7,
+    "tr_rag_takip": 3,
     "tr_direkt_takip": 1
   },
   "train_dil_dagilimi": {
-    "tr": 1303
+    "tr": 1304
   },
   "val_dil_dagilimi": {
-    "tr": 150
+    "tr": 149
   },
   "not": "İngilizce NHTSA geri çağırma kayıtları (6.726) ve tam OBD sözlüğü (3.103) fine-tuning yerine çalışma zamanı RAG motorunda kullanılır.",
   "kaynaklar": {

@@ -1,43 +1,45 @@
 {
-  "versiyon": "v2 (100% Türkçe + RAG-Grounded Fine-Tuning)",
+  "versiyon": "v3 (%100 Türkçe + RAG-Grounded + TR OBD-II + TR Servis Bültenleri + 2000 Öncesi Klasikler)",
   "format": "ChatML messages (Qwen2.5 / Unsloth / TRL uyumlu)",
-  "toplam_ornek": 1665,
-  "train_sayisi": 1492,
-  "val_sayisi": 173,
+  "toplam_ornek": 2517,
+  "train_sayisi": 2270,
+  "val_sayisi": 247,
   "maksimum_karakter": 4581,
-  "ortalama_karakter": 2044.4,
+  "ortalama_karakter": 2045.6,
   "tahmini_max_token": 1591,
   "train_gorev_dagilimi": {
-    "tr_rag_takip": 27,
     "tr_rag_motor_teknik": 315,
+    "tr_rag_recall": 720,
+    "tr_rag_vaka": 362,
     "tr_rag_obd_uyum": 405,
-    "tr_rag_vaka": 331,
+    "tr_rag_motor_ailesi": 118,
     "tr_rag_obd_tanim": 225,
-    "tr_rag_motor_ailesi": 99,
-    "tr_direkt_usta": 81,
+    "tr_rag_takip": 27,
+    "tr_direkt_usta": 89,
     "tr_direkt_takip": 9
   },
   "val_gorev_dagilimi": {
-    "tr_rag_vaka": 37,
+    "tr_rag_vaka": 36,
     "tr_rag_motor_teknik": 35,
-    "tr_rag_motor_ailesi": 17,
     "tr_rag_obd_uyum": 45,
     "tr_rag_obd_tanim": 25,
-    "tr_rag_takip": 3,
     "tr_direkt_usta": 10,
+    "tr_rag_recall": 80,
+    "tr_rag_takip": 3,
+    "tr_rag_motor_ailesi": 12,
     "tr_direkt_takip": 1
   },
   "train_dil_dagilimi": {
-    "tr": 1492
+    "tr": 2270
   },
   "val_dil_dagilimi": {
-    "tr": 173
+    "tr": 247
   },
-  "not": "İngilizce NHTSA geri çağırma kayıtları (6.726) ve tam OBD sözlüğü (3.103) fine-tuning yerine çalışma zamanı RAG motorunda kullanılır.",
+  "not": "3.105 Türkçe OBD-II kodu, 20 motor ailesi, 74 TR sanayi vakası (2000 öncesi dahil), 1990-2026 motorlar ve Gemini ile Türkçeleştirilmiş TR geri çağırmalarından üretilmiştir.",
   "kaynaklar": {
     "tr_sanayi_uzman": "data/clean/tr_sanayi_uzman.json",
     "obd_temiz_havuz": "data/clean/obd_temiz_havuz.json",
-    "engines_temiz": "data/clean/engines_temiz.json",
-    "sorunlar_cozumler_tr": "data/clean/sorunlar_cozumler.json"
+    "sorunlar_cozumler_tr": "data/clean/sorunlar_cozumler_tr.json",
+    "engines_temiz": "data/clean/engines_temiz.json"
   }
 }

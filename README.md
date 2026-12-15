@@ -15,7 +15,8 @@
 
 <br>
 
-![](https://img.shields.io/badge/Val_Loss-0.4928-10B981?style=flat-square)
+![](https://img.shields.io/badge/v2_Val_Loss-0.1607-10B981?style=flat-square)
+![](https://img.shields.io/badge/8%2F8_Canlı_Test-Geçti-22C55E?style=flat-square)
 ![](https://img.shields.io/badge/Motor_Verisi-30.904-0EA5E9?style=flat-square)
 ![](https://img.shields.io/badge/OBD--II_Kodu-3.103-F59E0B?style=flat-square)
 ![](https://img.shields.io/badge/Çözümlü_Arıza-6.726-8B5CF6?style=flat-square)
@@ -49,7 +50,7 @@ flowchart LR
     end
 
     R <--> KB
-    R -->|"Kesin Bağlam +\nYakıt-OBD Uyum Kontrolü"| M["Araç Ustası AI v1\nQwen2.5-7B-Instruct QLoRA\nGGUF Q4_K_M · 4.7 GB"]
+    R -->|"Kesin Bağlam +\nYakıt-OBD Uyum Kontrolü"| M["Araç Ustası AI v2\nQwen2.5-7B-Instruct QLoRA\nGGUF Q4_K_M · 4.68 GB"]
     M --> O["Yapılandırılmış Usta Yanıtı\nAcil Durum · Teşhis · Çözüm · Usta Notu"]
 
     classDef userNode fill:#1E3A8A,stroke:#60A5FA,stroke-width:2px,color:#FFFFFF
@@ -82,34 +83,41 @@ flowchart LR
 
 ---
 
-## Model ve Eğitim Sonuçları (`v1`)
+## Model ve Eğitim Sonuçları (`v2 — %100 Türkçe RAG-Grounded`)
 
 > [!TIP]
-> Eğitilmiş **LoRA adapter** ve **GGUF `Q4_K_M` (`4,7 GB`)** ağırlıkları doğrudan Hugging Face üzerinde yayındadır: **[huggingface.co/AlihanCelik/arac-ustasi-ai](https://huggingface.co/AlihanCelik/arac-ustasi-ai)**
+> Eğitilmiş **v2 LoRA adapter** ve **GGUF `Q4_K_M` (`4,68 GB`)** ağırlıkları doğrudan Hugging Face üzerinde yayındadır: **[huggingface.co/AlihanCelik/arac-ustasi-ai](https://huggingface.co/AlihanCelik/arac-ustasi-ai)**
 
 | Kategori | Parametre | Değer |
 |---|---|---|
 | **Model** | Taban Model | `unsloth/Qwen2.5-7B-Instruct-bnb-4bit` |
-| **Fine-Tuning** | Yöntem & Donanım | ![](https://img.shields.io/badge/QLoRA_r%3D16-6366F1?style=flat-square) ![](https://img.shields.io/badge/NVIDIA_L4_24GB-76B900?style=flat-square) ![](https://img.shields.io/badge/bf16-0EA5E9?style=flat-square) |
-| **Kayıp Fonksiyonu** | Strateji | `train_on_responses_only` · `2 Epoch` (`1.210` step) · `cosine` LR |
-| **Veri Bölünmesi** | Train / Val | `9.668` eğitim / `1.077` doğrulama ![](https://img.shields.io/badge/0_Tekrar-22C55E?style=flat-square) ![](https://img.shields.io/badge/0_Sızıntı-22C55E?style=flat-square) |
-| **Performans** | En İyi Skor | Train Loss: **`0.4052`** · Best Val Loss: ![](https://img.shields.io/badge/0.4928_(Step_1200)-10B981?style=flat-square) |
-| **Dağıtım** | Çıktı Dosyaları | `Qwen2.5-7B-Instruct.Q4_K_M.gguf` (`4,7 GB`) + LoRA Adapter (`~160 MB`) |
+| **Fine-Tuning** | Yöntem & Donanım | ![](https://img.shields.io/badge/QLoRA_r%3D16-6366F1?style=flat-square) ![](https://img.shields.io/badge/NVIDIA_L4_24GB-76B900?style=flat-square) ![](https://img.shields.io/badge/bf16-0EA5E9?style=flat-square) ![](https://img.shields.io/badge/2048_Context-8B5CF6?style=flat-square) |
+| **Strateji** | Hiperparametreler | `train_on_responses_only` · `3 Epoch` (`246` step) · Nazik `lr=5e-5` (`cosine`) |
+| **Veri Bölünmesi** | Train / Val | `1.303` eğitim / `150` doğrulama (%100 Türkçe RAG-bağlamlı) ![](https://img.shields.io/badge/0_Tekrar-22C55E?style=flat-square) ![](https://img.shields.io/badge/0_Sızıntı-22C55E?style=flat-square) |
+| **Performans** | v1 → v2 Sıçrama | Val Loss: `0.4928` (`v1`) → ![](https://img.shields.io/badge/0.1607_(v2)-10B981?style=flat-square) · Canlı Test: ![](https://img.shields.io/badge/8%2F8_Başarılı-22C55E?style=flat-square) |
+| **Dağıtım** | Çıktı Dosyaları | `Qwen2.5-7B-Instruct.Q4_K_M.gguf` (`4,68 GB`) + LoRA Adapter (`~160 MB`) |
 
 <details>
-<summary><strong>Eğitim Loss İlerleme Tablosunu Aç (Step 200 → 1210)</strong></summary>
+<summary><strong>v2 Eğitim Loss İlerlemesi ve 8/8 Canlı Doğrulama Özeti</strong></summary>
 
 <br>
 
 | Step | Training Loss | Validation Loss | İlerleme | Durum |
 |---:|---:|---:|---|---|
-| 200 | `0.5671` | `0.5779` | `████░░░░░░` | ![](https://img.shields.io/badge/Isınma-94A3B8?style=flat-square) |
-| 400 | `0.5561` | `0.5342` | `██████░░░░` | ![](https://img.shields.io/badge/Düşüyor-0EA5E9?style=flat-square) |
-| 600 | `0.5283` | `0.5097` | `███████░░░` | ![](https://img.shields.io/badge/Epoch_1.0-6366F1?style=flat-square) |
-| 800 | `0.4375` | `0.5046` | `████████░░` | ![](https://img.shields.io/badge/İyileşiyor-0EA5E9?style=flat-square) |
-| 1000 | `0.4117` | `0.4962` | `█████████░` | ![](https://img.shields.io/badge/0.50_Altı-10B981?style=flat-square) |
-| **1200** | **`0.4052`** | **`0.4928`** | `██████████` | ![](https://img.shields.io/badge/EN_İYİ_MODEL-22C55E?style=flat-square) |
-| 1210 | `0.4052` | `0.4929` | `██████████` | ![](https://img.shields.io/badge/Tam_Yakınsama-14B8A6?style=flat-square) |
+| 40 | `0.5872` | `0.3619` | `████░░░░░░` | ![](https://img.shields.io/badge/Hızlı_Uyum-0EA5E9?style=flat-square) |
+| 80 | `0.1558` | `0.1801` | `███████░░░` | ![](https://img.shields.io/badge/Epoch_1.0-6366F1?style=flat-square) |
+| 120 | `0.1835` | `0.1652` | `█████████░` | ![](https://img.shields.io/badge/İyileşiyor-10B981?style=flat-square) |
+| **160** | **`0.0679`** | **`0.1607`** | `██████████` | ![](https://img.shields.io/badge/EN_İYİ_SKOR-22C55E?style=flat-square) |
+
+**Ollama + RAG 8 Senaryoluk Canlı Doğrulama (`8/8`):**
+- `Golf 1.4 TSI + P2002` → Benzinli motorda dizel kodu reddedildi, yanlış DPF temizliği önlendi ✅
+- `Mercedes-Benz A180d 1.5 dizel` → `Renault K9K 1.5 dCi` kronikleri ve `RN0720/RN17` yağı eşleştirildi ✅
+- `Fiat Egea 1.4 Fire LPG` → 1 gecelik LPG vana testi, köpük testi ve LTFT/AFR sırası verildi ✅
+- `Peugeot 2008 1.2 PureTech (yağ basıncı + sert fren)` → **Kırmızı / Yola Devam: Hayır**, çekici + karter süzgeci uyarısı ✅
+- `Citroen C5 Aircross 1.5 BlueHDi (P20E8)` → 4–6 bar basınç testi, kristal temizliği ve SCR resetleme ✅
+- `Skoda Octavia 1.6 TDI DSG (P17BF)` → **Kırmızı / Yola Devam: Hayır**, 42–60 bar + güçlendirilmiş çelik tüp kiti ✅
+- `"Arabam titriyor neyi var?"` → Sıfır uydurma OBD kodu, 3 net usta takip sorusu ✅
+- `Hyundai Tucson manuel debriyaj` → **Kırmızı / Yola Devam: Hayır**, üst/alt hidrolik merkez kontrolü ve DOT4 hava alma ✅
 
 </details>
 
@@ -185,7 +193,7 @@ arac_ustasi_ai/
 
 | Faz | Modül | Durum | Hedef Mimari |
 |---|---|---|---|
-| **Faz 1** | Otomotiv Teşhis Beyni (`v1`) | ![](https://img.shields.io/badge/Tamamlandı-22C55E?style=flat-square) | `Qwen2.5-7B` QLoRA + 4 Kaynaklı RAG + Hugging Face GGUF/LoRA |
+| **Faz 1** | Otomotiv Teşhis Beyni (`v2`) | ![](https://img.shields.io/badge/Tamamlandı-22C55E?style=flat-square) | `Qwen2.5-7B` %100 TR RAG-Grounded QLoRA + 4 Kaynaklı RAG (`8/8` test) |
 | **Faz 2** | Mobil Uygulama Backend API | ![](https://img.shields.io/badge/Sırada-0EA5E9?style=flat-square) | `FastAPI` REST API + Anlamsal Vektör RAG + iOS / Android istemcisi |
 | **Faz 3** | Fotoğraftan Kaporta Ön Ekspertiz | ![](https://img.shields.io/badge/Planlandı-8B5CF6?style=flat-square) | `YOLO11` / Vision modülü ile göçük, çizik ve panel hasarı tespiti |
 | **Faz 4** | Sesten Motor Arızası Tespiti | ![](https://img.shields.io/badge/Planlandı-EC4899?style=flat-square) | `Spektrogram / Audio` sınıflandırıcı ile rölanti, zincir, enjektör ve rulman analizi |

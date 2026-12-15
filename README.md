@@ -18,9 +18,9 @@
 ![](https://img.shields.io/badge/v2_Val_Loss-0.1607-10B981?style=flat-square)
 ![](https://img.shields.io/badge/8%2F8_Canlı_Test-Geçti-22C55E?style=flat-square)
 ![](https://img.shields.io/badge/Motor_Verisi-30.904-0EA5E9?style=flat-square)
-![](https://img.shields.io/badge/OBD--II_Kodu-3.105-F59E0B?style=flat-square)
-![](https://img.shields.io/badge/Çözümlü_Arıza-6.726-8B5CF6?style=flat-square)
-![](https://img.shields.io/badge/v2_Eğitim_Seti-1.665_(%25100_TR_RAG)-EC4899?style=flat-square)
+![](https://img.shields.io/badge/OBD--II_Kodu-3.105_(%25100_TR)-F59E0B?style=flat-square)
+![](https://img.shields.io/badge/TR_Servis_Bülteni-1.527-8B5CF6?style=flat-square)
+![](https://img.shields.io/badge/v3_Eğitim_Seti-2.517_(%25100_TR_RAG)-EC4899?style=flat-square)
 ![](https://img.shields.io/badge/Veri_Sızıntısı-0%25-22C55E?style=flat-square)
 
 </div>
@@ -43,10 +43,10 @@ flowchart LR
 
     subgraph KB["Doğrulanmış Bilgi Bankası (data/clean/)"]
         direction TB
-        D1["OBD-II Havuzu\n3.105 Kod + Yakıt Uyumu"]
-        D2["Motor Veritabanı\n30.904 Motor + Turbo"]
-        D3["TR Sanayi Uzman\n18 Motor Ailesi · 68 Vaka"]
-        D4["Servis & Geri Çağırma\n6.726 Çözümlü Kayıt"]
+        D1["OBD-II Havuzu\n3.105 Kod (%100 TR + SAE)"]
+        D2["Motor Veritabanı\n30.904 Motor (1909-2026)"]
+        D3["TR Sanayi Uzman\n20 Motor Ailesi · 74 Vaka"]
+        D4["TR Servis & Geri Çağırma\n1.527 TR + 6.726 Ham Kayıt"]
     end
 
     R <--> KB
@@ -146,11 +146,11 @@ python3 scripts/arac_ustasi_rag.py --test
 
 | Kaynak Dosya | Tür | Kapsam | Boyut | Açıklama |
 |---|---|---:|---:|---|
-| [`data/clean/sorunlar_cozumler.json`](data/clean/sorunlar_cozumler.json) | ![](https://img.shields.io/badge/Arıza_%2B_Çözüm-8B5CF6?style=flat-square) | `6.726` kayıt | ~5,8 MB | 2000–2026 binek araçlara filtrelenmiş, tekilleştirilmiş arıza, risk ve servis çözümleri |
-| [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | ![](https://img.shields.io/badge/TR_Uzman-EC4899?style=flat-square) | `18` motor · `68` vaka · `10` takip | ~155 KB | %100 anadili Türkçe ortak motor aileleri, günlük sanayi vakaları ve takip soruları |
-| [`data/clean/obd_temiz_havuz.json`](data/clean/obd_temiz_havuz.json) | ![](https://img.shields.io/badge/OBD--II-F59E0B?style=flat-square) | `3.105` kod | ~516 KB | SAE J2012 hizalı `generic` & üreticiye özel kodlar + doğrulanmış yakıt uyumu |
-| [`data/clean/engines_temiz.json`](data/clean/engines_temiz.json) | ![](https://img.shields.io/badge/Motor_Teknik-0EA5E9?style=flat-square) | `30.904` motor | ~16,9 MB | Normalize yakıt kategorisi, `is_turbo`, HP/Nm, cc, şanzıman ve tüketim verileri |
-| [`data/training/train.jsonl`](data/training/train.jsonl) / [`val.jsonl`](data/training/val.jsonl) | ![](https://img.shields.io/badge/ChatML_v2-10B981?style=flat-square) | `1.492` / `173` | ~3,5 MB | %100 Türkçe, RAG-bağlamlı, sıfır sızıntılı Unsloth / TRL ChatML eğitim seti |
+| [`data/clean/sorunlar_cozumler_tr.json`](data/clean/sorunlar_cozumler_tr.json) | ![](https://img.shields.io/badge/TR_Servis_Bülteni-8B5CF6?style=flat-square) | `1.527` TR kayıt | ~1,3 MB | Türkiye araçlarına (1990+) filtrelenmiş, Gemini API + otomotiv sözlüğüyle Türkçeleştirilmiş arıza/çözüm kayıtları |
+| [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | ![](https://img.shields.io/badge/TR_Uzman-EC4899?style=flat-square) | `20` motor · `74` vaka · `10` takip | ~172 KB | %100 anadili Türkçe ortak motor aileleri, 2000 öncesi klasikler, günlük sanayi vakaları ve takip soruları |
+| [`data/clean/obd_temiz_havuz.json`](data/clean/obd_temiz_havuz.json) | ![](https://img.shields.io/badge/OBD--II_%25100_TR-F59E0B?style=flat-square) | `3.105` kod | ~730 KB | SAE J2012 hizalı resmi tanımlar + **%100 Türkçe (`description_tr`)** + doğrulanmış yakıt uyumu |
+| [`data/clean/engines_temiz.json`](data/clean/engines_temiz.json) | ![](https://img.shields.io/badge/Motor_Teknik-0EA5E9?style=flat-square) | `30.904` motor | ~16,9 MB | 1909–2026 normalize yakıt kategorisi, `is_turbo`, HP/Nm, cc, şanzıman ve tüketim verileri |
+| [`data/training/train.jsonl`](data/training/train.jsonl) / [`val.jsonl`](data/training/val.jsonl) | ![](https://img.shields.io/badge/ChatML_v3-10B981?style=flat-square) | `2.270` / `247` | ~5,1 MB | %100 Türkçe, RAG-bağlamlı, sıfır sızıntılı Unsloth / TRL v3 ChatML eğitim seti |
 
 ---
 
@@ -163,6 +163,7 @@ arac_ustasi_ai/
 ├── data/
 │   ├── clean/                          # Temizlenmiş 4 ana bilgi bankası (RAG + eğitim kaynağı)
 │   │   ├── sorunlar_cozumler.json
+│   │   ├── sorunlar_cozumler_tr.json   # Türkiye araçlarına filtrelenmiş Türkçe servis bültenleri
 │   │   ├── tr_sanayi_uzman.json
 │   │   ├── obd_temiz_havuz.json
 │   │   └── engines_temiz.json

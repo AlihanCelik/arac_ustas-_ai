@@ -226,11 +226,16 @@ cd arac_ustasi_ai
 # v3 GGUF (4.68 GB) modelini Hugging Face'ten çek
 ollama pull hf.co/AlihanCelik/arac-ustasi-ai:Q4_K_M
 
-# Etkileşimli RAG + LLM teşhis sohbeti
+# (Opsiyonel) Hibrit Vektör RAG (bge-m3) indeksini oluştur
+ollama pull bge-m3
+python3 scripts/vektor_indeks_olustur.py
+
+# Çok turlu (multi-turn) etkileşimli RAG + LLM teşhis sohbeti
 python3 scripts/arac_ustasi_rag.py
 
-# 8 senaryoluk otomatik doğrulama testi
+# Doğrulama testleri (8 senaryo / 3 turlu hafıza testi)
 python3 scripts/arac_ustasi_rag.py --test
+python3 scripts/arac_ustasi_rag.py --multi-test
 ```
 
 ---
@@ -251,7 +256,8 @@ arac_ustasi_ai/
 │       ├── val.jsonl                   # 251 sıfır sızıntılı doğrulama örneği
 │       └── dataset_raporu.json         # Görev/dil dağılımı ve token istatistikleri
 ├── scripts/
-│   ├── arac_ustasi_rag.py              # 4 kaynaklı RAG + Ollama sohbet ve doğrulama motoru
+│   ├── arac_ustasi_rag.py              # Çok turlu Hibrit (Kelime + Vektör) RAG + Ollama motoru
+│   ├── vektor_indeks_olustur.py        # Sağlayıcı bağımsız (Ollama bge-m3 / OpenAI / Gemini) vektör indeksleyici
 │   ├── egitim_seti_olustur.py          # Grup-bazlı sıfır sızıntılı ChatML üretici
 │   ├── tr_cevir_api.py                 # Gemini API otomotiv sözlüklü batch çeviri aracı
 │   ├── engines_temizle.py              # Motor tablosu normalizasyon scripti

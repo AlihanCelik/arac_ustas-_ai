@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import re
+import sys
 import unicodedata
 import urllib.error
 import urllib.request
@@ -9,6 +10,10 @@ import urllib.request
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SCRIPT_DIR)
 CLEAN_DIR = os.path.join(ROOT_DIR, "data", "clean")
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+
+from vektor_indeks_olustur import VektorIndeks
 
 OBD_DESEN = re.compile(r"\b([PBCU][0-3][0-9A-F]{3})\b", re.IGNORECASE)
 HACIM_DESEN = re.compile(r"\b([0-6]\.[0-9])\b")
@@ -66,7 +71,8 @@ def kelimeler(metin):
 
 
 class AracUstasiRAG:
-    def __init__(self, clean_dir=CLEAN_DIR):
+    def __init__(self, clean_dir=CLEAN_DIR, ollama_url="http://localhost:11434"):
+        self.ollama_url = ollama_url
         with open(os.path.join(clean_dir, "obd_temiz_havuz.json"), encoding="utf-8") as f:
             self.obd_map = {x["code"].upper(): x for x in json.load(f)}
 
@@ -79,15 +85,17 @@ class AracUstasiRAG:
         with open(os.path.join(clean_dir, "sorunlar_cozumler_tr.json"), encoding="utf-8") as f:
             self.recalls = json.load(f)
 
+        self.vektor = VektorIndeks(clean_dir=clean_dir)
+
         self.engines_by_make = {}
         for e in self.engines:
             mk = norm(e.get("make", ""))
             self.engines_by_make.setdefault(mk, []).append(e)
 
         self.recalls_by_make = {}
-        for r in self.recalls:
+        for idx, r in enumerate(self.recalls):
             mk = norm(r.get("arac", {}).get("marka", ""))
-            self.recalls_by_make.setdefault(mk, []).append(r)
+            self.recalls_by_make.setdefault(mk, []).append((idx, r))
 
         self.marka_es = {
             "vw": "volkswagen",
@@ -199,13 +207,14 @@ class AracUstasiRAG:
 
         return en_iyi if en_iyi_skor >= 10 else None
 
-    def tr_motor_ailesi_bul(self, soru, kodlar):
+    def tr_motor_ailesi_bul(self, soru, kodlar, sorgu_vek=None):
         s_norm = norm(soru)
         soru_tok = kelimeler(soru)
         soru_hacim = set(HACIM_DESEN.findall(s_norm))
+        vek_skorlar = self.vektor.benzerlikler("motor_ailesi", sorgu_vek) if sorgu_vek is not None else {}
         sonuclar = []
 
-        for m in self.tr_uzman.get("motor_aileleri", []):
+        for idx, m in enumerate(self.tr_uzman.get("motor_aileleri", [])):
             skor = 0
             kod_norm = norm(m["kod"])
             aile_hacim = set(HACIM_DESEN.findall(kod_norm))
@@ -249,6 +258,11 @@ class AracUstasiRAG:
             if set(kodlar) & set(m.get("yaygin_obd_kodlari", [])):
                 skor += 4
 
+            # Hibrit anlamsal vektör katkısı (sıkı hacim çelişkisini asla ezmez)
+            cos = vek_skorlar.get(idx, 0.0)
+            if cos >= 0.52:
+                skor += (cos - 0.50) * 16.0
+
             if skor >= 12:
                 sonuclar.append((skor, m))
 
@@ -276,17 +290,18 @@ class AracUstasiRAG:
             }
         return None
 
-    def tr_vaka_bul(self, soru, kodlar):
+    def tr_vaka_bul(self, soru, kodlar, sorgu_vek=None):
         s_norm = norm(soru)
         soru_tok = kelimeler(soru)
         kod_set = set(kodlar)
         lpg_var = any(k in s_norm for k in ("lpg", "tup", "otogaz", "gazli"))
         kritik_belirtiler = {"hararet", "conta", "kayniyor", "debriyaj", "adblue", "dsg", "puretech", "islik"}
+        vek_skorlar = self.vektor.benzerlikler("vaka", sorgu_vek) if sorgu_vek is not None else {}
         sonuclar = []
-        for v in self.tr_uzman.get("sanayi_vakalari", []):
+        for idx, v in enumerate(self.tr_uzman.get("sanayi_vakalari", [])):
             if "lpg" in v["id"] and not lpg_var:
                 continue
-            skor = 0
+            skor = 0.0
             ortak_kod = kod_set & set(v.get("obd_kodlari", []))
             if ortak_kod:
                 skor += 25 * len(ortak_kod)
@@ -300,26 +315,40 @@ class AracUstasiRAG:
             ortak_tok = soru_tok & vaka_tok
             skor += len(ortak_tok) * 2
             skor += len(ortak_tok & kritik_belirtiler) * 5
+
+            # Hibrit anlamsal vektör katkısı (farklı günlük ifadeleri yakalar)
+            cos = vek_skorlar.get(idx, 0.0)
+            if cos >= 0.48:
+                skor += (cos - 0.45) * 40.0
+
             if skor >= 8:
                 sonuclar.append((skor, v))
         sonuclar.sort(key=lambda x: x[0], reverse=True)
         return [sonuclar[0][1]] if sonuclar else []
 
-    def recall_bul(self, soru):
+    def recall_bul(self, soru, sorgu_vek=None):
         s_norm = norm(soru)
         marka = self.marka_bul(s_norm)
         if not marka or marka not in self.recalls_by_make:
             return []
         soru_tok = kelimeler(soru)
+        marka_adaylari = self.recalls_by_make[marka]
+        vek_skorlar = (
+            self.vektor.benzerlikler("recall", sorgu_vek, [idx for idx, _ in marka_adaylari])
+            if sorgu_vek is not None
+            else {}
+        )
         sonuclar = []
-        for r in self.recalls_by_make[marka]:
+        for idx, r in marka_adaylari:
             mdl_norm = norm(r["arac"].get("model", ""))
             if not (mdl_norm and any(t in s_norm for t in kelimeler(mdl_norm))):
                 continue
             metin_tok = kelimeler(r["sistem"] + " " + r["ariza"] + " " + r["kesin_cozum"])
             ortak = len(soru_tok & metin_tok)
-            if ortak >= 4:
-                sonuclar.append((ortak, r))
+            cos = vek_skorlar.get(idx, 0.0)
+            hibrit = ortak * 2.0 + (max(0.0, cos - 0.50) * 25.0 if cos >= 0.54 else 0.0)
+            if ortak >= 4 or hibrit >= 5.5:
+                sonuclar.append((hibrit, r))
         sonuclar.sort(key=lambda x: x[0], reverse=True)
         return [r for _, r in sonuclar[:1]]
 
@@ -388,8 +417,11 @@ class AracUstasiRAG:
         if yakit_uyumsuzlugu:
             return "\n\n".join(bolumler)
 
+        # Hibrit vektör araması aktifse soruyu 1 kez vektörleştir (ulaşılamazsa otomatik kelime moduna düşer)
+        sorgu_vek = self.vektor.sorgu_vektorle(soru, self.ollama_url) if self.vektor.hazir else None
+
         # 3. Türkiye Ortak Motor Ailesi Bilgisi (sadece en iyi 1 eşleşme)
-        motor_aileleri = self.tr_motor_ailesi_bul(soru, tum_kodlar)
+        motor_aileleri = self.tr_motor_ailesi_bul(soru, tum_kodlar, sorgu_vek=sorgu_vek)
         if motor_aileleri:
             m = motor_aileleri[0]
             sat = [
@@ -402,7 +434,7 @@ class AracUstasiRAG:
             bolumler.append("\n".join(sat))
 
         # 4. Türkiye Günlük Sanayi Vaka Çözümü (sadece en iyi 1 eşleşme)
-        vakalar = self.tr_vaka_bul(soru, tum_kodlar)
+        vakalar = self.tr_vaka_bul(soru, tum_kodlar, sorgu_vek=sorgu_vek)
         if vakalar:
             v = vakalar[0]
             sat = [
@@ -417,7 +449,7 @@ class AracUstasiRAG:
 
         # 5. Yalnızca TR vaka eşleşmediyse ilgili fabrika geri çağırma kaydı ekle
         if not vakalar:
-            recalls = self.recall_bul(soru)
+            recalls = self.recall_bul(soru, sorgu_vek=sorgu_vek)
             if recalls:
                 r = recalls[0]
                 a = r["arac"]
@@ -527,11 +559,17 @@ def main():
     parser.add_argument("--multi-test", action="store_true", help="3 turlu çoklu sohbet hafızası (multi-turn) testi çalıştırır")
     args = parser.parse_args()
 
-    rag = AracUstasiRAG()
+    rag = AracUstasiRAG(ollama_url=args.ollama_url)
+    vek_durum = (
+        f"AKTİF ({rag.vektor.provider}/{rag.vektor.model}, dim={rag.vektor.dim})"
+        if rag.vektor.hazir
+        else "PASİF (yalnızca kelime — aktifleştirmek için: python3 scripts/vektor_indeks_olustur.py)"
+    )
     print(
         f"RAG Bilgi Bankası hazır! "
         f"(OBD: {len(rag.obd_map)} | Motor: {len(rag.engines)} | TR Vaka: {len(rag.tr_uzman['sanayi_vakalari'])} | "
-        f"TR Motor Ailesi: {len(rag.tr_uzman['motor_aileleri'])} | Recall: {len(rag.recalls)})"
+        f"TR Motor Ailesi: {len(rag.tr_uzman['motor_aileleri'])} | Recall: {len(rag.recalls)})\n"
+        f"Hibrit Vektör Arama: {vek_durum}"
     )
 
     if args.multi_test:

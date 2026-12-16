@@ -9,6 +9,7 @@ checkpoints*/
 *.safetensors
 *.bin
 *.pt
+data/clean/vektor_meta.json
 
 # Python & Jupyter
 __pycache__/

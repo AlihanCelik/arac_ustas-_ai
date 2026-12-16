@@ -6,11 +6,10 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SCRIPT_DIR)
 
 dosyalar = [
-    "data/clean/sorunlar_cozumler.json",
+    "data/clean/sorunlar_cozumler_tr.json",
     "data/clean/tr_sanayi_uzman.json",
     "data/clean/obd_temiz_havuz.json",
     "data/clean/engines_temiz.json",
-    "data/raw/engines.csv",
     "data/training/train.jsonl",
     "data/training/val.jsonl",
 ]

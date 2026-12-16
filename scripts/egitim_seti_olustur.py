@@ -11,7 +11,6 @@ if SCRIPT_DIR not in sys.path:
 
 from arac_ustasi_rag import OBD_DESEN, SISTEM_PROMPT_V2, YAKIT_TR
 
-SORUNLAR_YOLU = os.path.join(ROOT_DIR, "data", "clean", "sorunlar_cozumler.json")
 SORUNLAR_TR_YOLU = os.path.join(ROOT_DIR, "data", "clean", "sorunlar_cozumler_tr.json")
 TR_SANAYI_YOLU = os.path.join(ROOT_DIR, "data", "clean", "tr_sanayi_uzman.json")
 OBD_YOLU = os.path.join(ROOT_DIR, "data", "clean", "obd_temiz_havuz.json")
@@ -558,12 +557,11 @@ def gorev_tr_takip_sorulari(tr_veri):
     return ornekler
 
 
-def gorev_tr_saha_kayitlari(sorunlar, sorunlar_tr, rng, max_tr_recall=800):
-    """%100 Türkçe saha kayıtları + (varsa) Gemini ile çevrilmiş TR geri çağırma kayıtları."""
+def gorev_tr_saha_kayitlari(sorunlar_tr, rng, max_tr_recall=800):
+    """%100 Türkçe saha kayıtları + Gemini ile çevrilmiş TR geri çağırma kayıtları."""
     ornekler = []
-    for idx, x in enumerate(sorunlar):
-        if x.get("dil") != "tr":
-            continue
+    saha_kayitlari = [x for x in sorunlar_tr if x.get("dil") == "tr" and x.get("kaynak") != "nhtsa_tr_gemini"]
+    for idx, x in enumerate(saha_kayitlari):
         arac = x["arac"]
         soru = f"{arac['yil']} {arac['marka']} {arac['model']} aracımda şu sorun var: {x['ariza']} Riski ve kesin çözümü nedir?"
         cevap = (
@@ -575,7 +573,7 @@ def gorev_tr_saha_kayitlari(sorunlar, sorunlar_tr, rng, max_tr_recall=800):
             chatml_kayit(soru, cevap, "tr_direkt_usta", f"tr_saha_{idx}")
         )
 
-    # Eğer scripts/tr_cevir_api.py ile sorunlar_cozumler_tr.json üretildiyse RAG-bağlamlı TR recall örnekleri ekle
+    # RAG-bağlamlı Türkçe geri çağırma / servis bülteni örnekleri
     tr_recalllar = [x for x in sorunlar_tr if x.get("dil") == "tr" and x.get("kaynak") == "nhtsa_tr_gemini"]
     if tr_recalllar:
         secilen = rng.sample(tr_recalllar, min(max_tr_recall, len(tr_recalllar)))
@@ -658,12 +656,8 @@ def main():
     rng = random.Random(SEED)
     os.makedirs(CIKTI_KLASORU, exist_ok=True)
 
-    with open(SORUNLAR_YOLU, "r", encoding="utf-8") as f:
-        sorunlar = json.load(f)
-    sorunlar_tr = []
-    if os.path.exists(SORUNLAR_TR_YOLU):
-        with open(SORUNLAR_TR_YOLU, "r", encoding="utf-8") as f:
-            sorunlar_tr = json.load(f)
+    with open(SORUNLAR_TR_YOLU, "r", encoding="utf-8") as f:
+        sorunlar_tr = json.load(f)
     with open(TR_SANAYI_YOLU, "r", encoding="utf-8") as f:
         tr_sanayi = json.load(f)
     with open(OBD_YOLU, "r", encoding="utf-8") as f:
@@ -680,7 +674,7 @@ def main():
         + gorev_tr_rag_obd_tanim(obd_listesi, obd_map, rng, hedef_adet=250)
         + gorev_tr_rag_motor_teknik(engines, rng, hedef_adet=350)
         + gorev_tr_takip_sorulari(tr_sanayi)
-        + gorev_tr_saha_kayitlari(sorunlar, sorunlar_tr, rng)
+        + gorev_tr_saha_kayitlari(sorunlar_tr, rng)
     )
 
     # Global kullanıcı mesajı tekilleştirme

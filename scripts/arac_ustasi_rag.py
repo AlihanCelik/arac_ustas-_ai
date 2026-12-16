@@ -76,13 +76,8 @@ class AracUstasiRAG:
         with open(os.path.join(clean_dir, "engines_temiz.json"), encoding="utf-8") as f:
             self.engines = json.load(f)
 
-        tr_recall_yol = os.path.join(clean_dir, "sorunlar_cozumler_tr.json")
-        if os.path.exists(tr_recall_yol):
-            with open(tr_recall_yol, encoding="utf-8") as f:
-                self.recalls = json.load(f)
-        else:
-            with open(os.path.join(clean_dir, "sorunlar_cozumler.json"), encoding="utf-8") as f:
-                self.recalls = json.load(f)
+        with open(os.path.join(clean_dir, "sorunlar_cozumler_tr.json"), encoding="utf-8") as f:
+            self.recalls = json.load(f)
 
         self.engines_by_make = {}
         for e in self.engines:
@@ -428,7 +423,7 @@ class AracUstasiRAG:
                 a = r["arac"]
                 bolumler.append(
                     "[İLGİLİ GERİ ÇAĞIRMA / SERVİS BÜLTENİ]\n"
-                    f"- {a['yil']} {a['marka']} {a['model']} ({r['sistem']}): {r['ariza'][:220]} -> Çözüm: {r['kesin_cozum'][:220]}"
+                    f"- {a['yil']} {a['marka']} {a['model']} ({r['sistem']}): {r['ariza'][:260]} -> Risk: {r.get('risk', '')[:200]} -> Çözüm: {r['kesin_cozum'][:260]}"
                 )
 
         return "\n\n".join(bolumler)

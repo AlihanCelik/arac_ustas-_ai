@@ -161,13 +161,10 @@ arac_ustasi_ai/
 ├── .gitignore
 ├── data/
 │   ├── clean/                          # Temizlenmiş 4 ana bilgi bankası (RAG + eğitim kaynağı)
-│   │   ├── sorunlar_cozumler.json
-│   │   ├── sorunlar_cozumler_tr.json   # Türkiye araçlarına filtrelenmiş Türkçe servis bültenleri
-│   │   ├── tr_sanayi_uzman.json
-│   │   ├── obd_temiz_havuz.json
-│   │   └── engines_temiz.json
-│   ├── raw/
-│   │   └── engines.csv
+│   │   ├── sorunlar_cozumler_tr.json   # Türkiye araçlarına filtrelenmiş %100 Türkçe servis bültenleri
+│   │   ├── tr_sanayi_uzman.json        # 20 motor ailesi · 74 TR sanayi vakası · 10 takip sorusu
+│   │   ├── obd_temiz_havuz.json        # 3.105 SAE J2012 + %100 Türkçe OBD-II kodu
+│   │   └── engines_temiz.json          # 30.904 motor teknik verisi (1909–2026)
 │   └── training/                       # ChatML JSONL eğitim & doğrulama setleri
 │       ├── train.jsonl
 │       ├── val.jsonl

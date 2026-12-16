@@ -429,20 +429,22 @@ class AracUstasiRAG:
         return "\n\n".join(bolumler)
 
 
-def ollama_sor(model_adi, soru, baglam, ollama_url="http://localhost:11434"):
+def ollama_sor(model_adi, soru, baglam, ollama_url="http://localhost:11434", gecmis=None):
     if baglam:
         kullanici_icerigi = f"DOĞRULANMIŞ BİLGİ BANKASI BAĞLAMI:\n{baglam}\n\nKULLANICI SORUSU:\n{soru}"
     else:
         kullanici_icerigi = soru
 
+    mesajlar = [{"role": "system", "content": SISTEM_PROMPT_V2}]
+    if gecmis:
+        mesajlar.extend(gecmis)
+    mesajlar.append({"role": "user", "content": kullanici_icerigi})
+
     payload = json.dumps({
         "model": model_adi,
         "stream": False,
         "options": {"temperature": 0.1, "repeat_penalty": 1.0, "num_predict": 768},
-        "messages": [
-            {"role": "system", "content": SISTEM_PROMPT_V2},
-            {"role": "user", "content": kullanici_icerigi},
-        ],
+        "messages": mesajlar,
     }).encode("utf-8")
 
     req = urllib.request.Request(
@@ -462,8 +464,58 @@ def ollama_sor(model_adi, soru, baglam, ollama_url="http://localhost:11434"):
         )
 
 
+class SohbetOturumu:
+    """Çok turlu (multi-turn) sohbet hafızası + oturum bağlamlı akıllı RAG sorgu birleştirme."""
+
+    def __init__(self, rag, max_tur=5):
+        self.rag = rag
+        self.max_tur = max_tur
+        self.gecmis = []
+        self.kullanici_sorulari = []
+        self.aktif_marka = None
+
+    def sifirla(self):
+        self.gecmis.clear()
+        self.kullanici_sorulari.clear()
+        self.aktif_marka = None
+
+    def baglam_bul(self, soru):
+        yeni_marka = self.rag.marka_bul(norm(soru))
+        # Kullanıcı oturum içinde farklı bir araç markasına geçtiyse eski aracın RAG izini karıştırma
+        if yeni_marka and self.aktif_marka and yeni_marka != self.aktif_marka:
+            self.kullanici_sorulari = [soru]
+            self.aktif_marka = yeni_marka
+            return self.rag.baglam_olustur(soru)
+
+        if yeni_marka:
+            self.aktif_marka = yeni_marka
+
+        son_sorular = self.kullanici_sorulari[-2:] + [soru]
+        birlesik_sorgu = " ".join(son_sorular)
+        return self.rag.baglam_olustur(birlesik_sorgu)
+
+    def sor(self, soru, model_adi, ollama_url="http://localhost:11434"):
+        baglam = self.baglam_bul(soru)
+        cevap = ollama_sor(
+            model_adi,
+            soru,
+            baglam,
+            ollama_url=ollama_url,
+            gecmis=self.gecmis,
+        )
+        # Geçmişte yalnızca ham soru ve kısa/temiz yanıtı tut (devasa RAG bloklarını tekrarlama!)
+        self.kullanici_sorulari.append(soru)
+        self.gecmis.append({"role": "user", "content": soru})
+        self.gecmis.append({"role": "assistant", "content": cevap})
+        if len(self.gecmis) > self.max_tur * 2:
+            self.gecmis = self.gecmis[-(self.max_tur * 2):]
+        if len(self.kullanici_sorulari) > self.max_tur:
+            self.kullanici_sorulari = self.kullanici_sorulari[-self.max_tur:]
+        return cevap, baglam
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Araç Ustası AI — RAG Destekli Teşhis Asistanı")
+    parser = argparse.ArgumentParser(description="Araç Ustası AI — Çok Turlu RAG Destekli Teşhis Asistanı")
     parser.add_argument(
         "--model",
         default="hf.co/AlihanCelik/arac-ustasi-ai:Q4_K_M",
@@ -472,6 +524,7 @@ def main():
     parser.add_argument("--ollama-url", default="http://localhost:11434")
     parser.add_argument("--sadece-baglam", action="store_true", help="Ollama çağırmadan yalnızca bulunan RAG bağlamını gösterir")
     parser.add_argument("--test", action="store_true", help="8 gerçekçi senaryoyla RAG + model testi çalıştırır")
+    parser.add_argument("--multi-test", action="store_true", help="3 turlu çoklu sohbet hafızası (multi-turn) testi çalıştırır")
     args = parser.parse_args()
 
     rag = AracUstasiRAG()
@@ -480,6 +533,28 @@ def main():
         f"(OBD: {len(rag.obd_map)} | Motor: {len(rag.engines)} | TR Vaka: {len(rag.tr_uzman['sanayi_vakalari'])} | "
         f"TR Motor Ailesi: {len(rag.tr_uzman['motor_aileleri'])} | Recall: {len(rag.recalls)})"
     )
+
+    if args.multi_test:
+        oturum = SohbetOturumu(rag)
+        turlar = [
+            "Arabam titriyor neyi var?",
+            "2016 Skoda Octavia 1.6 TDI DSG, kalkışta 1-2 viteste titriyor ve P17BF arızası çıktı.",
+            "Peki bu hâlde sanayiye kadar yavaşça sürebilir miyim?",
+        ]
+        print("\n=== 3 TURLU ÇOKLU SOHBET (MULTI-TURN) TESTİ ===")
+        for idx, s in enumerate(turlar, 1):
+            print("\n" + "=" * 75)
+            print(f"TUR {idx} KULLANICI: {s}")
+            if args.sadece_baglam:
+                baglam = oturum.baglam_bul(s)
+                oturum.kullanici_sorulari.append(s)
+                print("\nRAG BAĞLAMI:\n" + (baglam or "(Eşleşme yok)"))
+            else:
+                cevap, baglam = oturum.sor(s, args.model, args.ollama_url)
+                basliklar = [ln for ln in baglam.splitlines() if ln.startswith("[")]
+                print("RAG BLOKLARI:", basliklar)
+                print("\nARAÇ USTASI AI:\n" + cevap)
+        return
 
     if args.test:
         test_sorulari = [
@@ -501,7 +576,8 @@ def main():
                 print("\nMODEL YANITI:\n" + ollama_sor(args.model, s, baglam, args.ollama_url))
         return
 
-    print("\nSohbet başladı! Çıkmak için 'q' yazın.")
+    oturum = SohbetOturumu(rag, max_tur=5)
+    print("\nÇok turlu sohbet başladı! Yeni araç için '/yeni', çıkmak için 'q' yazın.")
     while True:
         try:
             soru = input("\nSoru > ").strip()
@@ -509,15 +585,25 @@ def main():
             break
         if not soru or soru.lower() in ("q", "quit", "exit", "cik", "çık"):
             break
-        baglam = rag.baglam_olustur(soru)
+        if soru.lower() in ("/yeni", "/sifirla", "/reset", "yeni"):
+            oturum.sifirla()
+            print("Sohbet hafızası sıfırlandı. Yeni aracını sorabilirsin!")
+            continue
+        if soru.lower() == "/gecmis":
+            print(f"Hafızada {len(oturum.gecmis) // 2} tur var | Aktif marka: {oturum.aktif_marka or 'Yok'}")
+            continue
+
         if args.sadece_baglam:
+            baglam = oturum.baglam_bul(soru)
+            oturum.kullanici_sorulari.append(soru)
             print("\n--- BULUNAN RAG BAĞLAMI ---\n" + (baglam or "(Eşleşme yok)"))
         else:
             try:
-                cevap = ollama_sor(args.model, soru, baglam, args.ollama_url)
+                cevap, baglam = oturum.sor(soru, args.model, args.ollama_url)
                 print("\nAraç Ustası AI:\n" + cevap)
             except RuntimeError as err:
                 print("\n[UYARI]", err)
+                baglam = oturum.baglam_bul(soru)
                 print("\n--- Yine de RAG tarafından bulunan kesin veri ---\n" + (baglam or "(Eşleşme yok)"))
 
 

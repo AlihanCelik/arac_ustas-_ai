@@ -83,6 +83,9 @@ flowchart LR
 - **Donanım & Eğitim:** `NVIDIA L4 24 GB` · `QLoRA r=16, alpha=16` · `bf16` · `train_on_responses_only` · `adamw_8bit` · `52 dk`
 - **Dağıtım ([AlihanCelik/arac-ustasi-ai](https://huggingface.co/AlihanCelik/arac-ustasi-ai)):** `Qwen2.5-7B-Instruct.Q4_K_M.gguf` (`4,68 GB`) + LoRA Adapter (`162 MB`)
 
+> [!NOTE]
+> Bilgi bankasındaki **37.300+ kayıt** (`30.904` motor + `3.105` OBD-II + `3.243` TR servis bülteni + `74` sanayi vakası) çalışma zamanında **Hibrit RAG (`Kelime + bge-m3 Vektör`)** ile canlı sorgulanır; fine-tuning veri seti (`2.266 / 251`) ise aşırı öğrenmeyi önlemek ve RAG bağlamına sadakati maksimize etmek için **görev-dengeli** olarak örneklenmiştir.
+
 <details>
 <summary><strong>v3 Eğitim Loss İlerlemesi (Step 50 → 284 · Sıfır Aşırı Öğrenme)</strong></summary>
 
@@ -263,7 +266,7 @@ arac_ustasi_ai/
 │   ├── engines_temizle.py              # Motor tablosu normalizasyon scripti
 │   ├── nhtsa_cozum_temizle.py          # NHTSA binek araç temizleme scripti
 │   ├── obd_temizle.py                  # OBD-II yakıt uyumu ve kod tipi temizleyici
-│   └── veri_control.py                 # Veri seti bütünlük ve şema kontrol aracı
+│   └── veri_kontrol.py                 # Veri seti bütünlük ve şema kontrol aracı
 └── notebooks/
     └── colab_egitim_l4.ipynb           # Colab Pro L4 (Unsloth QLoRA) + Hugging Face push
 ```
@@ -274,8 +277,8 @@ arac_ustasi_ai/
 
 | Faz | Modül | Durum | Mimari |
 |---|---|---|---|
-| **Faz 1** | Otomotiv Teşhis Beyni (`v3`) | ![](https://img.shields.io/badge/Tamamlandı-22C55E?style=flat-square) | `Qwen2.5-7B` QLoRA (`Val Loss: 0.1457`) + 4 Kaynaklı TR RAG + HF GGUF |
-| **Faz 2** | Mobil Uygulama API Backend | ![](https://img.shields.io/badge/Sırada-0EA5E9?style=flat-square) | `FastAPI` REST API + Vektör RAG + iOS/Android istemci entegrasyonu |
+| **Faz 1** | Otomotiv Teşhis Beyni (`v3`) | ![](https://img.shields.io/badge/Tamamlandı-22C55E?style=flat-square) | `Qwen2.5-7B` QLoRA (`Val Loss: 0.1457`) + Hibrit Vektör RAG (`bge-m3`) + Çoklu OBD / Canlı PID + Çok Turlu Hafıza |
+| **Faz 2** | API Sunucusu & Mobil Uygulama | ![](https://img.shields.io/badge/Sırada-0EA5E9?style=flat-square) | `FastAPI` REST API (`vLLM`/Ollama) + Cross-platform mobil istemci (iOS/Android sohbet, garaj profili, ELM327 OBD) |
 | **Faz 3** | Görüntüden Kaporta Ekspertizi | ![](https://img.shields.io/badge/Planlandı-8B5CF6?style=flat-square) | `YOLO11` / Vision tabanlı panel hasarı, göçük ve çizik tespiti |
 | **Faz 4** | Sesten Motor Arızası Tespiti | ![](https://img.shields.io/badge/Planlandı-EC4899?style=flat-square) | Spektrogram/Audio sınıflandırıcı ile zincir, enjektör ve rulman analizi |
 

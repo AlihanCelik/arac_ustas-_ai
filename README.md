@@ -17,7 +17,7 @@
 ![](https://img.shields.io/badge/Motor_Verisi-30.904-0EA5E9?style=flat-square)
 ![](https://img.shields.io/badge/OBD--II-3.105_(%25100_TR)-F59E0B?style=flat-square)
 ![](https://img.shields.io/badge/TR_Servis_Bülteni-3.243-8B5CF6?style=flat-square)
-![](https://img.shields.io/badge/TR_Sanayi_Vakası-74-EC4899?style=flat-square)
+![](https://img.shields.io/badge/TR_Sanayi_Vakası-90-EC4899?style=flat-square)
 ![](https://img.shields.io/badge/Veri_Sızıntısı-0%25-22C55E?style=flat-square)
 
 </div>
@@ -34,7 +34,7 @@ flowchart LR
         direction TB
         D1["OBD-II Sözlüğü\n3.105 Kod · SAE J2012 + TR"]
         D2["Motor Veritabanı\n30.904 Motor · 1909–2026"]
-        D3["TR Sanayi Bilgi Bankası\n20 Motor Ailesi · 74 Vaka · 10 Takip"]
+        D3["TR Sanayi Bilgi Bankası\n30 Motor Ailesi · 90 Vaka · 10 Takip"]
         D4["TR Servis Bültenleri\n3.243 Kayıt · 1990–2026"]
     end
 
@@ -84,7 +84,7 @@ flowchart LR
 - **Dağıtım ([AlihanCelik/arac-ustasi-ai](https://huggingface.co/AlihanCelik/arac-ustasi-ai)):** `Qwen2.5-7B-Instruct.Q4_K_M.gguf` (`4,68 GB`) + LoRA Adapter (`162 MB`)
 
 > [!NOTE]
-> Bilgi bankasındaki **37.300+ kayıt** (`30.904` motor + `3.105` OBD-II + `3.243` TR servis bülteni + `74` sanayi vakası) çalışma zamanında **Hibrit RAG (`Kelime + bge-m3 Vektör`)** ile canlı sorgulanır; fine-tuning veri seti (`2.266 / 251`) ise aşırı öğrenmeyi önlemek ve RAG bağlamına sadakati maksimize etmek için **görev-dengeli** olarak örneklenmiştir.
+> Bilgi bankasındaki **37.300+ kayıt** (`30.904` motor + `3.105` OBD-II + `3.243` TR servis bülteni + `90` sanayi vakası + `30` motor ailesi) çalışma zamanında **Hibrit RAG (`Kelime + bge-m3 Vektör`)** ile canlı sorgulanır; fine-tuning veri seti (`2.266 / 251`) ise aşırı öğrenmeyi önlemek ve RAG bağlamına sadakati maksimize etmek için **görev-dengeli** olarak örneklenmiştir.
 
 <details>
 <summary><strong>v3 Eğitim Loss İlerlemesi (Step 50 → 284 · Sıfır Aşırı Öğrenme)</strong></summary>
@@ -215,7 +215,7 @@ Hemen turbo bozuldu diye düşünme — çekiş düşüklüğünün çoğu çok 
 | [`data/clean/engines_temiz.json`](data/clean/engines_temiz.json) | `30.904` motor (`1909–2026`) | 17,0 MB | Normalize yakıt, `is_turbo`, HP/Nm, cc, şanzıman |
 | [`data/clean/sorunlar_cozumler_tr.json`](data/clean/sorunlar_cozumler_tr.json) | `3.243` TR bülten (`1990+`) | 2,2 MB | TR-filtreli, %100 Türkçe · `0` boş · `0` yabancı karakter |
 | [`data/clean/obd_temiz_havuz.json`](data/clean/obd_temiz_havuz.json) | `3.105` OBD-II kodu | 752 KB | SAE J2012 hizalı + %100 Türkçe (`description_tr`) |
-| [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | `20` motor · `74` vaka · `10` takip | 160 KB | Anadili TR sanayi vakaları (1985–2026) |
+| [`data/clean/tr_sanayi_uzman.json`](data/clean/tr_sanayi_uzman.json) | `30` motor · `90` vaka · `10` takip | 203 KB | Anadili TR sanayi vakaları (1985–2026) |
 | [`data/training/train.jsonl`](data/training/train.jsonl) / [`val.jsonl`](data/training/val.jsonl) | `2.266` / `251` örnek | 5,7 MB | Grup-bazlı ayrım · `0` sızıntı · `0` güvenlik çelişkisi |
 
 ---
@@ -236,7 +236,7 @@ python3 scripts/vektor_indeks_olustur.py
 # Çok turlu (multi-turn) etkileşimli RAG + LLM teşhis sohbeti
 python3 scripts/arac_ustasi_rag.py
 
-# Otomatik RAG güvenlik, izolasyon ve regresyon test paketi (37 test, çevrimdışı)
+# Otomatik RAG güvenlik, izolasyon ve regresyon test paketi (40 test, çevrimdışı)
 python3 -m unittest discover -s tests -v
 
 # Canlı senaryo ve 3 turlu hafıza testleri (Ollama ile)
@@ -256,7 +256,7 @@ arac_ustasi_ai/
 │   │   ├── engines_temiz.json          # 30.904 araç-motor teknik kaydı
 │   │   ├── obd_temiz_havuz.json        # 3.105 SAE J2012 + %100 Türkçe OBD-II sözlüğü
 │   │   ├── sorunlar_cozumler_tr.json   # 3.243 Türkiye-filtreli Türkçe servis bülteni
-│   │   └── tr_sanayi_uzman.json        # 20 ortak motor ailesi · 74 TR vaka · 10 takip sorusu
+│   │   └── tr_sanayi_uzman.json        # 30 ortak motor ailesi · 90 TR vaka · 10 takip sorusu
 │   └── training/
 │       ├── train.jsonl                 # 2.266 %100 Türkçe RAG-bağlamlı ChatML eğitim örneği
 │       ├── val.jsonl                   # 251 sıfır sızıntılı doğrulama örneği
@@ -271,7 +271,7 @@ arac_ustasi_ai/
 │   ├── obd_temizle.py                  # OBD-II yakıt uyumu ve kod tipi temizleyici
 │   └── veri_kontrol.py                 # Veri seti bütünlük ve şema kontrol aracı
 ├── tests/
-│   └── test_rag.py                     # 37 otomatik güvenlik, çapraz marka/BEV, PID ve veri hijyeni testi
+│   └── test_rag.py                     # 40 otomatik güvenlik, çapraz marka/BEV, PID ve veri hijyeni testi
 └── notebooks/
     └── colab_egitim_l4.ipynb           # Colab Pro L4 (Unsloth QLoRA) + Hugging Face push
 ```

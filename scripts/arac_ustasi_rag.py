@@ -134,7 +134,9 @@ def acil_durum_kontrol(soru):
     # Not: Tek başına "yaniyor" kelimesi gösterge ışıkları ("motor ışığı yanıyor", "ABS ışığı yanıyor") ile
     # çakışır; yalnızca gerçek yangın tamlamalarında tetiklenir.
     ikaz_isigi_var = any(k in s_norm for k in ("isigi", "isik", "lambasi", "lamba", "ikaz", "uyari", "gosterge"))
-    acik_yangin = any(k in s_norm for k in ("alev", "yangin", "tutustu"))
+    acik_yangin = any(
+        k in s_norm for k in ("alev", "yangin", "tutustu", "kaputtan duman", "icinden duman")
+    )
     yangin_tamlamasi = (not ikaz_isigi_var) and any(
         k in s_norm
         for k in (
@@ -145,11 +147,9 @@ def acil_durum_kontrol(soru):
             "kablo yaniyor",
             "kablolar yaniyor",
             "tesisat yaniyor",
-            "icinden duman",
-            "kaputtan duman",
         )
     )
-    duman_yangin = (not ikaz_isigi_var) and "duman" in s_norm and any(
+    duman_yangin = "duman" in s_norm and any(
         k in s_norm for k in ("kaput", "yanik", "koku", "alev", "iceri")
     )
     if acik_yangin or yangin_tamlamasi or duman_yangin:
@@ -431,6 +431,8 @@ class AracUstasiRAG:
             "mg": "mg",
             "lexus": "lexus",
             "ds": "ds",
+            "chery": "chery",
+            "jaecoo": "jaecoo",
         }
 
         self.vaka_marka_kisitlari = {
@@ -455,6 +457,17 @@ class AracUstasiRAG:
             "toyota_hybrid_hv_batarya_fan_filtresi": {"toyota", "lexus"},
             "honda_civic_lpg_subap_ayari": {"honda"},
             "hyundai_kia_7dct_isinma_kavrama": {"hyundai", "kia"},
+            "renault_r9m_mercedes_om626_zincir_egr": {"renault", "nissan", "mercedes-benz", "opel"},
+            "bmw_b38_b48_plastik_yag_kutugu_su_kacagi": {"bmw", "mini"},
+            "bmw_n13_triger_zinciri_turbo_yaglama": {"bmw", "mini"},
+            "mercedes_m271_m274_eksantrik_dislisi_zincir": {"mercedes-benz"},
+            "chery_16_tgdi_7dct300_sarsinti_gpf": {"chery", "jaecoo"},
+            "volvo_vea_d4_segman_yag_yakma_egr": {"volvo"},
+            "ford_20_ecoblue_islak_triger_kayisi": {"ford"},
+            "renault_nissan_h4m_16_lpg_subap_yag": {"renault", "dacia", "nissan"},
+            "vw_20_tdi_dq250_dq381_islak_dsg_bakim": {"volkswagen", "skoda", "seat", "audi"},
+            "zf8hp_aisin_eat8_sanziman_yag_degisimi": {"bmw", "audi", "peugeot", "citroen", "opel", "volvo", "ds", "toyota"},
+            "suzuki_14_boosterjet_yag_seyrelme_karbon": {"suzuki"},
         }
 
         # Motor ailelerinin hangi markalara ait olduğunu başlangıçta 1 kez çıkar (çapraz marka zehirlenmesini önler)
@@ -620,9 +633,15 @@ class AracUstasiRAG:
             if soru_marka and aile_markalar and soru_marka not in aile_markalar:
                 continue
 
+            kod_norm = norm(m["kod"])
+            # Şanzıman ailesi yalnızca şanzıman/ZF/Aisin/EAT/vites sorulduğunda eşleşsin (motor sorularını ezmesin)
+            if "zf 8hp" in kod_norm and not any(
+                k in s_norm for k in ("zf", "8hp", "aisin", "eat6", "eat8", "sanziman", "vites", "tork konvertor", "otomatik")
+            ):
+                continue
+
             skor = 0.0
             kimlik_eslesme = 0
-            kod_norm = norm(m["kod"])
             aile_hacim = set(HACIM_DESEN.findall(kod_norm))
 
             # Motor hacmi eşleşmesi / çelişkisi (KRİTİK: 1.5 sorulunca 2.1 OM651'i eler!)
@@ -718,10 +737,46 @@ class AracUstasiRAG:
         soru_marka = self.marka_bul(s_norm)
         kod_set = set(kodlar)
         lpg_var = any(k in s_norm for k in ("lpg", "tup", "otogaz", "gazli"))
+        dizel_soru = bool(
+            re.search(
+                r"\b(dizel|diesel|tdi|dci|bluehdi|hdi|multijet|cdti|crdi|tdci|jtd|jtdm|cdi|ddis|ecoblue|i-dtec|om651|om626|r9m|n47|b47|d4204)\b",
+                s_norm,
+            )
+        )
+        benzin_soru = (not dizel_soru) and bool(
+            re.search(
+                r"\b(benzin|benzinli|tsi|tfsi|puretech|fire|tce|vtec|i-vtec|gdi|mpi|ecoboost|valvematic|vvti|vvt-i|tgdi|boosterjet|m271|m274|b38|b48|n13|h4m|k4m|lpg)\b",
+                s_norm,
+            )
+        )
+        cift_yakit_vakalar = {
+            "motor_yagi_eksiltme_secimi",
+            "yakit_karistirma_benzin_dizel",
+            "katalizor_dpf_iptali_muayene_riski",
+        }
+        dizel_vaka_desen = re.compile(
+            r"\b(dizel|dpf|adblue|kizdirma|common-rail|multijet|cdti|bluehdi|tdi|dci|om651|om626|r9m|ecoblue|d4204)\b"
+        )
+        benzin_vaka_desen = re.compile(
+            r"\b(benzinli|buji|bobin|karburator|distributor|tsi|tce|puretech|tgdi|boosterjet|m271|m274|b38|b48|n13|i-vtec|h4m|k4m|lpg)\b"
+        )
         ev_var = self.saf_elektrikli_mi(s_norm, soru_marka, None) or any(
             k in s_norm for k in ("elektrikli", "sarj soket", "sarj tabanca", "yuksek voltaj", "hv batarya", "dc sarj", "ac sarj")
         )
         kritik_belirtiler = {"hararet", "conta", "kayniyor", "debriyaj", "adblue", "dsg", "puretech", "islik", "abs", "airbag"}
+        kimlik_kelimeler = (
+            set(self.marka_es.keys())
+            | set(self.marka_es.values())
+            | soru_hacim
+            | {
+                "dizel", "diesel", "benzin", "benzinli", "lpg", "hibrit", "hybrid", "motor",
+                "kronik", "kronikleri", "sorunlari", "multijet", "tdi", "dci", "cdti", "tsi",
+                "tce", "bluehdi", "puretech", "ecoblue", "ecoboost", "vtec", "valvematic",
+                "tgdi", "boosterjet", "egea", "passat", "clio", "megane", "astra", "golf",
+                "octavia", "civic", "corolla", "duster", "focus", "tiggo", "omoda", "c200d",
+                "c180", "a180d", "320i", "xc60", "transit", "custom", "3008", "2008", "tucson",
+            }
+        )
         vek_skorlar = self.vektor.benzerlikler("vaka", sorgu_vek) if sorgu_vek is not None else {}
         sonuclar = []
         for idx, v in enumerate(self.tr_uzman.get("sanayi_vakalari", [])):
@@ -733,8 +788,15 @@ class AracUstasiRAG:
             izinli_markalar = self.vaka_marka_kisitlari.get(v["id"])
             if soru_marka and izinli_markalar and soru_marka not in izinli_markalar:
                 continue
+            # Yakıt-özel vakaları ters yakıtlı motora (ör. Mercedes 1.6 benzinli M274 -> 1.6 dizel OM626) asla enjekte etme
+            teshis_norm = norm(v["teshis_ozeti"])
+            if v["id"] not in cift_yakit_vakalar:
+                if benzin_soru and dizel_vaka_desen.search(teshis_norm) and not benzin_vaka_desen.search(teshis_norm):
+                    continue
+                if dizel_soru and benzin_vaka_desen.search(teshis_norm) and not dizel_vaka_desen.search(teshis_norm):
+                    continue
             # Hacim-özel vakaları farklı hacimli motora (ör. 1.5 A180d -> 2.1 OM651) asla enjekte etme
-            vaka_hacim = set(HACIM_DESEN.findall(norm(v["teshis_ozeti"])))
+            vaka_hacim = set(HACIM_DESEN.findall(teshis_norm))
             if soru_hacim and vaka_hacim and not (soru_hacim & vaka_hacim):
                 continue
             skor = 0.0
@@ -749,8 +811,15 @@ class AracUstasiRAG:
             ])
             vaka_tok = kelimeler(vaka_metin)
             ortak_tok = soru_tok & vaka_tok
-            skor += len(ortak_tok) * 2
-            skor += len(ortak_tok & kritik_belirtiler) * 5
+            # Belirti kelimelerine yüksek ağırlık (*3), yalnızca araç/motor kimlik kelimelerine düşük ağırlık (*0.75)
+            belirti_ortak = {t for t in ortak_tok if t not in kimlik_kelimeler and not re.fullmatch(r"(?:19|20)\d{2}", t)}
+            kimlik_ortak = ortak_tok - belirti_ortak
+            cos = vek_skorlar.get(idx, 0.0)
+            # Ne OBD kodu ne de tek bir belirti kelimesi eşleşmediyse yalnızca araç adıyla (ör. Fiat 1.6 Multijet -> O-ring) vaka döndürme!
+            if not ortak_kod and not belirti_ortak and cos < 0.54:
+                continue
+            skor += len(belirti_ortak) * 3.0 + len(kimlik_ortak) * 0.75
+            skor += len(ortak_tok & kritik_belirtiler) * 5.0
 
             # Rölantide/D konumunda sabit devirle titreşim/zangırdama -> motor kulağı net sinyali
             if v["id"] == "motor_sanziman_kulagi_titreme" and "sabit" in s_norm and any(
@@ -759,7 +828,6 @@ class AracUstasiRAG:
                 skor += 14.0
 
             # Hibrit anlamsal vektör katkısı (farklı günlük ifadeleri yakalar)
-            cos = vek_skorlar.get(idx, 0.0)
             if cos >= 0.48:
                 skor += (cos - 0.45) * 55.0
 

@@ -440,6 +440,235 @@
       ],
       "kritik_bakim": "25+ yıllık araçlarda tüm yakıt hortumları (yangın riskine karşı!), soğutma hortumları, triger kayışı (yaş nedeniyle 5 yılda bir) ve fren hortumları mutlaka kontrol edilip yenilenmelidir.",
       "yaygin_obd_kodlari": []
+    },
+    {
+      "kod": "VW Grubu EA288 2.0 TDI + DQ250 / DQ381 Islak DSG",
+      "yakit": "Dizel (Turbo Common-Rail + Islak DSG)",
+      "kullanan_araclar": [
+        "Volkswagen Passat B8 2.0 TDI / Tiguan 2.0 TDI / Arteon / Golf GTD / Transporter",
+        "Skoda Superb 2.0 TDI / Octavia 2.0 TDI / Kodiaq / Karoq",
+        "Seat Leon / Ateca / Tarraco 2.0 TDI",
+        "Audi A3 / A4 / A5 / A6 / Q3 / Q5 2.0 TDI"
+      ],
+      "kronik_noktalar": [
+        "Elektrik kontrollü değişken devirdaim (su pompası) perdesinin sıkışması veya döner termostat modülü su kaçağı (P2681 / P2181)",
+        "Kısa mesafe şehir içi kullanımda EGR valfi/soğutucusu kurumlanması (P0401) ve DPF kurum doluluğu (P2002 / P2463)",
+        "Euro 6 AdBlue'lu versiyonlarda NOx sensörü (P2200), SCR verim uyarısı (P20EE) ve AdBlue enjektörü kristalleşmesi",
+        "DQ250 (6 ileri) ve DQ381 (7 ileri) ıslak DSG'de şanzıman yağı zamanında değişmezse vites geçişlerinde sertleşme ve mekatronik valf kirliliği"
+      ],
+      "yaygin_obd_kodlari": [
+        "P2681",
+        "P2181",
+        "P0401",
+        "P2002",
+        "P2463",
+        "P20EE",
+        "P2200",
+        "P0700"
+      ],
+      "kritik_bakim": "Yalnızca VW 507.00 onaylı 5W-30/0W-30 düşük küllü yağ kullanılmalı ve değişim 10.000-15.000 km'yi aşmamalıdır. Islak DSG yağı DQ250'de her 60.000 km'de (VW G 052 182), DQ381'de uzman önerisiyle 60.000 km'de (VW G 055 529; fabrika üst limiti 120.000 km) filtreyle birlikte değiştirilmelidir."
+    },
+    {
+      "kod": "Renault R9M 1.6 dCi & Mercedes OM626 (1.6 Dizel)",
+      "yakit": "Dizel (Turbo Common-Rail — Zincirli)",
+      "kullanan_araclar": [
+        "Renault Megane 4 / Talisman / Kadjar / Scenic / Fluence / Trafic 1.6 dCi",
+        "Nissan Qashqai / X-Trail 1.6 dCi",
+        "Mercedes-Benz C180d / C200d (W205 1.6 Dizel — OM626) / Vito 1.6",
+        "Opel Vivaro 1.6 CDTI"
+      ],
+      "kronik_noktalar": [
+        "Şanzıman (volan) tarafındaki triger zincirinin uzayan yağ aralıklarında gevşemesi/uzaması (soğuk marşta 2-3 sn metalik şakırtı, P0016)",
+        "Yüksek kilometrede triger zincir kapağından motor yağı terlemesi ve sızıntısı (alt muhafaza içinde fark edilmeden birikebilir)",
+        "Şehir içi kısa mesafe kullanımda yüksek basınçlı EGR valfi kurumlanması (P0401), rölantide sarsıntı ve çekiş kaybı",
+        "Tamamlanamayan DPF rejenerasyonlarına bağlı DPF doluluğu (P2002 / P2463) ve motor yağına mazot karışması (yağ seyrelmesi)"
+      ],
+      "yaygin_obd_kodlari": [
+        "P0016",
+        "P0401",
+        "P2002",
+        "P2463",
+        "P0299",
+        "P2200"
+      ],
+      "kritik_bakim": "Mercedes OM626'da mutlaka MB 229.52 (5W-30), Renault/Nissan R9M'de RN0720 (ACEA C4 5W-30) düşük küllü yağ kullanılmalı ve değişim 10.000-12.000 km'yi geçmemelidir; aksi hâlde arka konumlu triger zinciri erken uzar."
+    },
+    {
+      "kod": "BMW B38 (1.5) / B48 (2.0) & N13 (1.6) Benzinli Turbo",
+      "yakit": "Benzin (Direkt Enjeksiyon Turbo — Zincirli)",
+      "kullanan_araclar": [
+        "BMW 116i / 118i / 218i / 316i / 320i (F30 / G20) / 520i / X1 / X2 / X3",
+        "MINI Cooper / Cooper S / Countryman (1.5 B38 / 2.0 B48)"
+      ],
+      "kronik_noktalar": [
+        "B38/B48 motorlarda bloğa bağlı kompozit plastik yağ filtresi kütüğünün (oil filter housing) ısı döngüsüyle çatlayıp gizli antifriz veya yağ kaçırması",
+        "B38/B48'de turbo ve genleşme kabı plastik su hortumu bağlantılarının gevreyip kırılması (ani su eksiltme) ve külbütör kapağı PCV diyafram yırtığı",
+        "N13 (1.6 Prince — F20 116i / F30 316i-320i ED) motorda şanzıman tarafı triger zinciri/palet aşınması (soğuk marşta 2-5 sn şakırtı, P0016)",
+        "N13 motorda yağ soğutucu/filtre kütüğü contası sertleşmesi, turbo yağ besleme borusunda kurum tıkanması ve emme subap karbonlanması"
+      ],
+      "yaygin_obd_kodlari": [
+        "P0016",
+        "P0171",
+        "P0299",
+        "P0300",
+        "P2181"
+      ],
+      "kritik_bakim": "B38/B48'de BMW LL-01 FE / LL-14 FE+ / LL-17 FE+ (0W-20 veya 5W-30), N13'te BMW LL-01 / LL-04 (5W-30/5W-40) yağ kullanılmalı; değişim 8.000-10.000 km'de yapılmalı ve soğutma suyu seviyesi sık kontrol edilmelidir."
+    },
+    {
+      "kod": "Mercedes M271 (1.6/1.8) & M274 (1.6/2.0) Benzinli Turbo/Kompressor",
+      "yakit": "Benzin (Turbo / Kompressor — Zincirli)",
+      "kullanan_araclar": [
+        "Mercedes-Benz C180 / C200 / C250 (W204 / W205)",
+        "Mercedes-Benz E180 / E200 / E250 (W212 / W213)",
+        "Mercedes-Benz GLC 250 / SLK / CLK (M271 / M274)"
+      ],
+      "kronik_noktalar": [
+        "M271 motorlarda triger zinciri uzaması ve eksantrik dişlilerinin (VVT phaser) erken aşınması — soğuk marşta 2-4 sn metalik şakırtı ve P0016",
+        "M271'de ön eksantrik mıknatıs (selenoid) fişlerinden motor yağının kılcal etkiyle kablo tesisatı boyunca motor beynine (ECU) kadar yürümesi",
+        "M274 motorlarda eksantrik dişlisi iç kilitleme pimi aşınmasına bağlı soğuk çalıştırmada şakırtı, geç marş ve P0016/P0017 sente hatası",
+        "Termostat/su pompası arızaları ve direkt enjeksiyonlu CGI/M274 versiyonlarda yüksek km'de emme subap karbonlanması"
+      ],
+      "yaygin_obd_kodlari": [
+        "P0016",
+        "P0017",
+        "P0011",
+        "P0300",
+        "P0128"
+      ],
+      "kritik_bakim": "Mutlaka MB 229.5 (veya direkt enjeksiyonlu yeni nesillerde MB 229.51/229.52) onaylı tam sentetik yağ kullanılmalı ve değişim 10.000 km'yi geçmemelidir; M271'de eksantrik mıknatıs soketleri periyodik yağ sızıntısına karşı kontrol edilmelidir."
+    },
+    {
+      "kod": "Chery 1.6 TGDI (SQRF4J16) + 7DCT300 Islak Çift Kavrama",
+      "yakit": "Benzin (Direkt Enjeksiyon Turbo — Zincirli)",
+      "kullanan_araclar": [
+        "Chery Omoda 5 1.6 TGDI",
+        "Chery Tiggo 7 Pro / Tiggo 7 Pro Max 1.6 TGDI",
+        "Chery Tiggo 8 Pro / Tiggo 8 Pro Max 1.6 TGDI",
+        "Jaecoo 7 1.6 TGDI"
+      ],
+      "kronik_noktalar": [
+        "Direkt enjeksiyon (TGDI) yapısı nedeniyle yüksek km'de emme subaplarında kurum/karbon birikimi ve düşük devirde LSPI riski (yanlış yağda)",
+        "Sürekli kısa mesafe şehir içi kullanımda GPF (benzin partikül filtresi) doluluk uyarısı (otoyol sürüşü/rejenerasyon gerektirir)",
+        "Getrag/Chery 7DCT300 ıslak çift kavrama şanzımanda dur-kalk trafikte veya Auto-Hold açık park manevralarında hafif kararsızlık/sarsıntı (TCU güncellemesi ve kavrama noktası adaptasyonu gerekir)",
+        "Bazı ilk üretimlerde elektronik termal yönetim / termostat kontrol uyarıları"
+      ],
+      "yaygin_obd_kodlari": [
+        "P0700",
+        "P0300",
+        "P0128",
+        "P0299"
+      ],
+      "kritik_bakim": "LSPI korumalı API SP / ILSAC GF-6 onaylı (0W-20 veya sıcak iklimde 5W-30) yağ kullanılmalı; 7DCT300 ıslak şanzıman yağı (~4.25 L düşük viskoziteli ıslak DCTF) her 50.000-60.000 km'de yenilenmeli ve dar park manevralarında Auto-Hold kapatılmalıdır."
+    },
+    {
+      "kod": "Volvo 2.0 VEA (D4204T5 / D4204T14 — D3 / D4 / D5) Dizel",
+      "yakit": "Dizel (Turbo Common-Rail)",
+      "kullanan_araclar": [
+        "Volvo S60 / V60 / V40 2.0 D3 / D4",
+        "Volvo S90 / V90 / XC40 / XC60 / XC90 2.0 D4 / D5"
+      ],
+      "kronik_noktalar": [
+        "2014-2016 ilk nesil VEA D4 (D4204T5) motorlarda küçük tahliye delikli piston yağ segmanlarının kurumla tıkanmasına bağlı aşırı motor yağı yakma",
+        "Yanan motor yağının egzozdan geçerek EGR soğutucusunu ve EGR valfini hızla zift/kurumla tıkaması (P0401, çekiş düşüklüğü, koruma modu)",
+        "Tıkanan/aşırı ısınan EGR sistemi kaynaklı plastik emme manifoldu erime riski (yetkili servis geri çağırma/güncellemesi kontrol edilmelidir)"
+      ],
+      "yaygin_obd_kodlari": [
+        "P0401",
+        "P2002",
+        "P0299",
+        "P2181"
+      ],
+      "kritik_bakim": "Yalnızca Volvo VCC RBS0-2AE onaylı 0W-20 yağ kullanılmalıdır. Yağ eksiltme (1000-2500 km'de 0.5-1 L) başladıysa yalnızca EGR soğutucusu değiştirmek kalıcı çözüm değildir; güncellenmiş piston/yağ segmanı seti gerekir."
+    },
+    {
+      "kod": "Ford 2.0 EcoBlue (Islak Kayışlı Dizel)",
+      "yakit": "Dizel (Turbo Common-Rail — Islak Kayışlı)",
+      "kullanan_araclar": [
+        "Ford Transit / Transit Custom / Tourneo Custom 2.0 EcoBlue",
+        "Ford Ranger 2.0 EcoBlue / Bi-Turbo",
+        "Ford Focus 4 / Kuga / Mondeo / S-Max 2.0 EcoBlue"
+      ],
+      "kronik_noktalar": [
+        "Yağ içinde çalışan ıslak triger ve yağ pompası tahrik kayışının zamanla şişip kauçuk parçacığı dökerek karter yağ emiş süzgecini tıkaması (P0524 düşük yağ basıncı)",
+        "Kısa mesafe DPF rejenerasyonlarından kaynaklanan mazot seyrelmesinin (yağa mazot karışması) ıslak kayış kauçuğunu hızla çözmesi",
+        "Yağlama bozulmasına bağlı vakum pompası sıkışması ve ıslak kayış diş sıyırma / sente atlama riski (P0016)",
+        "AdBlue enjektörü kristalleşmesi ve DPF tıkanması (P2002 / P20E8)"
+      ],
+      "yaygin_obd_kodlari": [
+        "P0524",
+        "P0016",
+        "P2002",
+        "P20E8",
+        "P2463"
+      ],
+      "kritik_bakim": "Yalnızca Ford WSS-M2C950-A (0W-30) veya güncel WSS-M2C952-A1 onaylı yağ kullanılmalı; şehir içi/ticari kullanımda yağ değişimi 10.000-15.000 km'yi geçmemelidir. Kayış değişiminde karter mutlaka sökülüp yağ emiş süzgeci temizlenmelidir."
+    },
+    {
+      "kod": "Renault / Dacia / Nissan 1.6 16V Atmosferik (K4M Kayışlı & H4M / HR16DE Zincirli)",
+      "yakit": "Benzin / LPG (Atmosferik)",
+      "kullanan_araclar": [
+        "Renault Megane 2 / 3 / 4 / Fluence / Clio / Symbol / Scenic 1.6 16V",
+        "Dacia Duster / Sandero / Logan / Lodgy 1.6 SCe (H4M / K4M)",
+        "Nissan Qashqai / Juke / Note / Micra 1.6 (HR16DE)"
+      ],
+      "kronik_noktalar": [
+        "K4M (triger kayışlı, hidrolik iticili): Kalem ateşleme bobini bozulması (P0300 tekleme), soğuk marşta VVT kasnak şakırtısı ve sıcak motorda krank konum sensörü (P0335) kaynaklı geç çalışma",
+        "H4M / HR16DE (triger zincirli, mekanik kadeh iticili): Hidrolik itici olmadığı için LPG'li kullanımda egzoz subap boşluklarının hızla sıkışması ve subap yanması",
+        "H4M motorlarda düşük gerilimli segman yapısı nedeniyle yüksek km'de motor yağı eksiltme ve ön zincir kapağı silikonundan yağ terlemesi"
+      ],
+      "yaygin_obd_kodlari": [
+        "P0300",
+        "P0335",
+        "P0171",
+        "P0420",
+        "P0011"
+      ],
+      "kritik_bakim": "RN0700/RN0710 (ACEA A3/B4) 5W-30 veya yüksek km'de 5W-40 yağ kullanılmalı (7.500-10.000 km). K4M'de triger kayışı 60.000-90.000 km'de mutlaka sente kilitleme aparatıyla değiştirilmeli; LPG'li H4M'de her 30.000-40.000 km'de subap boşluğu kontrolü yapılmalıdır."
+    },
+    {
+      "kod": "Suzuki 1.4 Boosterjet (K14C & K14D 48V Mild-Hybrid)",
+      "yakit": "Benzin / 48V Mild-Hybrid (Direkt Enjeksiyon Turbo — Zincirli)",
+      "kullanan_araclar": [
+        "Suzuki Vitara 1.4 Boosterjet / Hybrid",
+        "Suzuki S-Cross / SX4 1.4 Boosterjet / Hybrid",
+        "Suzuki Swift Sport 1.4 Boosterjet"
+      ],
+      "kronik_noktalar": [
+        "Kısa mesafe soğuk şehir içi sürüşlerde direkt enjeksiyon kaynaklı yağa benzin karışması (yağ seyrelmesi — yağ çubuğu seviyesinin yükselmesi)",
+        "100.000-150.000 km aralığında geciken yağ bakımlarına bağlı soğuk marşta 1-3 sn triger zinciri/gergi şakırtısı",
+        "Direkt enjeksiyon nedeniyle yüksek km'de emme subaplarında karbon birikimi ve rölanti düzensizliği",
+        "K14D 48V mild-hybrid (ISG) versiyonlarda zayıf 12V akü kaynaklı hibrit sistem uyarıları"
+      ],
+      "yaygin_obd_kodlari": [
+        "P0011",
+        "P0171",
+        "P0300",
+        "P0299"
+      ],
+      "kritik_bakim": "LSPI önleyici API SP / ACEA C2-C3 onaylı 5W-30 (veya K14D kılavuzuna göre 0W-20) yağ (~3.3 L) kullanılmalı; kısa mesafe kullanımda değişim 7.500-10.000 km'yi geçmemeli ve yağ çubuğunda benzin kokusu/seviye artışı takip edilmelidir."
+    },
+    {
+      "kod": "Tam Otomatik Şanzıman Aileleri (ZF 8HP & Aisin EAT6 / EAT8)",
+      "yakit": "Tork Konvertörlü Tam Otomatik Şanzıman",
+      "kullanan_araclar": [
+        "BMW 1 / 2 / 3 / 4 / 5 / X1 / X3 / X5 (ZF 8HP)",
+        "Audi A4 / A6 / Q5 / Q7 (ZF 8HP Tiptronic)",
+        "Peugeot 208 / 2008 / 308 / 3008 / 5008 / 508 (Aisin EAT6 / EAT8)",
+        "Citroen C3 / C4 / C5 Aircross, DS 4 / DS 7 & Opel Astra / Grandland / Crossland (Aisin EAT6 / EAT8)",
+        "Volvo XC40 / XC60 / S60 / S90 (Aisin 8 İleri)"
+      ],
+      "kronik_noktalar": [
+        "Araç üreticilerinin 'ömürlük yağ' (sealed for life) söylemine uyulup yağ hiç değiştirilmediğinde 100.000+ km'de vites geçişlerinde vuruntu, gecikme ve tork konvertörü kilit titremesi (P0741)",
+        "ZF 8HP'de plastik kartere entegre şanzıman filtresinin tıkanması ve mekatronik köprü/tüp contalarının sertleşmesi",
+        "Aisin EAT8'de yanlış yağ (AW-2 yerine eski AW-1 veya standart ATF) konması sonucu vites geçiş bozulması ve selenoid arızası"
+      ],
+      "yaygin_obd_kodlari": [
+        "P0700",
+        "P0730",
+        "P0741"
+      ],
+      "kritik_bakim": "ZF bizzat 80.000-120.000 km veya 8 yılda bir ZF LifeguardFluid 8 + entegre filtreli komple karter değişimi (30-50°C seviye kalibrasyonu) önerir. Aisin EAT8'de uzman önerisi 60.000-80.000 km'de (yoğun şehir içinde 50.000 km) yalnızca Aisin AW-2 yağı ile yenilemedir."
     }
   ],
   "sanayi_vakalari": [
@@ -2334,6 +2563,423 @@
         "Kaçak hortumdaysa hortum yenilenmeli, kutu keçelerindeyse direksiyon kutusu revize edilmeli ve yağ tamamen yenilenerek direksiyon sağ-sol tam turlarla havası alınmalıdır"
       ],
       "usta_notu": "Hidrolik direksiyonu park ederken son dayanma noktasında (tam turda) 5 saniyeden fazla zorlayarak tutma; basınç 100 bar'a vurur ve keçeleri/pompayı patlatır."
+    },
+    {
+      "id": "renault_r9m_mercedes_om626_zincir_egr",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P0016",
+        "P0401"
+      ],
+      "sorular": [
+        "Mercedes C200d 1.6 dizel OM626 soğukken zincir sesi geliyor ne yapmalıyım?",
+        "Renault Megane 4 1.6 dCi R9M motor soğuk marşta şakırtı ve EGR arızası yapıyor",
+        "Nissan Qashqai 1.6 dCi triger zincir kapağından yağ kaçağı ve şakırtı var"
+      ],
+      "teshis_ozeti": "Renault R9M / Mercedes OM626 1.6 dizel motorlarda şanzıman tarafı triger zinciri uzaması (P0016), zincir kapağı yağ kaçağı veya yüksek basınçlı EGR kurumlanması (P0401).",
+      "olasi_nedenler": [
+        "Uzayan yağ bakım aralıkları veya RN0720/MB 229.52 dışı yağ kullanımı nedeniyle arka konumlu triger zincirinin uzaması ve gergi/palet aşınması",
+        "Triger zincir kapağı sızdırmazlık contasının/silikonunun bozulup alt muhafazaya yağ kaçırması",
+        "Şehir içi kısa mesafe sürüşlerde EGR valfinin yoğun kurumla sıkışıp motoru sarsıntılı/çekişsiz bırakması"
+      ],
+      "cozum_adimlari": [
+        "Metalik şakırtı soğuk marşta 2-3 saniyeyi aşıyor veya sıcak motorda sürüyorsa aracı yürütmeden çekiciyle servise alın",
+        "Sente kilitleme kontrolü yapılarak şanzıman ayrılıp komple orijinal triger zinciri, gergi, paletler ve kapağın sızdırmazlığı yenilenmelidir",
+        "EGR çekiş düşüklüğü/P0401 varsa EGR valfi ve emme hattı kurum temizliği yapılmalı, DPF doluluğu ve yağda mazot seyrelmesi kontrol edilmelidir",
+        "Sonrasında Mercedes OM626'da MB 229.52, Renault/Nissan R9M'de RN0720 (ACEA C4) 5W-30 yağ ile 10.000-12.000 km bakım aralığına uyulmalıdır"
+      ],
+      "usta_notu": "W205 C200d 1.6 (OM626) ile Renault/Nissan 1.6 dCi (R9M) ortak motordur. Zincir sesi belirginleştiyse erteleme; zincir sente atlarsa üst kapak komple hasar alır."
+    },
+    {
+      "id": "bmw_b38_b48_plastik_yag_kutugu_su_kacagi",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P2181"
+      ],
+      "sorular": [
+        "BMW 320i B48 motor antifriz eksiltiyor ama yerde damla görünmüyor neden olur?",
+        "BMW 118i 1.5 B38 soğutma suyu seviyesi düşük uyarısı veriyor, kronik neresi kaçırır?",
+        "BMW G20 B48 plastik yağ filtresi kütüğü su kaçağı belirtileri nedir?"
+      ],
+      "teshis_ozeti": "BMW B38 (1.5) ve B48 (2.0) motorlarda bloğa bağlı kompozit plastik yağ filtresi kütüğünün (oil filter housing) veya plastik su hortumu bağlantılarının çatlayarak antifriz kaçırması.",
+      "olasi_nedenler": [
+        "Hem motor yağı hem antifriz kanallarını barındıran kompozit plastik yağ filtresi kütüğünün yüksek ısı döngüsüyle içten/dıştan çatlaması veya contasının ezilmesi",
+        "Genleşme kabından silindir kapağına giden ince plastik geri dönüş hortumu ve turbo su bağlantılarının gevreyip kırılması",
+        "Sızan antifrizin sıcak motor bloğu üzerinde buharlaşması nedeniyle araç altında bariz damlama görülmemesi"
+      ],
+      "cozum_adimlari": [
+        "Hararet yükselmeden soğuk motorda soğutma sistemine basınç testi (1.2-1.5 bar) uygulanmalı ve emme manifoldu altındaki yağ filtresi kütüğü endoskopla incelenmelidir",
+        "Yağ kapağında veya genleşme kabında yağ-su karışımı (tahin/köpük) olup olmadığı mutlaka kontrol edilmelidir",
+        "Çatlak kütük tespit edilirse komple yeni yağ filtresi kütüğü (tercihen güncel/alüminyum yükseltmeli parça) + gevremiş plastik su flanş/hortumları takım hâlinde değiştirilmelidir",
+        "İşlem sonrası sistem vakumlu dolumla havası alınarak doğru BMW antifriziyle doldurulmalıdır"
+      ],
+      "usta_notu": "B38/B48 motorlar mekanik olarak çok sağlamdır ama plastik soğutma parçaları zayıf noktasıdır. 'Sadece su ekleyip devam edeyim' dersen bir gün otoyolda plastik flanş patlayıp motoru susuz bırakır."
+    },
+    {
+      "id": "bmw_n13_triger_zinciri_turbo_yaglama",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P0016",
+        "P0299"
+      ],
+      "sorular": [
+        "BMW F30 316i 1.6 N13 motor sabah ilk çalıştırmada zincir şakırtısı yapıyor, sürülür mü?",
+        "BMW F20 116i N13 motorda P0016 arızası ve çekiş kaybı var neden olur?"
+      ],
+      "teshis_ozeti": "BMW N13 1.6 (Prince) motorlarda triger zinciri uzaması/plastik palet kırılması (P0016) ve turbo yağ besleme hattı kurumlanmasına bağlı yağlama/basınç kaybı.",
+      "olasi_nedenler": [
+        "N13 motorlarda triger zinciri ve plastik kızak paletlerinin yüksek ısı ve uzun yağ değişim aralıklarıyla erken aşınıp kırılması",
+        "Sıcak turbo yağ besleme borusunun içinin yanmış yağ kurumuyla daralıp turboyu yağsız bırakması",
+        "Alüminyum yağ filtresi kütüğü / yağ soğutucu kauçuk contalarının sertleşip yağ veya yağ-su kaçağı yapması"
+      ],
+      "cozum_adimlari": [
+        "Soğuk marş şakırtısı 2-5 saniyeyi buluyorsa veya P0016 yandıysa aracı yürütmeyin; kırılan plastik palet parçaları karter yağ süzgecini tıkayabilir",
+        "Komple triger zincir seti (zincir, gergi, kızak paletleri, dişliler) değiştirilirken karter sökülüp kırık plastik parça kontrolü yapılmalıdır",
+        "Turbo yağ besleme borusu, yağ filtresi kütüğü contaları ve külbütör kapağı sızdırmazlığı aynı işlemde yenilenmelidir",
+        "BMW LL-01 / LL-04 onaylı 5W-30/5W-40 yağ kullanılmalı ve değişim 8.000-10.000 km'de yapılmalıdır"
+      ],
+      "usta_notu": "N13 motorda 'zincir şakırtısı biraz sonra kesiliyor' diye gezme; plastik palet kırılıp karter süzgecini tıkarsa hem zincir atlar hem yatak sarar."
+    },
+    {
+      "id": "mercedes_m271_m274_eksantrik_dislisi_zincir",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P0016",
+        "P0017"
+      ],
+      "sorular": [
+        "Mercedes C180 W204 M271 motor sabah ilk marşta 3 saniye şakırtı yapıyor ve P0016 çıktı",
+        "Mercedes C200 W205 M274 motor geç çalışıyor, soğukta vuruntu ve P0016 arızası veriyor"
+      ],
+      "teshis_ozeti": "Mercedes M271 ve M274 benzinli motorlarda eksantrik dişlisi (VVT phaser) kilitleme pimi/diş aşınması, triger zinciri uzaması (P0016) ve M271'de mıknatıs fişinden tesisata yağ yürümesi.",
+      "olasi_nedenler": [
+        "M271'de tek sıralı triger zincirinin uzayıp eksantrik dişlilerini aşındırması (sente atlama riski)",
+        "M274'te eksantrik dişlisi (adjuster) içindeki kilitleme piminin aşınarak ilk marşta yağ basıncı gelene kadar boşta vurması (2-4 sn şakırtı)",
+        "M271'de ön eksantrik mıknatıs (selenoid) fişlerinden kaçan yağın kablo içinden motor beynine (ECU) kadar ilerleyip sensör/ateşleme arızası çıkarması"
+      ],
+      "cozum_adimlari": [
+        "P0016 veya soğuk marşta 2-4 saniyelik sert metalik şakırtı varsa aracı zorlamadan çekiciyle servise alın",
+        "Önce eksantrik mıknatıs (selenoid) soketleri çekilip içinde yağ olup olmadığı kontrol edilmeli (yağ varsa mıknatıslar + yağ durdurucu ara kablo takılmalı, ECU soketi temizlenmelidir)",
+        "Külbütör kapağı açılarak sente işaretleri ve eksantrik dişlisi boşluğu kontrol edilmeli; aşınma varsa zincir + gergi + her iki eksantrik dişlisi takım hâlinde değiştirilmelidir",
+        "Onarım sonrası motor yağı MB 229.5 onaylı tam sentetik yağ ile yenilenmeli ve değişim 10.000 km'yi geçmemelidir"
+      ],
+      "usta_notu": "M271/M274'te sadece zincir değiştirip aşınmış eksantrik dişlisini bırakmak veya sadece dişli değiştirip uzamış zinciri bırakmak kısa sürede aynı arızayı tekrarlatır."
+    },
+    {
+      "id": "chery_16_tgdi_7dct300_sarsinti_gpf",
+      "kategori": "Şanzıman ve Aktarma Organları",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0700"
+      ],
+      "sorular": [
+        "Chery Tiggo 7 Pro 1.6 TGDI 7DCT düşük hızda silkeleme ve park ederken sarsıntı yapıyor",
+        "Chery Omoda 5 1.6 TGDI GPF uyarısı yandı ve şanzıman dur-kalkta kararsız"
+      ],
+      "teshis_ozeti": "Chery 1.6 TGDI + Getrag 7DCT300 ıslak çift kavrama şanzımanda kavrama temas noktası adaptasyon sapması / Auto-Hold etkileşimi ve kısa mesafede GPF doluluğu.",
+      "olasi_nedenler": [
+        "7DCT300 şanzıman kontrol ünitesinin (TCU) dur-kalk trafik sonrası kavrama temas noktası (kiss-point) kalibrasyonunun kayması",
+        "Dar park manevralarında Auto-Hold açık bırakıldığında ıslak kavramaların milimetrik sürtünmeyle ısınması ve yağın kararması",
+        "Sürekli kısa mesafe şehir içi sürüşte GPF (benzin partikül filtresi) sıcaklığının pasif rejenerasyon eşiğine ulaşamaması"
+      ],
+      "cozum_adimlari": [
+        "Yetkili veya uzman serviste en güncel TCU (şanzıman) ve ECU yazılım güncellemesi yüklenip kavrama temas noktası adaptasyonu yapılmalıdır",
+        "50.000-60.000 km'ye yaklaşan araçlarda 7DCT300 ıslak şanzıman yağı (~4.25 L düşük viskoziteli ıslak DCTF) yenilenmelidir",
+        "GPF uyarısı yandıysa araç 20-30 dakika boyunca sabit otoyol hızında (2.500-3.000 devir bandında) sürülerek pasif rejenerasyon tamamlanmalıdır",
+        "Motor yağı mutlaka LSPI korumalı API SP / ILSAC GF-6 (0W-20 / 5W-30) olmalıdır"
+      ],
+      "usta_notu": "7DCT300 kuru DSG değil ıslak kavramadır; çok hassas değildir ama dar alanda park ederken Auto-Hold'u kapatmak ve 50-60 bin km'de yağını değiştirmek şanzımanın ömrünü katlar."
+    },
+    {
+      "id": "volvo_vea_d4_segman_yag_yakma_egr",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0401"
+      ],
+      "sorular": [
+        "2015 Volvo XC60 2.0 D4 VEA çok yağ yakıyor ve sürekli EGR arızası P0401 veriyor",
+        "Volvo S60 2.0 D4 motor yağı eksiltiyor, EGR soğutucusu tıkandı kesin çözümü nedir?"
+      ],
+      "teshis_ozeti": "2014-2016 ilk nesil Volvo 2.0 VEA (D4204T5) dizel motorlarda piston yağ segmanlarının kurumla tıkanmasına bağlı aşırı yağ yakma ve domino etkisiyle EGR soğutucu/valfi tıkanması.",
+      "olasi_nedenler": [
+        "İlk nesil VEA D4 pistonlarındaki dar tahliye delikli yağ sıyırma segmanlarının karbonla tıkanıp silindir duvarından yağı sıyıramaması",
+        "Yanma odasında yanan motor yağının yapışkan kurum olarak EGR soğutucu peteklerini ve EGR valfini hızla tıkaması (P0401)",
+        "VCC RBS0-2AE 0W-20 dışı yanlış viskoziteli yağ kullanımı"
+      ],
+      "cozum_adimlari": [
+        "Önce 1.000 km'lik kesin yağ tüketim ölçümü yapılmalı ve yetkili servisten şasi numarasıyla açık EGR/emme manifoldu geri çağırması olup olmadığı sorgulanmalıdır",
+        "Yağ yakma 1.000-2.500 km'de 0.5-1 litre seviyesindeyse yalnızca EGR temizlemek veya EGR soğutucusu değiştirmek geçicidir (yeni EGR de birkaç bin km'de tekrar tıkanır)",
+        "Kalıcı mekanik çözüm için motor açılarak güncellenmiş geniş yağ tahliyeli piston ve segman seti takılmalı, aynı anda EGR soğutucusu ve emme manifoldu temizlenmelidir",
+        "Her bakımda yalnızca Volvo VCC RBS0-2AE 0W-20 onaylı yağ kullanılmalıdır"
+      ],
+      "usta_notu": "2014-2016 VEA D4'te 'EGR yüzünden yağ yakıyor' yanılgısına düşme — tam tersi, segmandan yanan yağ EGR soğutucusunu tıkıyor."
+    },
+    {
+      "id": "ford_20_ecoblue_islak_triger_kayisi",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Kırmızı",
+      "yola_devam": false,
+      "obd_kodlari": [
+        "P0524",
+        "P0016"
+      ],
+      "sorular": [
+        "Ford Transit Custom 2.0 EcoBlue düşük yağ basıncı uyarısı yandı, ıslak kayış mı dağıldı?",
+        "Ford Ranger 2.0 EcoBlue yağ lambası yandı ve motor sesli çalışıyor sürebilir miyim?"
+      ],
+      "teshis_ozeti": "Ford 2.0 EcoBlue dizel motorlarda yağ içinde çalışan ıslak triger/yağ pompası kayışının bozulup kauçuk parçalarıyla karter emiş süzgecini tıkaması (P0524) veya diş sıyırması (P0016).",
+      "olasi_nedenler": [
+        "Kısa mesafe DPF rejenerasyonlarından yağa mazot karışmasının (yakıt seyrelmesi) ıslak kayış kauçuğunu yumuşatıp dökmesi",
+        "Ford WSS-M2C950-A (0W-30) dışı yanlış yağ kullanımı veya 15.000 km'yi aşan bakım aralıkları",
+        "Kopup kartere inen kayış liflerinin yağ pompası süzgecini tıkayarak motoru ve vakum pompasını yağsız bırakması"
+      ],
+      "cozum_adimlari": [
+        "Yağ basıncı ikazı yandıysa motor derhal stop edilmeli ve araç kesinlikle yürütülmeden çekiciyle servise alınmalıdır",
+        "Yağ dolum kapağından endoskopla kayış sırtında çatlak/tiftiklenme kontrolü yapılmalı ve karter sökülerek yağ emiş süzgeci incelenmelidir",
+        "Hem ana ıslak triger kayışı hem yağ pompası ıslak kayışı orijinal setle değiştirilirken karter, emiş süzgeci ve vakum pompası mutlaka temizlenmelidir",
+        "Sonrasında yalnızca WSS-M2C950-A (veya WSS-M2C952-A1) 0W-30 yağ ile 10.000-15.000 km aralıkla bakım yapılmalıdır"
+      ],
+      "usta_notu": "2.0 EcoBlue ıslak kayışı fabrika takvimini beklemeden bozulabiliyor; yağ çubuğu yükseliyorsa (mazot karışması) veya 100-120 bin km'ye geldiyse karter + ıslak kayış kontrolünü asla erteleme."
+    },
+    {
+      "id": "renault_nissan_h4m_16_lpg_subap_yag",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0300",
+        "P0171"
+      ],
+      "sorular": [
+        "Renault Megane 4 1.6 Joy H4M LPG'li aracım soğukta tekliyor ve yağ eksiltiyor neden olur?",
+        "Dacia Duster 1.6 SCe H4M LPG'de subap ayarı gerekir mi, yağ yakma kronik mi?"
+      ],
+      "teshis_ozeti": "Renault/Dacia/Nissan H4M (HR16DE) 1.6 zincirli motorda mekanik itici yapısı nedeniyle LPG'de egzoz subap boşluğunun sıkışması ve segman kaynaklı yağ eksiltme.",
+      "olasi_nedenler": [
+        "Eski K4M motordan farklı olarak H4M'de hidrolik itici (lifter) bulunmaması; LPG'nin yüksek yanma sıcaklığıyla egzoz subap boşluğunun 30.000-40.000 km'de sıfırlanması",
+        "Fakir LPG karışımı (P0171) nedeniyle subap yuvalarının daha hızlı oturması ve soğukta kompresyon düşüşüyle tekleme (P0300)",
+        "Düşük gerilimli piston segmanları nedeniyle yüksek km'de motor yağı eksiltme"
+      ],
+      "cozum_adimlari": [
+        "Soğuk motorda kompresyon testi ve sentil ile subap boşluğu ölçümü yapılmalıdır (H4M'de kadeh/itici ölçülüdür)",
+        "Subap boşlukları sıkışmışsa subaplar yanmadan zamanında ayar/kadeh değişimi yapılmalı; kompresyon ciddi düşmüşse çelik subap revizyonu değerlendirilmelidir",
+        "Yolda (hareket hâlinde) AFR cihazıyla LPG yakıt haritası (STFT/LTFT ±%5 bandına) ayarlanmalıdır",
+        "Yağ seviyesi 1.000-2.000 km'de bir kontrol edilmeli, RN0700/RN0710 onaylı kaliteli 5W-30/5W-40 sentetik yağ 7.500-10.000 km'de yenilenmelidir"
+      ],
+      "usta_notu": "Eski K4M (kayışlı) hidrolik iticili olduğu için LPG'de çok rahattı ama yeni H4M (zincirli) mekanik iticilidir — 30-40 bin km'de subap kontrolü + AFR ayarı şarttır."
+    },
+    {
+      "id": "vw_20_tdi_dq250_dq381_islak_dsg_bakim",
+      "kategori": "Şanzıman ve Aktarma Organları",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0700",
+        "P0730"
+      ],
+      "sorular": [
+        "VW Passat 2.0 TDI DQ250 / DQ381 ıslak DSG yağı kaç binde değişir, vites geçişleri sertleşti?",
+        "Skoda Superb 2.0 TDI 7 ileri ıslak DSG DQ381 yağ değişimi gerekir mi?"
+      ],
+      "teshis_ozeti": "VW Grubu 2.0 TDI araçlardaki DQ250 (6 ileri) ve DQ381 (7 ileri) ıslak kavramalı DSG şanzımanlarda yağ ömrü dolmasına bağlı vites sertleşmesi ve mekatronik valf kirliliği.",
+      "olasi_nedenler": [
+        "Islak kavramaların aşınma tozlarının şanzıman yağı ve filtresini kirleterek mekatronik basınç selenoidlerinin tepkisini sertleştirmesi",
+        "DQ250 (60.000 km) veya DQ381 (uzman önerisi 60.000 km / fabrika 120.000 km) yağ değişiminin geciktirilmesi",
+        "Yanlış spesifikasyonda yağ konması (DQ250 için G 052 182, DQ381 için düşük viskoziteli G 055 529 gerekir) veya sıcaklık kontrolsüz seviye ayarı"
+      ],
+      "cozum_adimlari": [
+        "OBD (VCDS/ODIS) ile şanzıman arıza kodları ve kavrama basınç adaptasyon değerleri okunmalıdır",
+        "DQ250'de her 60.000 km'de VW G 052 182 yağı + harici kartuş filtre; DQ381'de tercihen 60.000 km'de VW G 055 529 yağı yenilenmelidir",
+        "Yağ seviyesi mutlaka şanzıman yağı 35-45°C sıcaklıktayken taşma tapasından ayarlanmalı ve ardından temel ayar (basic settings) + yol adaptasyonu yapılmalıdır"
+      ],
+      "usta_notu": "Islak DSG (DQ250/DQ381), kuru DQ200'den çok daha dayanıklıdır ama tek şartı 60 bin km'de doğru OEM yağla bakımının aksatılmamasıdır."
+    },
+    {
+      "id": "zf8hp_aisin_eat8_sanziman_yag_degisimi",
+      "kategori": "Şanzıman ve Aktarma Organları",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0730",
+        "P0741"
+      ],
+      "sorular": [
+        "BMW ZF 8HP şanzıman yağı ömürlük mü, kaç bin km'de değişmeli? Vites geçişlerinde vuruntu var",
+        "Peugeot 3008 Aisin EAT8 şanzıman yağı değişir mi, hangi yağ konur?"
+      ],
+      "teshis_ozeti": "ZF 8HP ve Aisin EAT6/EAT8 tam otomatik şanzımanlarda 'ömürlük yağ' nedeniyle kirlenen/özelliğini kaybeden ATF sıvısına bağlı vuruntu, gecikmeli geçiş veya tork konvertörü titremesi.",
+      "olasi_nedenler": [
+        "Araç üreticisinin 'ömürlük yağ' demesine karşın 80.000-120.000 km sonrası şanzıman yağının termal olarak bozulup viskozite kaybetmesi",
+        "ZF 8HP'de plastik kartere entegre filtrenin dolması ve mekatronik selenoid basınçlarının gecikmesi",
+        "Aisin EAT8'e özel düşük viskoziteli AW-2 yağı yerine yanlış (AW-1 veya üniversal) ATF yağı doldurulması"
+      ],
+      "cozum_adimlari": [
+        "ZF 8HP şanzımanda ZF'nin kendi teknik bültenine göre her 80.000-120.000 km veya 8 yılda bir ZF LifeguardFluid 8 yağı ve entegre filtreli komple plastik karter değiştirilmelidir (seviye 30-50°C'de ayarlanır)",
+        "Aisin EAT8 şanzımanda her 60.000-80.000 km'de (yoğun şehir içinde 50.000 km) yalnızca Aisin AW-2 onaylı yağ ile 2-3 kez kısmi boşalt-doldur veya uygun makineyle değişim yapılmalıdır",
+        "Değişim sonrası şanzıman yağ sayacı sıfırlanmalı ve gerekirse mekatronik adaptasyon sürüşü uygulanmalıdır"
+      ],
+      "usta_notu": "Hiçbir mekanik yağ ömürlük değildir. Vuruntu başlayıp balatalar yanmadan 60-100 bin km bandında yapılan doğru yağ değişimi ZF8 ve EAT8'i 300-400 bin km sorunsuz yaşatır."
+    },
+    {
+      "id": "suzuki_14_boosterjet_yag_seyrelme_karbon",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0011"
+      ],
+      "sorular": [
+        "Suzuki Vitara 1.4 Boosterjet yağ çubuğu yükselmiş ve benzin kokuyor, soğukta hafif zincir sesi var",
+        "Suzuki S-Cross 1.4 Boosterjet Hybrid K14D bakımda hangi yağ kullanılmalı, kroniği var mı?"
+      ],
+      "teshis_ozeti": "Suzuki 1.4 Boosterjet (K14C / K14D) direkt enjeksiyonlu turbo motorda kısa mesafe sürüş kaynaklı yağa benzin seyrelmesi ve geciken bakımlarda soğuk marş zincir gergi sesi.",
+      "olasi_nedenler": [
+        "Motor tam ısınmadan yapılan çok kısa şehir içi sürüşlerde yüksek basınçlı direkt enjeksiyondan kartere az miktarda benzin sızması (yağ seyrelmesi)",
+        "Seyrelmiş veya 10.000+ km kullanılmış yağın hidrolik triger zinciri gergisini soğuk marşta 1-3 sn geç doldurması",
+        "Direkt enjeksiyon yapısı nedeniyle 100.000+ km'de emme subaplarında karbon birikimi"
+      ],
+      "cozum_adimlari": [
+        "Yağ çubuğu MAX çizgisinin üzerine çıktıysa ve belirgin benzin kokusu varsa yağ derhal API SP / ACEA C2-C3 onaylı 5W-30 (veya K14D kılavuzuna göre 0W-20) yağ (~3.3 L) ile değiştirilmelidir",
+        "Kısa mesafe ağırlıklı kullanımda yağ değişim aralığı 7.500-10.000 km'ye düşürülmelidir",
+        "Soğuk marşta zincir sesi 3 saniyeyi aşıyor veya P0011 sente uyarısı veriyorsa zincir gergisi ve zincir uzaması kontrol edilmelidir"
+      ],
+      "usta_notu": "1.4 Boosterjet çok sağlam bir motordur; sadece 3.3 litre küçük yağ kapasitesi olduğu için yağ değişimini geciktirme ve API SP (LSPI korumalı) yağdan şaşma."
+    },
+    {
+      "id": "yakit_samandirasi_gosterge_hatasi",
+      "kategori": "Yakıt Sistemi ve Enjeksiyon",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0461",
+        "P0463"
+      ],
+      "sorular": [
+        "Depo dolu olduğu hâlde yakıt ibresi sıfıra düşüyor veya yanlış gösteriyor, P0463 çıktı",
+        "Yakıt göstergesi takılı kaldı hareket etmiyor neden olur?"
+      ],
+      "teshis_ozeti": "Yakıt deposu içindeki şamandıra (seviye sensörü) potansiyometre/reosta kartının aşınması, soket oksitlenmesi veya şamandıra kolunun takılması (P0461 / P0463).",
+      "olasi_nedenler": [
+        "Depo içindeki şamandıra direnç kartı (reosta) yollarının yakıt içindeki sülfür/aşınma nedeniyle kopup anlık açık devre yapması (P0463)",
+        "Arka koltuk altındaki depo pompası/şamandıra üst soketinde gevşeme veya kablo kopukluğu",
+        "LPG'li Fransız grubu (Peugeot/Citroën/Renault) araçlarda aracın gidilen km'ye göre sanal yakıt düşürmesi (gerçek arıza değil, LPG emülatörü gerektirir)"
+      ],
+      "cozum_adimlari": [
+        "Araç LPG'li Peugeot/Citroën/Renault ise ve kontağı açıp kapatınca/benzin alınca ibre düzeliyorsa sorun şamandıra değil sanal yakıt sayacıdır (uygun yakıt ibre emülatörü takılır)",
+        "Gerçek P0461/P0463 arızasında arka koltuk altındaki şamandıra soketi ve tesisatı ölçülmelidir",
+        "Tesisat sağlamsa şamandıra/seviye sensörü direnç (Ohm) testiyle doğrulanıp şamandıra kartı veya komple depo içi ünite yenilenmelidir"
+      ],
+      "usta_notu": "İbreye güvenip yolda kalmamak için onarım yapılana kadar kilometre sayacını (trip) her dolumda sıfırlayıp menzili takip et."
+    },
+    {
+      "id": "klima_kompresoru_basinc_sensoru_sogutmama",
+      "kategori": "Klima ve Konfor Sistemleri",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P0532",
+        "P0533"
+      ],
+      "sorular": [
+        "Klima açıyorum ama hiç soğuk üflemiyor ve P0532 arıza kodu çıktı neden olur?",
+        "Klima gazı bastırdım 2 hafta sonra yine soğutmamaya başladı, kompresör devreye girmiyor"
+      ],
+      "teshis_ozeti": "Klima sisteminde soğutucu gaz (R134a / R1234yf) kaçağı, klima basınç sensörü arızası (P0532/P0533) veya kompresör kavrama/kontrol valfi arızası.",
+      "olasi_nedenler": [
+        "Klima radyatörü (kondenser) taş darbesi, alüminyum boru/O-ring çatlağı veya dolum sibobundan gaz kaçağı (basınç düşünce beyin kompresörü korumaya alır)",
+        "Klima yüksek/düşük basınç müşürünün (sensörünün) yanlış okuma yapması (P0532/P0533)",
+        "Kompresör elektromanyetik kavramasının (bobin) veya değişken debili kompresörlerde elektronik kontrol valfinin (ECV) arızalanması",
+        "Radyatör soğutma fanının klima açıldığında devreye girmemesi (dururken yüksek basınçtan klimayı keser)"
+      ],
+      "cozum_adimlari": [
+        "Körlemesine gaz bastırmak yerine sisteme azot (nitrojen) basınç testi ve UV fosforlu kaçak testi uygulanmalıdır",
+        "OBD cihazıyla klima hattı canlı basınç (bar) verisi okunarak basınç sensörü (P0532/P0533) ve radyatör fanı çalışması doğrulanmalıdır",
+        "Gaz basıncı tam olduğu hâlde soğutma yoksa kompresör bobin voltajı/kavrama çekişi veya elektronik kontrol valfi test edilmelidir"
+      ],
+      "usta_notu": "Klima gazı 'biten/tüketilen' bir şey değildir; gaz eksildiyse sistemde mutlaka kaçak vardır. Kaçağı bulmadan her yaz gaz bastırmak kompresörü yağsız bırakıp kilitler."
+    },
+    {
+      "id": "direksiyon_aci_sensoru_esp_isigi",
+      "kategori": "Direksiyon, Süspansiyon ve Rot-Balans",
+      "acil_durum": "Yeşil",
+      "yola_devam": true,
+      "obd_kodlari": [],
+      "sorular": [
+        "Akü değiştirdikten veya rot ayarından sonra ESP / kayma ışığı yanık kaldı nasıl söner?",
+        "Direksiyon simidi hafif yamuk duruyor ve yolda giderken ESP lambası yanıyor neden olur?"
+      ],
+      "teshis_ozeti": "Direksiyon açı sensörü (SAS — Steering Angle Sensor) kalibrasyon kaybı, rot ayarı sonrası sıfır noktası sapması veya zemberek içi sensör arızası.",
+      "olasi_nedenler": [
+        "Akü değişimi veya akü zayıflaması sonrası direksiyon açı sensörünün sıfır noktası hafızasını kaybetmesi",
+        "Ön takım tamiri veya rot ayarı sonrasında direksiyon simidi düzken açı sensörünün sıfır dereceyi farklı görmesi",
+        "Direksiyon sargısı (zemberek / clock spring) içindeki optik/manyetik açı sensörü arızası"
+      ],
+      "cozum_adimlari": [
+        "Akü sökülmesi sonrası yanıyorsa motor çalışırken direksiyonu tam sağa ve tam sola sonuna kadar çevirip 2-3 saniye bekleyerek temel kalibrasyon denenmelidir",
+        "Direksiyon düz giderken yamuk duruyorsa önce mekanik bilgisayarlı rot ayarı düzeltilmelidir",
+        "Işık sönmüyorsa OBD cihazından canlı direksiyon açısı (düz konumda 0° olmalı) kontrol edilip yazılımsal sıfır noktası (SAS calibration) yapılmalıdır"
+      ],
+      "usta_notu": "ESP ışığı yanarken normal sürüş ve fren çalışır ama kaygan zeminde savrulma önleyici devre dışıdır. Rot ayarı yaptırmadan sadece arıza silmek ışığı birkaç km sonra geri yakar."
+    },
+    {
+      "id": "elektronik_gaz_kelebegi_pedal_limp_mode",
+      "kategori": "Yakıt Sistemi ve Enjeksiyon",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [
+        "P2101"
+      ],
+      "sorular": [
+        "Araba aniden gaz yememeye başladı, 2000 deviri geçmiyor ve P2101 arıza kodu çıktı",
+        "Gaza basıyorum devir yükselmiyor, EPC / motor lambası yandı ne arızalıdır?"
+      ],
+      "teshis_ozeti": "Elektronik gaz kelebeği gövdesi (ETC) aktüatör motoru / iç dişli aşınması, soket temassızlığı veya gaz pedalı konum sensörü arızası nedeniyle koruma modu (P2101).",
+      "olasi_nedenler": [
+        "Elektronik gaz kelebeği içindeki plastik/metal redüktör dişlilerinin sıyırması veya karbon birikintisinin kelebek klapesini sıkıştırması (P2101)",
+        "Gaz kelebeği veya gaz pedalı soket pinlerinde oksitlenme, gevşeme ya da 5V referans hattı voltaj düşümü",
+        "Düşük akü voltajı veya şarj dinamosu dalgalanması nedeniyle ECU'nun gaz kelebeği konum doğrulamasını kaybetmesi"
+      ],
+      "cozum_adimlari": [
+        "Güvenli kenarda kontağı kapatıp 1-2 dakika bekleyip tekrar çalıştırmak geçici olarak koruma modunu sıfırlayabilir ancak kalıcı çözüm için servise gidilmelidir",
+        "OBD cihazıyla gaz pedalı (%0-%100) ve gaz kelebeği aktüatör canlı konum yüzdeleri karşılaştırılmalıdır",
+        "Kelebek soketi ve tesisatı kontrol edilip kelebek gövdesi temizlenerek temel adaptasyon (throttle body alignment) yapılmalı; iç dişli/motor arızalıysa kelebek gövdesi değiştirilmelidir"
+      ],
+      "usta_notu": "Araç aniden gaz kestiğinde sollamaya çıkma, dörtlüleri yakıp sağ şeritten sakin şekilde güvenli yere geç. Kelebeği temizledikten sonra cihazla adaptasyon yapılmazsa rölanti dalgalanır."
+    },
+    {
+      "id": "sanziman_aks_krank_kecesi_yag_kacagi",
+      "kategori": "Motor ve Soğutma Sistemi",
+      "acil_durum": "Sarı",
+      "yola_devam": true,
+      "obd_kodlari": [],
+      "sorular": [
+        "Motor ile şanzımanın birleştiği yerden yağ damlıyor, krank keçesi mi şanzıman keçesi mi nasıl anlaşılır?",
+        "Aracın altında şanzıman aks dibinde yağ kaçağı var sürmeye devam edebilir miyim?"
+      ],
+      "teshis_ozeti": "Motor arka krank keçesi, şanzıman prizdirek (giriş mili) keçesi veya aks çıkış keçesinin sertleşip yağ sızdırması.",
+      "olasi_nedenler": [
+        "Yüksek kilometre ve ısı nedeniyle arka krank keçesi veya şanzıman aks keçesi kauçuğunun sertleşip esnekliğini kaybetmesi",
+        "Tıkalı PCV (karter havalandırma) valfi nedeniyle karter içi basıncın artıp sağlam keçelerden yağ itmesi",
+        "Sızıntının manuel araçlarda volan/baskı-balata üzerine sıçrayıp debriyaj kaçırmasına yol açması"
+      ],
+      "cozum_adimlari": [
+        "Kaçan yağın rengi ve kokusuyla kaynak ayrılır: Siyah/kahverengi motor yağı arka krank keçesinden; keskin kokulu açık sarı/kırmızımsı yağ şanzıman prizdirek veya aks keçesinden gelir",
+        "Önce motor yağ çubuğu ve şanzıman yağ seviyesi kontrol edilmeli (şanzıman yağsız kalırsa dişliler hızla uğultu yapıp kilitler)",
+        "Aks keçesi şanzıman inmeden dışarıdan kolayca değiştirilir; arka krank veya prizdirek keçesi için şanzıman indirilmeli ve hazır inmişken debriyaj baskı-balata durumu kontrol edilmelidir",
+        "PCV karter havalandırma hattı mutlaka kontrol edilmelidir (tıkalıysa yeni keçe de tekrar kaçırır)"
+      ],
+      "usta_notu": "Hafif terleme acil değildir ama yere damla bırakıyorsa hem şanzıman yağını bitirme riski vardır hem de manuel araçta sağlam debriyaj balatasını yağlayıp çöp eder."
     }
   ],
   "takip_sorusu_ornekleri": [

@@ -73,6 +73,7 @@ class TestAracUstasiRAG(unittest.TestCase):
         for s in (
             "Araba yanıyor ne yapmalıyım?",
             "Kaputtan yoğun duman ve yanık kokusu geliyor",
+            "Motor ışığı yandı ve kaputtan duman çıkıyor",
         ):
             baglam = self.rag.baglam_olustur(s)
             self.assertIn("Yangın", baglam, msg=f"Yangın tetiklenmedi: {s}")
@@ -168,6 +169,66 @@ class TestAracUstasiRAG(unittest.TestCase):
         self.assertNotIn("174 HP", baglam)
         self.assertNotIn("i-DTEC", baglam)
         self.assertIn("Honda 1.6 i-VTEC", baglam)
+
+    def test_yeni_avrupa_asya_motor_aileleri_dogru_eslesir(self):
+        # Mercedes C200d 1.6 dizel -> R9M / OM626 (Fiat veya OM651 değil!)
+        b_om626 = self.rag.baglam_olustur("Mercedes C200d 1.6 dizel motor kronikleri")
+        self.assertIn("OM626", b_om626)
+        self.assertIn("MB 229.52", b_om626)
+        self.assertNotIn("Fiat 1.6 Multijet", b_om626)
+        self.assertNotIn("OM651", b_om626)
+
+        # VW Passat 2.0 TDI -> EA288 2.0 TDI + DQ250/DQ381
+        b_vw20 = self.rag.baglam_olustur("Volkswagen Passat 2.0 TDI motor kronikleri neler?")
+        self.assertIn("EA288 2.0 TDI", b_vw20)
+        self.assertIn("VW 507.00", b_vw20)
+
+        # Chery Tiggo 7 Pro 1.6 TGDI -> SQRF4J16 + 7DCT300
+        b_chery = self.rag.baglam_olustur("Chery Tiggo 7 Pro 1.6 TGDI 7DCT düşük hızda sarsıntı yapıyor")
+        self.assertIn("SQRF4J16", b_chery)
+        self.assertIn("7DCT300", b_chery)
+
+        # Volvo XC60 2.0 D4 -> VEA D4204T5 + VCC RBS0-2AE
+        b_volvo = self.rag.baglam_olustur("2015 Volvo XC60 2.0 D4 çok yağ yakıyor ve P0401 EGR arızası veriyor")
+        self.assertIn("D4204T5", b_volvo)
+        self.assertIn("VCC RBS0-2AE", b_volvo)
+
+        # BMW 320i B48 -> plastik yağ kütüğü su kaçağı
+        b_bmw = self.rag.baglam_olustur("BMW 320i B48 motor antifriz eksiltiyor kronik neresi kaçırır?")
+        self.assertIn("B48", b_bmw)
+        self.assertIn("yağ filtresi kütüğ", b_bmw.lower())
+
+        # Ford Transit Custom 2.0 EcoBlue -> ıslak kayış Kırmızı
+        b_ford = self.rag.baglam_olustur("Ford Transit Custom 2.0 EcoBlue düşük yağ basıncı uyarısı yandı")
+        self.assertIn("WSS-M2C950-A", b_ford)
+        self.assertIn("Acil Durum: Kırmızı", b_ford)
+
+        # ZF 8HP / Aisin EAT8 şanzıman yağı (Peugeot + DS 7)
+        b_zf = self.rag.baglam_olustur("Peugeot 3008 Aisin EAT8 şanzıman yağı değişir mi?")
+        self.assertIn("AW-2", b_zf)
+
+        b_ds7 = self.rag.baglam_olustur("DS 7 Aisin EAT8 şanzıman yağı kaç binde değişir?")
+        self.assertIn("Aisin EAT6 / EAT8", b_ds7)
+        self.assertIn("AW-2", b_ds7)
+
+    def test_ayni_marka_ve_hacimde_benzin_dizel_vaka_cakismasi_olmaz(self):
+        # Mercedes C180 1.6 benzinli M274 -> dizel OM626/R9M vakası ASLA gelmemeli!
+        b_m274 = self.rag.baglam_olustur("Mercedes C180 1.6 benzinli M274 zincir sesi geliyor")
+        self.assertIn("M274", b_m274)
+        self.assertNotIn("OM626", b_m274)
+        self.assertNotIn("R9M", b_m274)
+
+        # Renault Megane 1.6 benzinli zincir sesi -> dizel R9M/OM626 vakası ASLA gelmemeli!
+        b_megane = self.rag.baglam_olustur("Renault Megane 1.6 benzinli zincir sesi geliyor")
+        self.assertNotIn("OM626", b_megane)
+        self.assertNotIn("R9M", b_megane)
+        self.assertNotIn("1.6 dizel", b_megane.lower())
+
+    def test_sadece_arac_adi_ile_ilgisiz_vaka_cekilmez(self):
+        # "Fiat Egea 1.6 Multijet dizel tekleme" -> belirti 'tekleme', yağ pompası O-ring vakası çekilmemeli!
+        baglam = self.rag.baglam_olustur("Fiat Egea 1.6 Multijet dizel tekleme")
+        self.assertIn("Fiat 1.6 Multijet", baglam)
+        self.assertNotIn("[DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ]", baglam)
 
     # ------------------------------------------------------------------
     # 3. SAF ELEKTRİKLİ (BEV) vs HİBRİT vs BENZİN/DİZEL OBD KORUMASI

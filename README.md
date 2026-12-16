@@ -182,8 +182,7 @@ arac_ustasi_ai/
 │   ├── engines_temizle.py              # Motor tablosu normalizasyon scripti
 │   └── veri_control.py                 # Veri seti hızlı doğrulama aracı
 └── notebooks/                          # Google Colab (A100 / L4 / T4 otomatik uyumlu)
-    ├── colab_egitim_l4.ipynb           # Unsloth QLoRA eğitim + Hugging Face push
-    └── colab_ceviri_l4.ipynb           # İsteğe bağlı vLLM batch çeviri notebook'u
+    └── colab_egitim_l4.ipynb           # Unsloth QLoRA eğitim + Hugging Face push
 ```
 
 > [!NOTE]

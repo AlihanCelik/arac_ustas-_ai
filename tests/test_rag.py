@@ -216,6 +216,10 @@ class TestAracUstasiRAG(unittest.TestCase):
     def test_pid_12v_aku_isigi_false_positive_vermez(self):
         bulgular = canli_pid_analiz("Aracım 12V akü ışığı yakıyor")
         self.assertEqual(bulgular, [])
+        # Elektrikli araç denmeden "12V akü ışığı" sorusunda EV/şarj soketi vakası çekilmemeli
+        baglam = self.rag.baglam_olustur("Aracım 12V akü ışığı yakıyor")
+        self.assertNotIn("şarj soketi", baglam.lower())
+        self.assertNotIn("elektrikli araçlarda 12v", baglam.lower())
 
     def test_pid_togg_12v_aku_nominal_false_positive_vermez(self):
         bulgular = canli_pid_analiz("Togg T10X 12V yardımcı akü bitti kapılar açılmıyor")

@@ -718,11 +718,16 @@ class AracUstasiRAG:
         soru_marka = self.marka_bul(s_norm)
         kod_set = set(kodlar)
         lpg_var = any(k in s_norm for k in ("lpg", "tup", "otogaz", "gazli"))
+        ev_var = self.saf_elektrikli_mi(s_norm, soru_marka, None) or any(
+            k in s_norm for k in ("elektrikli", "sarj soket", "sarj tabanca", "yuksek voltaj", "hv batarya", "dc sarj", "ac sarj")
+        )
         kritik_belirtiler = {"hararet", "conta", "kayniyor", "debriyaj", "adblue", "dsg", "puretech", "islik", "abs", "airbag"}
         vek_skorlar = self.vektor.benzerlikler("vaka", sorgu_vek) if sorgu_vek is not None else {}
         sonuclar = []
         for idx, v in enumerate(self.tr_uzman.get("sanayi_vakalari", [])):
             if "lpg" in v["id"] and not lpg_var:
+                continue
+            if v["id"] == "ev_togg_12v_sarj" and not ev_var:
                 continue
             # Marka-özel vakaları farklı marka araçlara asla enjekte etme
             izinli_markalar = self.vaka_marka_kisitlari.get(v["id"])

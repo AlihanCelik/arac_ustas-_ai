@@ -12187,7 +12187,7 @@
       "yil": 2018
     },
     "sistem": "Elektrik, Akü ve Beyin Sistemleri",
-    "ariza": "2017-2018 model Jeep Compass araçlarda gösterge paneli aydınlatma şiddeti ayarُnememektedir.",
+    "ariza": "2017-2018 model Jeep Compass araçlarda gösterge paneli aydınlatma şiddeti ayarlanamamaktadır.",
     "risk": "Parlaklığı kısılamayan gösterge paneli, sürücünün gece görüş yeteneğini olumsuz etkileyerek kaza riskini artırabilir.",
     "kesin_cozum": "Yetkili servisler tarafından gerekli görüldüğü takdirde gösterge paneli yazılımı güncellenecektir.",
     "dil": "tr",
@@ -16431,7 +16431,7 @@
     "sistem": "Direksiyon, Süspansiyon ve Rot-Balans",
     "ariza": "Direksiyon rot kolu yanlış monte edilmiş olabilir; bu durum rot başının aşırı aşınmasına ve nihayetinde kırılmasına neden olabilir.",
     "risk": "Kırılan bir direksiyon rotu araç kontrolünün kaybolmasına yol açarak kaza riskini artırır.",
-    "kesin_cozum": "Yetkili servisler araçları kontrol ederek gere긴e göre rot kollarını ve rot başlarını değiştirecektir.",
+    "kesin_cozum": "Yetkili servisler araçları kontrol ederek gerektiğinde rot kollarını ve rot başlarını değiştirecektir.",
     "dil": "tr",
     "kaynak": "nhtsa_tr_gemini"
   },
@@ -18545,7 +18545,7 @@
     "sistem": "Güvenlik ve Airbag Sistemleri",
     "ariza": "Emniyet kemeri takılırken, orta koltuk emniyet kemeri tokası koltuk minderinin altındaki boşluğa doğru itilebilir. Tokaya ulaşılamazsa, kemer dilli kilitlenemez ve yolcuyu sabitleyemez.",
     "risk": "Sabitlenmemiş bir yolcunun kaza anında yaralanma riski artar.",
-    "kesin_cozum": "Yetkili servisler orta koltuk emniyet kemeri tokasını sabitleme işlem هن ücretsiz olarak yapacaktır.",
+    "kesin_cozum": "Yetkili servisler orta koltuk emniyet kemeri tokasını sabitleme işlemini ücretsiz olarak yapacaktır.",
     "dil": "tr",
     "kaynak": "nhtsa_tr_gemini"
   },
@@ -21120,7 +21120,7 @@
     },
     "sistem": "Direksiyon, Süspansiyon ve Rot-Balans",
     "ariza": "Havalı süspansiyon dikmelerindeki tespit halkasının gevşemesi.",
-    "risk": "Gevşek bir tespit halkası hav ۱ s kaçmasına izin vererek araç yol tutuşunu olumsuz etkileyebilir ve kaza riskini artırır.",
+    "risk": "Gevşek bir tespit halkası hava kaçmasına izin vererek araç yol tutuşunu olumsuz etkileyebilir ve kaza riskini artırır.",
     "kesin_cozum": "Yetkili servisler havalı süspansiyon dikmelerini inceleyip gerektiğinde ücretsiz olarak değiştirecektir.",
     "dil": "tr",
     "kaynak": "nhtsa_tr_gemini"
@@ -37444,7 +37444,7 @@
     },
     "sistem": "Elektrik, Akü ve Beyin Sistemleri",
     "ariza": "Yetersiz tahliye delikleri nedeniyle geri görüş kamerası çevresindeki su tahliye edilemeyebilir ve bu durum kameranın arızalanmasına yol açabilir.",
-    "risk": "A rearview camera image that does not display can reduce the driver's view behind the vehicle, increasing the risk of a crash.",
+    "risk": "Geri görüş kamerası görüntüsünün ekranda görünmemesi sürücünün araç arkasındaki görüşünü azaltarak kaza riskini artırabilir.",
     "kesin_cozum": "Yetkili servisler bagaj kapağı kaplamasının alt kısmına ek tahliye delikleri açacaktır. Ek olarak, geri görüş kamerası kontrol edilerek gerekirse değiştirilecektir.",
     "dil": "tr",
     "kaynak": "nhtsa_tr_gemini"
@@ -41490,7 +41490,7 @@
     },
     "sistem": "Motor ve Soğutma Sistemi",
     "ariza": "Bazı ağır hizmet tipi 8. sınıf kamyonlarda, monte edilen motor ön ısıtıcı köprü kablo tesisatı yanlış birleştirilmiştir.",
-    "risk": "Motor ön ısıtıcısı aşırı ısınabilir; bu da ön ısıtıcının kendisine ve yakınındaki ısıya duyساس bileşenlere zarar vererek motoru yeniden çalıştırma yeteneğini kısıtlayabilir ve kaza riskini artırabilir.",
+    "risk": "Motor ön ısıtıcısı aşırı ısınabilir; bu da ön ısıtıcının kendisine ve yakınındaki ısıya duyarlı bileşenlere zarar vererek motoru yeniden çalıştırma yeteneğini kısıtlayabilir ve kaza riskini artırabilir.",
     "kesin_cozum": "Yetkili servisler köprü kablo tesisatı konektöründeki etkilenen devreleri onaracaktır.",
     "dil": "tr",
     "kaynak": "nhtsa_tr_gemini"

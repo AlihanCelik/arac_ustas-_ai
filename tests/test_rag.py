@@ -298,6 +298,10 @@ class TestAracUstasiRAG(unittest.TestCase):
         bulgular = canli_pid_analiz("OBD cihazında LTFT +%21 görünüyor")
         self.assertTrue(any("LTFT" in b and "FAKIR" in b.upper() for b in bulgular))
 
+    def test_pid_stft_ve_ltft_birlikte_ltft_kacmaz(self):
+        bulgular = canli_pid_analiz("Canlı veride STFT +2.0%, LTFT +21.0% ölçülüyor")
+        self.assertTrue(any("LTFT" in b and "+%21.0" in b for b in bulgular))
+
     def test_pid_dpf_165_mbar_agir_tikanma(self):
         bulgular = canli_pid_analiz("DPF fark basıncı rölantide 165 mbar çıkıyor")
         self.assertTrue(any("165 mbar" in b and "AĞIR TIKANMA" in b for b in bulgular))

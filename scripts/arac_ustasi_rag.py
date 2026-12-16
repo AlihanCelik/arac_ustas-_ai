@@ -312,10 +312,13 @@ def canli_pid_analiz(soru):
                         )
                 break
 
-    # 2. Yakıt Trim (STFT / LTFT %)
-    trim_es = re.search(r"\b(ltft|stft)\b[^0-9+-]{0,12}([+-]?\s*%?\s*\d{1,2}(?:[.,]\d)?)\s*%?", s_norm)
-    if trim_es:
+    # 2. Yakıt Trim (STFT / LTFT %) — ikisi birlikte verildiğinde her ikisini de kontrol et
+    gorulen_trimler = set()
+    for trim_es in re.finditer(r"\b(ltft|stft)\b[^0-9+-]{0,12}([+-]?\s*%?\s*\d{1,2}(?:[.,]\d)?)\s*%?", s_norm):
         tip = trim_es.group(1).upper()
+        if tip in gorulen_trimler:
+            continue
+        gorulen_trimler.add(tip)
         ham = trim_es.group(2).replace(" ", "").replace("%", "").replace(",", ".")
         try:
             val = float(ham)

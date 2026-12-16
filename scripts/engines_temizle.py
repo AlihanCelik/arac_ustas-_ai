@@ -92,10 +92,22 @@ def yakit_normalize(ham_yakit, engine_label):
 
 def model_temizle(marka, model):
     model = aksan_temizle(model)
-    # "SKODA Octavia" -> "Octavia" gibi gereksiz baş marka tekrarını temizle
-    desen = re.compile(rf"^{re.escape(marka)}\s+", re.IGNORECASE)
-    temiz = desen.sub("", model).strip()
-    return temiz if temiz else model
+    # "SKODA Octavia" veya "MERCEDES BENZ A-Class" (tire/boşluk farkı dahil) baş marka tekrarını temizle
+    marka_parcalar = [re.escape(p) for p in re.split(r"[\s\-]+", marka.strip()) if p]
+    if marka_parcalar:
+        esnek_marka = r"[\s\-]+".join(marka_parcalar)
+        desen = re.compile(rf"^{esnek_marka}[\s\-]+", re.IGNORECASE)
+        temiz = desen.sub("", model).strip()
+        return temiz if temiz else model
+    return model
+
+
+def guc_hp_hizala(engine_label, ham_hp):
+    """engine_label içindeki '(116 HP)' değeri ile ham power_hp çelişiyorsa etiketteki HP değerini esas alır."""
+    m = re.search(r"\((\d{2,4})\s*HP\)", engine_label or "", re.IGNORECASE)
+    if m:
+        return int(m.group(1))
+    return ham_hp
 
 
 def main():
@@ -117,7 +129,7 @@ def main():
             yil_bit = sayi_int(row.get("gen_year_end"))
             ham_yakit = (row.get("fuel_type") or "").strip()
             yakit_kat = yakit_normalize(ham_yakit, engine_label)
-            guc_hp = sayi_int(row.get("power_hp"))
+            guc_hp = guc_hp_hizala(engine_label, sayi_int(row.get("power_hp")))
             tork_nm = sayi_int(row.get("torque_nm"))
             hacim_cc = sayi_int(row.get("displacement_cc"))
             silindir = sayi_int(row.get("cylinders"))

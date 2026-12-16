@@ -16,7 +16,7 @@ if SCRIPT_DIR not in sys.path:
 from vektor_indeks_olustur import VektorIndeks
 
 OBD_DESEN = re.compile(r"\b([PBCU][0-3][0-9A-F]{3})\b", re.IGNORECASE)
-HACIM_DESEN = re.compile(r"\b([0-6]\.[0-9])\b")
+HACIM_DESEN = re.compile(r"\b([0-6]\.[0-9])(?=[ld]\b|\b)", re.IGNORECASE)
 
 SISTEM_PROMPT_V2 = (
     "Sen 30 yıllık deneyime sahip uzman bir Türk oto ustası ve otomotiv teşhis asistanısın. "
@@ -126,32 +126,191 @@ def coklu_obd_korelasyon_bul(kodlar):
     return bulunan
 
 
+def acil_durum_kontrol(soru):
+    """Araç markası veya OBD kodu verilmemiş acil güvenlik/motor tehlikelerinde anında Kırmızı durdurma bloğu üretir."""
+    s_norm = norm(soru)
+
+    # 1. Yangın / Alev / Yoğun Duman (HER ZAMAN en yüksek öncelik!)
+    # Not: Tek başına "yaniyor" kelimesi gösterge ışıkları ("motor ışığı yanıyor", "ABS ışığı yanıyor") ile
+    # çakışır; yalnızca gerçek yangın tamlamalarında tetiklenir.
+    ikaz_isigi_var = any(k in s_norm for k in ("isigi", "isik", "lambasi", "lamba", "ikaz", "uyari", "gosterge"))
+    acik_yangin = any(k in s_norm for k in ("alev", "yangin", "tutustu"))
+    yangin_tamlamasi = (not ikaz_isigi_var) and any(
+        k in s_norm
+        for k in (
+            "araba yaniyor",
+            "arac yaniyor",
+            "motor yaniyor",
+            "kaput yaniyor",
+            "kablo yaniyor",
+            "kablolar yaniyor",
+            "tesisat yaniyor",
+            "icinden duman",
+            "kaputtan duman",
+        )
+    )
+    duman_yangin = (not ikaz_isigi_var) and "duman" in s_norm and any(
+        k in s_norm for k in ("kaput", "yanik", "koku", "alev", "iceri")
+    )
+    if acik_yangin or yangin_tamlamasi or duman_yangin:
+        return {
+            "kritik_zorunlu": True,
+            "blok": (
+                "[DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ]\n"
+                "- Sistem: Acil Güvenlik / Yangın Tehlikesi | Acil Durum: Kırmızı | Yola Devam: Hayır — aracı derhal güvenli yere çekip motoru stop edin, araçtan uzaklaşın ve 112 / itfaiyeyi arayın\n"
+                "- Teşhis: Araçta aktif yangın, alev veya elektrik/yakıt kaynaklı aşırı ısınma ve duman tehlikesi.\n"
+                "- Olası Nedenler: Yakıt hattı/enjektör kaçağının sıcak egzoz üzerine damlaması ; Elektrik tesisatı kısa devresi veya akü/alternatör kablosu erimesi ; Egzoz/DPF veya yağ kaçağı kaynaklı motor bölmesi tutuşması\n"
+                "- Kontrol ve Çözüm Adımları: Aracı hemen sağa çekip kontağı kapatın ve tüm yolcuları araçtan güvenli mesafeye uzaklaştırın | Kaputu asla aniden tam açmayın (oksijen girişi alevi büyütür) | 112 / itfaiyeyi arayın; yalnızca başlangıç aşamasında ve güvenliyse araç yangın tüpüyle müdahale edin | Yangın riski geçse bile kontağı tekrar açmayın, aracı çekiciyle servise götürün\n"
+                "- Usta Notu: Can güvenliği her şeyden önce gelir. Alev veya yoğun yanık dumanı varken aracı yürütmeye çalışma, kaputu sonuna kadar açma ve uzaklaşıp 112'yi ara."
+            ),
+        }
+
+    # 2. Fren Tutmaması / Boşalması (Can güvenliği)
+    if any(
+        k in s_norm
+        for k in (
+            "fren tutmuyor",
+            "frenim tutmuyor",
+            "frenler tutmuyor",
+            "fren bosaldi",
+            "frenim bosaldi",
+            "fren patladi",
+            "fren pedali dibe",
+            "pedal dibe indi",
+            "pedal dibe dustu",
+            "fren hic tutmuyor",
+        )
+    ):
+        return {
+            "kritik_zorunlu": False,
+            "blok": (
+                "[DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ]\n"
+                "- Sistem: Fren Sistemi (Acil Güvenlik) | Acil Durum: Kırmızı | Yola Devam: Hayır — aracı kesinlikle sürmeyin; dörtlüleri yakıp güvenli şekilde durun ve çekici çağırın\n"
+                "- Teşhis: Fren hidrolik basınç kaybı, fren hortumu/rekoru patlaması, ana fren merkezi arızası veya vakum desteği kaybı.\n"
+                "- Olası Nedenler: Fren hidroliği kaçağı veya patlak fren hortumu (pedal dibe iner) ; Ana fren merkezi (master cylinder) iç conta kaçağı ; Nem kapmış eski fren hidroliğinin kaynaması (buhar kilidi) ; Fren vakum pompası veya westinghouse hattı kopması (pedal taş gibi sertleşir)\n"
+                "- Kontrol ve Çözüm Adımları: Aracı trafiğe çıkarmayın ve yürütmeye çalışmayın; hemen çekici çağırın | Kaput altındaki fren hidroliği haznesi seviyesi ve tekerlek içlerinde sıvı kaçağı olup olmadığı kontrol edilmelidir | Fren hortumları, kaliperler, ana merkez ve vakum hattı serviste basınç testine alınmalıdır\n"
+                "- Usta Notu: Fren sistemi şakaya gelmez; 'yavaş yavaş sanayiye kadar gideyim' deme, çekiciyle götür."
+            ),
+        }
+
+    # 3. Kırmızı Yağ Basıncı İkaz Lambası (Saniyeler içinde yatak sarma riski)
+    # "kirmizi" geçiyorsa ASLA bastırma; "servise kadar sürebilir miyim?" gibi sorularda "servis" alt-metnine takılma!
+    yag_bakim_hatirlatma = (
+        "kirmizi" not in s_norm
+        and any(
+            k in s_norm
+            for k in (
+                "sari yag",
+                "sari isik",
+                "sari lamba",
+                "yag bakim",
+                "bakim zamani",
+                "degisim zamani",
+                "yag degisim",
+                "servis zamani",
+                "servis bakim",
+                "servis isigi",
+                "servis lambasi",
+            )
+        )
+    )
+    if (
+        any(
+            k in s_norm
+            for k in (
+                "kirmizi yag",
+                "yag lambasi",
+                "yag basinc",
+                "yag ikaz",
+                "yag isigi",
+            )
+        )
+        and not yag_bakim_hatirlatma
+    ):
+        return {
+            "kritik_zorunlu": False,
+            "blok": (
+                "[DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ]\n"
+                "- Sistem: Motor Yağlama Sistemi | Acil Durum: Kırmızı | Yola Devam: Hayır — motoru saniyeler içinde stop edin, kesinlikle sürmeyin ve çekiciyle servise götürün\n"
+                "- Teşhis: Kritik düşük motor yağ basıncı — yağsız çalışma nedeniyle saniyeler içinde yatak sarma ve komple motor kilitleme riski.\n"
+                "- Olası Nedenler: Motor yağının kritik seviyenin altına düşmesi veya karter/yağ filtresi kaçağı ; Karterdeki yağ pompası emiş süzgecinin tıkanması veya yağ pompası arızası ; Yağ basınç müşürü (sensörü) arızası (ancak mekanik manometre ile doğrulanmadan risk alınamaz)\n"
+                "- Kontrol ve Çözüm Adımları: Motoru derhal kapatın ve tekrar marşa basmayın | Araç düz zemindeyken birkaç dakika bekleyip yağ çubuğundan seviye ve araç altında yağ kaçağı kontrolü yapın | Araç çekiciyle servise alınarak mekanik yağ basınç saati (manometre) ile gerçek basınç ölçülmelidir\n"
+                "- Usta Notu: Kırmızı yağ lambası yanarken birkaç yüz metre bile gitmek motoru yatak sardırır. Çekici masrafı komple motor revizyonunun yanında hiçbir şeydir."
+            ),
+        }
+
+    # 4. Aşırı Hararet / Su Kaynatma (Sayısal derece verilmemiş olsa bile)
+    if any(
+        k in s_norm
+        for k in (
+            "su kaynatiyor",
+            "su kaynatti",
+            "hararet kirmizi",
+            "hararet tavan",
+            "hararet yapti",
+            "hararet yukseldi",
+            "hararet lambasi",
+            "hararet isigi",
+            "motor kayniyor",
+        )
+    ):
+        return {
+            "kritik_zorunlu": False,
+            "blok": (
+                "[DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ]\n"
+                "- Sistem: Motor ve Soğutma Sistemi | Acil Durum: Kırmızı | Yola Devam: Hayır — aracı hemen kenara çekip motoru stop edin, sıcak su kapağını kesinlikle açmayın ve çekici çağırın\n"
+                "- Teşhis: Motor soğutma sistemi aşırı ısınması (kritik hararet) — silindir kapak contası yanması ve kapak eğilmesi riski.\n"
+                "- Olası Nedenler: Soğutma suyu kaçağı (hortum patlaması, radyatör veya genleşme kabı çatlağı) ; Termostatın kapalı konumda takılı kalması veya devirdaim (su pompası) arızası ; Radyatör fan motoru, fan müşürü veya rölesinin devreye girmemesi\n"
+                "- Kontrol ve Çözüm Adımları: Aracı hemen güvenli yere çekip motoru kapatın; sıcak motorun genleşme/radyatör kapağını kesinlikle açmayın (ciddi haşlanma riski) | Motor tamamen soğuduktan sonra su seviyesi ve hortum kaçakları gözle kontrol edilmelidir | Araç çekiciyle servise alınarak basınç testi, termostat, devirdaim, fan ve conta kaçak (CO2) testi yapılmalıdır\n"
+                "- Usta Notu: Hararet yükselmişken yola devam etmek küçük bir hortum/termostat arızasını silindir kapağı ve komple motor masrafına çevirir."
+            ),
+        }
+
+    return None
+
+
 def canli_pid_analiz(soru):
     """Kullanıcının paylaştığı canlı sensör (PID) sayısal değerlerini kesin eşiklerle yorumlar."""
     s_norm = norm(soru)
     bulgular = []
 
-    # 1. Akü / Şarj Voltajı (örn. 11.7V, 14.2 volt)
-    volt_es = re.search(r"\b(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:v|volt)\b", s_norm)
-    if volt_es and any(k in s_norm for k in ("aku", "volt", "sarj", "dinamo", "alternator", "calisirken")):
-        v = float(volt_es.group(1).replace(",", "."))
-        if 8.0 <= v <= 18.0:
-            if any(k in s_norm for k in ("calisirken", "rolanti", "sarj", "dinamo")):
-                if v < 13.2:
-                    bulgular.append(
-                        f"Şarj Voltajı ({v:.2f}V — Motor Çalışırken DÜŞÜK): Normal şarj 13.8V–14.5V olmalıdır! {v:.2f}V şarj dinamosunun (alternatör/konjektör/diyot tablası) şarj etmediğini gösterir; akü bitince araç yolda kalır."
-                    )
-                elif v > 15.0:
-                    bulgular.append(
-                        f"Şarj Voltajı ({v:.2f}V — AŞIRI YÜKSEK / Kırmızı): Normal 13.8V–14.5V olmalıdır! Konjektör (voltaj regülatörü) arızalı; aracı sürmeyin, motor beyni ve akü yanabilir."
-                    )
+    # 1. Akü / Şarj Voltajı (örn. 11.7V, 14.2 volt) — "12V akü ışığı" gibi nominal akü tipini ölçüm sanma!
+    olcum_ipucu = any(
+        k in s_norm
+        for k in (
+            "olctum", "olcunce", "olculdu", "olcum", "avometre", "multimetre",
+            "voltaj", "cikiyor", "gosteriyor", "dustu", "iniyor", "okudu", "okuyor", "veriyor",
+        )
+    )
+    if any(k in s_norm for k in ("aku", "volt", "sarj", "dinamo", "alternator", "calisirken")):
+        for volt_es in re.finditer(r"\b(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:v|volt)\b", s_norm):
+            ham_sayi = volt_es.group(1)
+            sonrasi = s_norm[volt_es.end():]
+            # "12V akü", "12V yardımcı akü", "12V sistem/priz" gibi nominal etiketleri atla
+            if re.match(r"\s*(?:yardimci\s+)?(?:aku|batarya|sistem|elektrik|tesisat|priz|soket|giris|cikis)\b", sonrasi):
+                continue
+            # Ondalıksız tam "12V" veya "24V" ifadesini açık ölçüm ipucu yoksa nominal sistem gerilimi say
+            if ham_sayi in ("12", "24") and not olcum_ipucu:
+                continue
+            v = float(ham_sayi.replace(",", "."))
+            if 8.0 <= v <= 18.0:
+                if any(k in s_norm for k in ("calisirken", "rolanti", "sarj", "dinamo")):
+                    if v < 13.2:
+                        bulgular.append(
+                            f"Şarj Voltajı ({v:.2f}V — Motor Çalışırken DÜŞÜK): Normal şarj 13.8V–14.5V olmalıdır! {v:.2f}V şarj dinamosunun (alternatör/konjektör/diyot tablası) şarj etmediğini gösterir; akü bitince araç yolda kalır."
+                        )
+                    elif v > 15.0:
+                        bulgular.append(
+                            f"Şarj Voltajı ({v:.2f}V — AŞIRI YÜKSEK / Kırmızı): Normal 13.8V–14.5V olmalıdır! Konjektör (voltaj regülatörü) arızalı; aracı sürmeyin, motor beyni ve akü yanabilir."
+                        )
+                    else:
+                        bulgular.append(f"Şarj Voltajı ({v:.2f}V): Motor çalışırken normal aralıktadır (13.8V–14.5V).")
                 else:
-                    bulgular.append(f"Şarj Voltajı ({v:.2f}V): Motor çalışırken normal aralıktadır (13.8V–14.5V).")
-            else:
-                if v < 12.1:
-                    bulgular.append(
-                        f"Akü Dinlenme Voltajı ({v:.2f}V — ZAYIF/BİTİK): Sağlam dolu akü stop hâlinde 12.5V–12.7V olmalıdır; {v:.2f}V derin deşarj veya ölü hücre göstergesidir."
-                    )
+                    if v < 12.1:
+                        bulgular.append(
+                            f"Akü Dinlenme Voltajı ({v:.2f}V — ZAYIF/BİTİK): Sağlam dolu akü stop hâlinde 12.5V–12.7V olmalıdır; {v:.2f}V derin deşarj veya ölü hücre göstergesidir."
+                        )
+                break
 
     # 2. Yakıt Trim (STFT / LTFT %)
     trim_es = re.search(r"\b(ltft|stft)\b[^0-9+-]{0,12}([+-]?\s*%?\s*\d{1,2}(?:[.,]\d)?)\s*%?", s_norm)
@@ -266,7 +425,50 @@ class AracUstasiRAG:
             "mini": "mini",
             "porsche": "porsche",
             "subaru": "subaru",
+            "tofas": "tofas",
+            "alfa romeo": "alfa romeo",
+            "byd": "byd",
+            "mg": "mg",
+            "lexus": "lexus",
+            "ds": "ds",
         }
+
+        self.vaka_marka_kisitlari = {
+            "dsg_dq200_mekatronik": {"volkswagen", "skoda", "seat", "audi"},
+            "islak_triger_puretech_ecoboost": {"peugeot", "citroen", "opel", "ds", "ford"},
+            "ev_togg_12v_sarj": {
+                "togg", "tesla", "mg", "byd", "renault", "hyundai", "kia",
+                "volkswagen", "bmw", "mercedes-benz", "volvo",
+            },
+            "opel_16_cdti_zincir_yag_basinci": {"opel"},
+            "renault_13_tce_termostat_govdesi": {"renault", "dacia", "nissan", "mercedes-benz"},
+            "renault_09_10_tce_wastegate_zincir": {"renault", "dacia"},
+            "renault_edc_dc4_beyin_tcm": {"renault", "dacia"},
+            "ford_powershift_tcm_kavrama": {"ford"},
+            "fiat_16_multijet_yag_pompasi_oring": {"fiat", "jeep", "alfa romeo", "opel"},
+            "fiat_13_multijet_enjektor_kizdirma": {"fiat", "opel", "suzuki", "ford"},
+            "vw_tsi_devirdaim_termostat_modulu": {"volkswagen", "skoda", "seat", "audi"},
+            "vw_tdi_elektrikli_devirdaim_perde": {"volkswagen", "skoda", "seat", "audi"},
+            "psa_15_bluehdi_7mm_eksantrik_zinciri": {"peugeot", "citroen", "opel", "ford", "ds"},
+            "bmw_n47_b47_egr_sogutucu_yangin": {"bmw", "mini"},
+            "mercedes_om651_plastik_su_pompasi_nox": {"mercedes-benz"},
+            "toyota_hybrid_hv_batarya_fan_filtresi": {"toyota", "lexus"},
+            "honda_civic_lpg_subap_ayari": {"honda"},
+            "hyundai_kia_7dct_isinma_kavrama": {"hyundai", "kia"},
+        }
+
+        # Motor ailelerinin hangi markalara ait olduğunu başlangıçta 1 kez çıkar (çapraz marka zehirlenmesini önler)
+        self.aile_markalari = []
+        for m in self.tr_uzman.get("motor_aileleri", []):
+            metin = norm(m["kod"] + " " + " ".join(m["kullanan_araclar"]))
+            markalar = set()
+            for takma, gercek in self.marka_es.items():
+                if re.search(rf"\b{re.escape(takma)}\b", metin):
+                    markalar.add(gercek)
+            for gercek in set(self.marka_es.values()):
+                if re.search(rf"\b{re.escape(gercek)}\b", metin):
+                    markalar.add(gercek)
+            self.aile_markalari.append(markalar)
 
     def obd_bul(self, soru):
         kodlar = sorted({m.upper() for m in OBD_DESEN.findall(soru)})
@@ -294,10 +496,21 @@ class AracUstasiRAG:
 
         en_iyi = None
         en_iyi_skor = 0
+        trim_toklar = [t for t in soru_tok if re.match(r"^(?:[a-z]{1,3}\d{3}[a-z]?|\d{3}[a-z])$", t)]
+        dizel_soru = bool(
+            re.search(r"\b(dizel|diesel|tdi|dci|bluehdi|hdi|multijet|cdti|crdi|tdci|jtd|jtdm|cdi|ddis|ecoblue|i-dtec)\b", s_norm)
+        )
+        benzin_soru = (not dizel_soru) and bool(
+            re.search(r"\b(benzin|benzinli|tsi|tfsi|puretech|fire|tce|vtec|i-vtec|gdi|mpi|ecoboost|valvematic|vvti|vvt-i)\b", s_norm)
+        )
+        hibrit_soru = bool(re.search(r"\b(hibrit|hybrid|phev)\b", s_norm))
+
         for e in adaylar:
             skor = 0
             mdl_norm = norm(e.get("model", ""))
             lbl_norm = norm(e.get("engine_label", ""))
+            lbl_tok = kelimeler(lbl_norm)
+            lbl_compact = re.sub(r"[\s\-]+", "", lbl_norm)
             if mdl_norm and re.search(rf"\b{re.escape(mdl_norm)}\b", s_norm):
                 skor += 10
             else:
@@ -305,25 +518,36 @@ class AracUstasiRAG:
                 ortak_m = len(mdl_tok & soru_tok)
                 if ortak_m:
                     skor += ortak_m * 4
+                elif trim_toklar and any(t in lbl_tok or lbl_compact.startswith(t) for t in trim_toklar):
+                    # "A180d" -> "A 180d ...", "320i" -> "320i ..." gibi kasa/motor kodu eşleşmeleri
+                    skor += 12
                 else:
                     continue
 
-            # Motor hacmi sıkı kontrolü (1.5 vs 2.1 karışmasını önler)
+            # Sıkı yakıt filtresi: Dizel sorusuna benzinli (veya benzinli sorusuna dizel) motor ASLA döndürme!
+            fcat = e.get("fuel_category")
+            if dizel_soru:
+                if fcat == "diesel":
+                    skor += 6
+                elif fcat in ("gasoline", "lpg_cng"):
+                    continue
+            elif benzin_soru and not hibrit_soru:
+                if fcat in ("gasoline", "lpg_cng"):
+                    skor += 6
+                elif fcat == "diesel":
+                    continue
+
+            # Sıkı motor hacmi kontrolü (1.6L sorusuna 1.5L veya 2.0L motor ASLA döndürme!)
             if soru_hacim:
                 lbl_hacim = set(HACIM_DESEN.findall(lbl_norm))
+                if not lbl_hacim and e.get("displacement_cc"):
+                    lbl_hacim = {f"{round(e['displacement_cc'] / 1000.0, 1):.1f}"}
                 if lbl_hacim & soru_hacim:
                     skor += 12
                 elif lbl_hacim:
-                    skor -= 10
+                    continue
 
-            lbl_tok = kelimeler(lbl_norm)
             skor += len(lbl_tok & soru_tok) * 3
-
-            # Yakıt ipucu uyumu
-            if "dizel" in s_norm or "tdi" in s_norm or "dci" in s_norm or "bluehdi" in s_norm or "multijet" in s_norm:
-                skor += 5 if e.get("fuel_category") == "diesel" else -5
-            elif "benzin" in s_norm or "tsi" in s_norm or "puretech" in s_norm or "fire" in s_norm:
-                skor += 5 if e.get("fuel_category") in ("gasoline", "lpg_cng") else -5
 
             # Şanzıman ipucu uyumu (DSG / otomatik vs manuel)
             trans_norm = norm(e.get("transmission", ""))
@@ -336,8 +560,16 @@ class AracUstasiRAG:
             ye = e.get("year_end") or 2026
             if yillar and ys:
                 if any(ys <= y <= ye for y in yillar):
-                    skor += 5
+                    skor += 6
                 else:
+                    min_fark = min(min(abs(y - ys), abs(y - ye)) for y in yillar)
+                    if min_fark > 6:
+                        continue
+                    skor -= 3
+
+            # Kullanıcı özel performans versiyonu (BiTurbo/GTI/RS/AMG) istemediyse standart versiyonu tercih et
+            for ozel_vers in ("biturbo", "bi-turbo", "gti", "amg", "type-r", "brabus"):
+                if ozel_vers in lbl_norm and ozel_vers not in s_norm:
                     skor -= 2
 
             if skor > en_iyi_skor:
@@ -346,15 +578,50 @@ class AracUstasiRAG:
 
         return en_iyi if en_iyi_skor >= 10 else None
 
+    def saf_elektrikli_mi(self, soru_norm, marka, motor):
+        """Saf elektrikli (BEV) araçları hibritlerden ayırır (Tesla, Togg, EV modeller)."""
+        if marka in ("tesla", "togg"):
+            return True
+        hibrit_ipucu = any(
+            k in soru_norm
+            for k in (
+                "hibrit", "hybrid", "phev", "plug-in", "benzin", "dizel",
+                "lpg", "tsi", "tdi", "dci", "hdi", "vtec", "multijet",
+            )
+        )
+        if hibrit_ipucu:
+            return False
+        if motor:
+            detay = norm(f"{motor.get('fuel_type_detail', '')} {motor.get('engine_label', '')}")
+            motor_hibrit = any(
+                k in detay for k in ("hybrid", "phev", "plug-in", "gasoline", "petrol", "diesel")
+            )
+            if motor.get("fuel_category") == "electric_hybrid" and "electric" in detay and not motor_hibrit:
+                return True
+        ev_modeller = (
+            "model y", "model 3", "model s", "model x", "t10x", "megane e-tech",
+            "ioniq 5", "ioniq 6", "atto 3", "seal u ev", "mg4", "mg zs ev",
+            "id.3", "id.4", "taycan", "eqa", "eqb", "eqc", "eqe", "eqs",
+            "tam elektrikli", "saf elektrikli",
+        )
+        return any(m in soru_norm for m in ev_modeller)
+
     def tr_motor_ailesi_bul(self, soru, kodlar, sorgu_vek=None):
         s_norm = norm(soru)
         soru_tok = kelimeler(soru)
         soru_hacim = set(HACIM_DESEN.findall(s_norm))
+        soru_marka = self.marka_bul(s_norm)
         vek_skorlar = self.vektor.benzerlikler("motor_ailesi", sorgu_vek) if sorgu_vek is not None else {}
         sonuclar = []
 
         for idx, m in enumerate(self.tr_uzman.get("motor_aileleri", [])):
-            skor = 0
+            # ÇAPRAZ MARKA KORUMASI: Kullanıcı açıkça marka verdiyse, o markayı taşımayan motor ailesini ASLA enjekte etme!
+            aile_markalar = self.aile_markalari[idx] if idx < len(self.aile_markalari) else set()
+            if soru_marka and aile_markalar and soru_marka not in aile_markalar:
+                continue
+
+            skor = 0.0
+            kimlik_eslesme = 0
             kod_norm = norm(m["kod"])
             aile_hacim = set(HACIM_DESEN.findall(kod_norm))
 
@@ -385,19 +652,34 @@ class AracUstasiRAG:
                 ortak = arac_tok & soru_tok
                 if len(ortak) >= 2:
                     skor += len(ortak) * 5
+                    kimlik_eslesme += 1
                 elif len(ortak) == 1:
                     tek = next(iter(ortak))
                     # Çok spesifik model adı (a180d, octavia, egea, t10x, duster, qashqai vb.)
                     if tek not in self.marka_es and len(tek) >= 4:
                         skor += 6
+                        kimlik_eslesme += 1
 
-            ozel = kelimeler(kod_norm) & soru_tok
-            skor += len(ozel) * 4
+            ozel = {
+                t for t in (kelimeler(kod_norm) & soru_tok)
+                if not HACIM_DESEN.fullmatch(t) and t not in ("dizel", "benzin", "lpg", "turbo", "motor", "ileri")
+            }
+            if ozel:
+                skor += len(ozel) * 4
+                kimlik_eslesme += len(ozel)
+
+            # Marka + hacim birlikte eşleştiyse (ör. Fiat 1.6 dizel) geçerli kimlik say
+            if soru_marka and soru_marka in aile_markalar and soru_hacim and (soru_hacim & aile_hacim):
+                kimlik_eslesme += 1
 
             if set(kodlar) & set(m.get("yaygin_obd_kodlari", [])):
                 skor += 4
 
-            # Hibrit anlamsal vektör katkısı (sıkı hacim çelişkisini asla ezmez)
+            # Yalnızca motor hacmi + yakıt tipiyle (hiçbir marka/model/motor kodu eşleşmeden) aile döndürme!
+            if kimlik_eslesme == 0:
+                continue
+
+            # Hibrit anlamsal vektör katkısı (sıkı marka/hacim çelişkisini asla ezmez)
             cos = vek_skorlar.get(idx, 0.0)
             if cos >= 0.52:
                 skor += (cos - 0.50) * 16.0
@@ -432,13 +714,23 @@ class AracUstasiRAG:
     def tr_vaka_bul(self, soru, kodlar, sorgu_vek=None):
         s_norm = norm(soru)
         soru_tok = kelimeler(soru)
+        soru_hacim = set(HACIM_DESEN.findall(s_norm))
+        soru_marka = self.marka_bul(s_norm)
         kod_set = set(kodlar)
         lpg_var = any(k in s_norm for k in ("lpg", "tup", "otogaz", "gazli"))
-        kritik_belirtiler = {"hararet", "conta", "kayniyor", "debriyaj", "adblue", "dsg", "puretech", "islik"}
+        kritik_belirtiler = {"hararet", "conta", "kayniyor", "debriyaj", "adblue", "dsg", "puretech", "islik", "abs", "airbag"}
         vek_skorlar = self.vektor.benzerlikler("vaka", sorgu_vek) if sorgu_vek is not None else {}
         sonuclar = []
         for idx, v in enumerate(self.tr_uzman.get("sanayi_vakalari", [])):
             if "lpg" in v["id"] and not lpg_var:
+                continue
+            # Marka-özel vakaları farklı marka araçlara asla enjekte etme
+            izinli_markalar = self.vaka_marka_kisitlari.get(v["id"])
+            if soru_marka and izinli_markalar and soru_marka not in izinli_markalar:
+                continue
+            # Hacim-özel vakaları farklı hacimli motora (ör. 1.5 A180d -> 2.1 OM651) asla enjekte etme
+            vaka_hacim = set(HACIM_DESEN.findall(norm(v["teshis_ozeti"])))
+            if soru_hacim and vaka_hacim and not (soru_hacim & vaka_hacim):
                 continue
             skor = 0.0
             ortak_kod = kod_set & set(v.get("obd_kodlari", []))
@@ -502,14 +794,21 @@ class AracUstasiRAG:
         obd_kayitlari, tum_kodlar = self.obd_bul(soru)
         marka = self.marka_bul(s_norm)
 
-        # 0. Çok kısa / belirsiz soru kontrolü -> Takip sorusu modu
-        takip = self.takip_sorusu_kontrol(soru, marka, tum_kodlar)
-        if takip:
-            return (
-                "[BELİRSİZ SORU — TAKİP SORUSU MODU]\n"
-                "- Kullanıcı araç, motor veya yeterli belirti bilgisi vermemiş. Kesinlikle OBD kodu veya parça uydurma.\n"
-                f"- Örnek usta yaklaşımı: {takip['cevap']}"
-            )
+        # 0A. ACİL GÜVENLİK ve CANLI PID KONTROLÜ — HER ZAMAN takip sorusundan ÖNCE çalışır!
+        acil = acil_durum_kontrol(soru)
+        pid_bulgulari = canli_pid_analiz(soru)
+        if acil and (acil["kritik_zorunlu"] or (not marka and not tum_kodlar and not pid_bulgulari)):
+            return acil["blok"]
+
+        # 0B. Çok kısa / belirsiz soru kontrolü -> Takip sorusu modu (acil durum veya PID varsa ASLA buraya düşmez!)
+        if not acil and not pid_bulgulari:
+            takip = self.takip_sorusu_kontrol(soru, marka, tum_kodlar)
+            if takip:
+                return (
+                    "[BELİRSİZ SORU — TAKİP SORUSU MODU]\n"
+                    "- Kullanıcı araç, motor veya yeterli belirti bilgisi vermemiş. Kesinlikle OBD kodu veya parça uydurma.\n"
+                    f"- Örnek usta yaklaşımı: {takip['cevap']}"
+                )
 
         bolumler = []
 
@@ -525,19 +824,20 @@ class AracUstasiRAG:
             bolumler.append("\n".join(satirlar))
 
         korelasyonlar = coklu_obd_korelasyon_bul(tum_kodlar)
-        pid_bulgulari = canli_pid_analiz(soru)
 
-        # 2. Kesin Araç / Motor Verisi + Çapraz Yakıt Uyum Kontrolü
+        # 2. Kesin Araç / Motor Verisi + Çapraz Yakıt / Saf Elektrikli (BEV) OBD Uyum Kontrolü
         motor = self.motor_eslestir(soru)
+        saf_ev = self.saf_elektrikli_mi(s_norm, marka, motor)
         yakit_uyumsuzlugu = False
+
         if motor:
             yakit = motor["fuel_category"]
             sat = [
                 "[DOĞRULANMIŞ ARAÇ / MOTOR VERİSİ]",
                 f"- Araç: {motor['make']} {motor['model']} ({motor.get('year_start')}-{motor.get('year_end') or 'güncel'}) | Motor: {motor.get('engine_label')}",
-                f"- Yakıt Tipi: {YAKIT_TR.get(yakit, yakit)} ({motor.get('fuel_type_detail')}) | Turbo: {'Evet' if motor.get('is_turbo') else 'Hayır'} | Güç: {motor.get('power_hp')} HP | Tork: {motor.get('torque_nm')} Nm | Şanzıman: {motor.get('transmission')}",
+                f"- Yakıt Tipi: {'Tam Elektrikli (BEV)' if saf_ev else YAKIT_TR.get(yakit, yakit)} ({motor.get('fuel_type_detail')}) | Turbo: {'Evet' if motor.get('is_turbo') else 'Hayır'} | Güç: {motor.get('power_hp')} HP | Tork: {motor.get('torque_nm')} Nm | Şanzıman: {motor.get('transmission')}",
             ]
-            hibrit_mi = (
+            hibrit_mi = (not saf_ev) and (
                 "hybrid" in norm(motor.get("fuel_type_detail", ""))
                 or "hybrid" in norm(motor.get("engine_label", ""))
                 or "hibrit" in s_norm
@@ -545,7 +845,17 @@ class AracUstasiRAG:
             )
             for o in obd_kayitlari:
                 ok_yakit = o["fuel_compatibility"]
-                if ok_yakit != "all" and yakit != "unknown":
+                kod_u = o["code"].upper()
+                ev_uyumlu_kod = kod_u.startswith(("P0A", "P0B", "P0C", "U", "B", "C"))
+                if saf_ev:
+                    if not ev_uyumlu_kod or ok_yakit in ("gasoline", "diesel"):
+                        yakit_uyumsuzlugu = True
+                        sat.append(
+                            f"- KRİTİK UYUMSUZLUK UYARISI: {o['code']} içten yanmalı motorlara özgüdür, ancak bu araç Tam Elektrikli (BEV) yapıdadır! İçten yanmalı motor, egzoz, yakıt veya PCV/DPF sistemi bulunmadığından kod yanlış okunmuş veya uyumsuz OBD cihazı hatasıdır. Kesinlikle içten yanmalı motor tamiri önerme."
+                        )
+                    else:
+                        sat.append(f"- Yakıt-OBD Kontrolü: {o['code']} kodu yüksek voltaj/elektrikli araç sistemleriyle uyumludur.")
+                elif ok_yakit != "all" and yakit != "unknown":
                     uyumlu = (
                         (ok_yakit == yakit)
                         or (ok_yakit == "gasoline" and yakit == "lpg_cng")
@@ -560,6 +870,24 @@ class AracUstasiRAG:
                         sat.append(f"- Yakıt-OBD Kontrolü: {o['code']} kodu bu aracın yakıt tipiyle ({YAKIT_TR[yakit]}) uyumludur.")
                 elif ok_yakit == "all":
                     sat.append(f"- Yakıt-OBD Kontrolü: {o['code']} kodu standart (tüm içten yanmalı/hibrit yakıt tipleriyle uyumlu) bir koddur.")
+            bolumler.append("\n".join(sat))
+        elif saf_ev and obd_kayitlari:
+            # Motor veri tabanında kaydı olmayan saf EV'ler (ör. Togg T10X, Tesla Model Y) için de BEV-OBD koruması
+            sat = [
+                "[DOĞRULANMIŞ ARAÇ / MOTOR VERİSİ]",
+                f"- Araç: {(marka or 'Elektrikli Araç').title()} | Yakıt Tipi: Tam Elektrikli (BEV — İçten Yanmalı Motor Yok)",
+            ]
+            for o in obd_kayitlari:
+                ok_yakit = o["fuel_compatibility"]
+                kod_u = o["code"].upper()
+                ev_uyumlu_kod = kod_u.startswith(("P0A", "P0B", "P0C", "U", "B", "C"))
+                if not ev_uyumlu_kod or ok_yakit in ("gasoline", "diesel"):
+                    yakit_uyumsuzlugu = True
+                    sat.append(
+                        f"- KRİTİK UYUMSUZLUK UYARISI: {o['code']} içten yanmalı motorlara özgüdür, ancak bu araç Tam Elektrikli (BEV) yapıdadır! İçten yanmalı motor, egzoz, yakıt veya PCV/DPF sistemi bulunmadığından kod yanlış okunmuş veya uyumsuz OBD cihazı hatasıdır. Kesinlikle içten yanmalı motor tamiri önerme."
+                    )
+                else:
+                    sat.append(f"- Yakıt-OBD Kontrolü: {o['code']} kodu elektrikli araç sistemleriyle uyumludur.")
             bolumler.append("\n".join(sat))
 
         if yakit_uyumsuzlugu:
@@ -610,7 +938,10 @@ class AracUstasiRAG:
             vakalar = [True]
         else:
             vakalar = self.tr_vaka_bul(soru, tum_kodlar, sorgu_vek=sorgu_vek)
-            if vakalar:
+            if acil and (not vakalar or vakalar[0].get("acil_durum") != "Kırmızı" or vakalar[0].get("yola_devam")):
+                bolumler.append(acil["blok"])
+                vakalar = [True]
+            elif vakalar:
                 v = vakalar[0]
                 sat = [
                     "[DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ]",
@@ -656,7 +987,7 @@ def ollama_sor(model_adi, soru, baglam, ollama_url="http://localhost:11434", gec
     payload = json.dumps({
         "model": model_adi,
         "stream": False,
-        "options": {"temperature": 0.1, "repeat_penalty": 1.0, "num_predict": 768},
+        "options": {"temperature": 0.1, "repeat_penalty": 1.0, "num_predict": 768, "num_ctx": 4096},
         "messages": mesajlar,
     }).encode("utf-8")
 

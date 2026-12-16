@@ -236,7 +236,10 @@ python3 scripts/vektor_indeks_olustur.py
 # Çok turlu (multi-turn) etkileşimli RAG + LLM teşhis sohbeti
 python3 scripts/arac_ustasi_rag.py
 
-# Doğrulama testleri (8 senaryo / 3 turlu hafıza testi)
+# Otomatik RAG güvenlik, izolasyon ve regresyon test paketi (37 test, çevrimdışı)
+python3 -m unittest discover -s tests -v
+
+# Canlı senaryo ve 3 turlu hafıza testleri (Ollama ile)
 python3 scripts/arac_ustasi_rag.py --test
 python3 scripts/arac_ustasi_rag.py --multi-test
 ```
@@ -267,6 +270,8 @@ arac_ustasi_ai/
 │   ├── nhtsa_cozum_temizle.py          # NHTSA binek araç temizleme scripti
 │   ├── obd_temizle.py                  # OBD-II yakıt uyumu ve kod tipi temizleyici
 │   └── veri_kontrol.py                 # Veri seti bütünlük ve şema kontrol aracı
+├── tests/
+│   └── test_rag.py                     # 37 otomatik güvenlik, çapraz marka/BEV, PID ve veri hijyeni testi
 └── notebooks/
     └── colab_egitim_l4.ipynb           # Colab Pro L4 (Unsloth QLoRA) + Hugging Face push
 ```

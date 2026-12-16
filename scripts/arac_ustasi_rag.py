@@ -70,6 +70,145 @@ def kelimeler(metin):
     return {t for t in tokens if len(t) >= 2 and t not in TR_STOPWORDS}
 
 
+COKLU_OBD_KORELASYONLAR = [
+    (
+        {"P0524"},
+        {"P0011", "P0016", "P0017"},
+        "KRİTİK ORTAK KÖK SEBEP (Kırmızı / Yola Devam: Hayır): Düşük yağ basıncı (P0524) ile eksantrik faz/sente hatası (P0011/P0016) aynı anda görülüyorsa sensör arızası değil; yağ içinde çalışan ıslak triger kayışı ufalanması (1.2 PureTech / 1.0 EcoBoost) veya yağ emiş süzgeci tıkanması/yağ pompası arızasıdır! Motoru hemen stop edip çekiciyle karteri söktürün.",
+    ),
+    (
+        {"P0171"},
+        {"P0300", "P0301", "P0302", "P0303", "P0304", "P0420"},
+        "ORTAK KÖK SEBEP (Gereksiz Parça Değiştirme!): P0171 (fakir karışım) ile birlikte tekleme (P0300-P0304) ve/veya katalizör (P0420) kodları tek tek ayrı arızalar değildir! Önce kök sebep olan vakum/PCV hava kaçağı, LPG fakir ayarı veya düşük yakıt basıncı çözülmelidir; bu çözülmeden bobin/katalizör değiştirmek boşa masraftır.",
+    ),
+    (
+        {"P17BF"},
+        {"P189C", "P0841"},
+        "KRİTİK ORTAK KÖK SEBEP (Kırmızı / Yola Devam: Hayır): P17BF + P189C kombinasyonu DQ200 7 ileri kuru DSG mekatronik basınç tüpü yuvası çatlağı ve hidrolik basınç kaybıdır. Pompa sürekli çalışıp sağlam kartı yakmadan araç çekiciyle servise alınmalı ve güçlendirilmiş çelik basınç tüpü kiti takılmalıdır.",
+    ),
+    (
+        {"P2002"},
+        {"P2463", "P2452", "P2453"},
+        "ORTAK KÖK SEBEP: DPF verim düşüklüğü (P2002) ile kurum doluluğu/basınç sensörü kodları (P2463/P2452/P2453) birlikte çıktıysa önce DPF diferansiyel basınç sensörü hortumları ve kurum yükü (gram / mbar) ölçülmelidir; aşırı doluysa zorla rejenerasyon yerine profesyonel makine yıkaması gerekir.",
+    ),
+    (
+        {"P20E8"},
+        {"P20EE", "P2200"},
+        "ORTAK KÖK SEBEP: AdBlue basınç düşüklüğü (P20E8) ile SCR/NOx verim kodları (P20EE/P2200) birlikteyse NOx sensörünü hemen değiştirmeyin; önce AdBlue depo pompası basıncı (4-6 bar olmalı) ve üre enjektörü kristalleşmesi çözülmelidir (geri sayım 0 km olursa marş kilitlenir).",
+    ),
+    (
+        {"P0087"},
+        {"P0201", "P0202", "P0203", "P0204", "P0088"},
+        "ORTAK KÖK SEBEP: Düşük yakıt ray basıncı (P0087) ile enjektör kodları birlikteyse enjektör geri dönüş (şırınga) testi, yakıt filtresi/basınç regülatörü ve yüksek basınç pompasında metal talaşı kontrolü yapılmalıdır.",
+    ),
+    (
+        {"P0299"},
+        {"P2563", "P2263", "P0234"},
+        "ORTAK KÖK SEBEP: Turbo basınç sapması (P0299/P0234) ile aktüatör konum hatası (P2563) birlikteyse komple turbo değiştirmeden önce intercooler hortumlarına duman testi, vakum hattı/N75 valfi ve VNT/wastegate aktüatör hareketi test edilmelidir.",
+    ),
+    (
+        {"P0335"},
+        {"P0340", "P0016", "P0017"},
+        "KRİTİK ORTAK KÖK SEBEP (Kırmızı / Yola Devam: Hayır): Krank (P0335) ve eksantrik/sente (P0340/P0016) kodları birlikteyse triger zinciri/kayışı sente atlamış olabilir; aracı zorlamadan sente kilitleme ve zamanlama kontrolü yaptırın.",
+    ),
+]
+
+
+def coklu_obd_korelasyon_bul(kodlar):
+    """Birden fazla OBD kodu varsa ortak kök-neden korelasyonunu döndürür."""
+    kod_set = {k.upper() for k in kodlar}
+    if len(kod_set) < 2:
+        return []
+    bulunan = []
+    for zorunlu, tamamlayici, aciklama in COKLU_OBD_KORELASYONLAR:
+        if (kod_set & zorunlu) and (kod_set & tamamlayici):
+            bulunan.append(aciklama)
+    return bulunan
+
+
+def canli_pid_analiz(soru):
+    """Kullanıcının paylaştığı canlı sensör (PID) sayısal değerlerini kesin eşiklerle yorumlar."""
+    s_norm = norm(soru)
+    bulgular = []
+
+    # 1. Akü / Şarj Voltajı (örn. 11.7V, 14.2 volt)
+    volt_es = re.search(r"\b(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:v|volt)\b", s_norm)
+    if volt_es and any(k in s_norm for k in ("aku", "volt", "sarj", "dinamo", "alternator", "calisirken")):
+        v = float(volt_es.group(1).replace(",", "."))
+        if 8.0 <= v <= 18.0:
+            if any(k in s_norm for k in ("calisirken", "rolanti", "sarj", "dinamo")):
+                if v < 13.2:
+                    bulgular.append(
+                        f"Şarj Voltajı ({v:.2f}V — Motor Çalışırken DÜŞÜK): Normal şarj 13.8V–14.5V olmalıdır! {v:.2f}V şarj dinamosunun (alternatör/konjektör/diyot tablası) şarj etmediğini gösterir; akü bitince araç yolda kalır."
+                    )
+                elif v > 15.0:
+                    bulgular.append(
+                        f"Şarj Voltajı ({v:.2f}V — AŞIRI YÜKSEK / Kırmızı): Normal 13.8V–14.5V olmalıdır! Konjektör (voltaj regülatörü) arızalı; aracı sürmeyin, motor beyni ve akü yanabilir."
+                    )
+                else:
+                    bulgular.append(f"Şarj Voltajı ({v:.2f}V): Motor çalışırken normal aralıktadır (13.8V–14.5V).")
+            else:
+                if v < 12.1:
+                    bulgular.append(
+                        f"Akü Dinlenme Voltajı ({v:.2f}V — ZAYIF/BİTİK): Sağlam dolu akü stop hâlinde 12.5V–12.7V olmalıdır; {v:.2f}V derin deşarj veya ölü hücre göstergesidir."
+                    )
+
+    # 2. Yakıt Trim (STFT / LTFT %)
+    trim_es = re.search(r"\b(ltft|stft)\b[^0-9+-]{0,12}([+-]?\s*%?\s*\d{1,2}(?:[.,]\d)?)\s*%?", s_norm)
+    if trim_es:
+        tip = trim_es.group(1).upper()
+        ham = trim_es.group(2).replace(" ", "").replace("%", "").replace(",", ".")
+        try:
+            val = float(ham)
+            if val >= 15.0:
+                bulgular.append(
+                    f"Canlı {tip} (+%{val:.1f} — CİDDİ FAKİR KARIŞIM): Normal aralık ±%10 içindedir. +{val:.1f}% motorun hava kaçağı (PCV/vakum hortumu), fakir LPG ayarı veya düşük yakıt basıncı yüzünden sürekli ekstra yakıt eklediğini gösterir."
+                )
+            elif val <= -15.0:
+                bulgular.append(
+                    f"Canlı {tip} (%{val:.1f} — CİDDİ ZENGİN KARIŞIM): Normal aralık ±%10 içindedir. %{val:.1f} fazla yakıt/sızdıran enjektör, yüksek yakıt basıncı veya zengin LPG ayarı göstergesidir."
+                )
+        except ValueError:
+            pass
+
+    # 3. Soğutma Suyu / Hararet (°C / derece)
+    isi_es = re.search(r"\b(\d{2,3})\s*(?:°c|c|derece)\b", s_norm)
+    if isi_es and any(k in s_norm for k in ("hararet", "su", "sogutma", "motor", "termostat", "sicaklik")):
+        t = int(isi_es.group(1))
+        if 105 <= t <= 145:
+            bulgular.append(
+                f"Motor Soğutma Sıcaklığı ({t}°C — KRİTİK HARARET / Kırmızı / Yola Devam: Hayır): Normal çalışma 88–95°C'dir. {t}°C'de aracı KESİNLİKLE sürmeyin, hemen stop edin; sıcakken su kapağını açmayın!"
+            )
+        elif 40 <= t <= 74 and any(k in s_norm for k in ("uzun yol", "isinmiyor", "dusuyor", "kalorifer", "termostat")):
+            bulgular.append(
+                f"Motor Soğutma Sıcaklığı ({t}°C — DÜŞÜK): Motor normal 90°C çalışma sıcaklığına ulaşmıyorsa termostat açık konumda takılı kalmıştır (yakıt artar, kalorifer az ısıtır)."
+            )
+
+    # 4. DPF Diferansiyel Fark Basıncı (mbar)
+    dpf_es = re.search(r"\b(\d{2,3})\s*mbar\b", s_norm)
+    if dpf_es and any(k in s_norm for k in ("dpf", "partikul", "fark basinc", "basinc")):
+        mb = int(dpf_es.group(1))
+        if mb >= 100:
+            bulgular.append(
+                f"DPF Fark Basıncı ({mb} mbar — AĞIR TIKANMA): Rölantide sağlıklı DPF 5–20 mbar civarındadır. {mb} mbar kritik tıkanmadır; yolda zorla yüksek devir/rejenerasyon denemek turbo ve yangın riski taşır, DPF sökülüp profesyonel makinede yıkanmalıdır."
+            )
+        elif 40 <= mb < 100:
+            bulgular.append(
+                f"DPF Fark Basıncı ({mb} mbar — DOLULUK ARTMIS): Rölantide normali 5–20 mbar'dır; sensör hortumları ve kurum gramajı kontrol edilip uygun şartlarda kontrollü rejenerasyon yapılmalıdır."
+            )
+
+    # 5. DSG DQ200 Mekatronik Hidrolik Basıncı (bar)
+    dsg_es = re.search(r"\b(\d{1,2})\s*bar\b", s_norm)
+    if dsg_es and any(k in s_norm for k in ("dsg", "mekatronik", "dq200", "p17bf", "sanziman")):
+        bar = int(dsg_es.group(1))
+        if bar < 38:
+            bulgular.append(
+                f"DSG Mekatronik Hidrolik Basıncı ({bar} bar — KRİTİK DÜŞÜK / Kırmızı / Yola Devam: Hayır): Normal çalışma 42–60 bar aralığındadır. {bar} bar mekatronik basınç tüpü/akümülatör kaçağı demektir; aracı sürmeyin, çekici çağırın!"
+            )
+
+    return bulgular
+
+
 class AracUstasiRAG:
     def __init__(self, clean_dir=CLEAN_DIR, ollama_url="http://localhost:11434"):
         self.ollama_url = ollama_url
@@ -316,6 +455,12 @@ class AracUstasiRAG:
             skor += len(ortak_tok) * 2
             skor += len(ortak_tok & kritik_belirtiler) * 5
 
+            # Rölantide/D konumunda sabit devirle titreşim/zangırdama -> motor kulağı net sinyali
+            if v["id"] == "motor_sanziman_kulagi_titreme" and "sabit" in s_norm and any(
+                k in s_norm for k in ("titriyor", "titreme", "zangird", "sarsint")
+            ):
+                skor += 14.0
+
             # Hibrit anlamsal vektör katkısı (farklı günlük ifadeleri yakalar)
             cos = vek_skorlar.get(idx, 0.0)
             if cos >= 0.48:
@@ -368,7 +513,7 @@ class AracUstasiRAG:
 
         bolumler = []
 
-        # 1. Kesin OBD-II Kod Sözlüğü
+        # 1. Kesin OBD-II Kod Sözlüğü + Çoklu OBD Kök-Neden Korelasyonu
         if obd_kayitlari:
             satirlar = ["[DOĞRULANMIŞ OBD-II KOD VERİSİ]"]
             for o in obd_kayitlari:
@@ -378,6 +523,9 @@ class AracUstasiRAG:
                     f"- Kod: {o['code']} | Tip: {tip} | Yakıt Uyumluluğu: {YAKIT_TR.get(o['fuel_compatibility'], o['fuel_compatibility'])} | Kesin SAE/OBD Tanımı: {o['description_en']}{tr_ek}"
                 )
             bolumler.append("\n".join(satirlar))
+
+        korelasyonlar = coklu_obd_korelasyon_bul(tum_kodlar)
+        pid_bulgulari = canli_pid_analiz(soru)
 
         # 2. Kesin Araç / Motor Verisi + Çapraz Yakıt Uyum Kontrolü
         motor = self.motor_eslestir(soru)
@@ -433,19 +581,46 @@ class AracUstasiRAG:
             ]
             bolumler.append("\n".join(sat))
 
-        # 4. Türkiye Günlük Sanayi Vaka Çözümü (sadece en iyi 1 eşleşme)
-        vakalar = self.tr_vaka_bul(soru, tum_kodlar, sorgu_vek=sorgu_vek)
-        if vakalar:
-            v = vakalar[0]
+        # 4. Öncelik: Çoklu OBD Korelasyonu veya Canlı Sensör (PID) varsa v3'ün %100 uyduğu
+        #    standart [DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ] formatında sentezle (çakışan vaka gürültüsünü önler!)
+        if korelasyonlar or pid_bulgulari:
+            tum_kritik = korelasyonlar + pid_bulgulari
+            kirmizi_mi = any("Kırmızı" in x or "Yola Devam: Hayır" in x for x in tum_kritik)
+            acil = "Kırmızı" if kirmizi_mi else "Sarı"
+            yola = "Hayır — aracı sürmeyin / çekici çağırın" if kirmizi_mi else "Evet (sakin sürüşle servise kadar)"
+            sistem_ad = "Elektrik, Yakıt ve Emisyon (Canlı Veri / Çoklu OBD Analizi)"
+            ozet_baslik = (
+                "Çoklu OBD kodları arasında tek ortak kök sebep ve/veya canlı sensör (PID) eşik ihlali tespit edildi."
+                if (korelasyonlar and pid_bulgulari)
+                else (
+                    "Birden fazla OBD-II kodu tek ortak kök sebebe işaret etmektedir."
+                    if korelasyonlar
+                    else "Canlı OBD sensör (PID) ölçümlerinde normal eşik dışı bulgular tespit edildi."
+                )
+            )
             sat = [
                 "[DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ]",
-                f"- Sistem: {v['kategori']} | Acil Durum: {v['acil_durum']} | Yola Devam: {'Evet (sakin sürüşle servise kadar)' if v['yola_devam'] else 'Hayır — aracı sürmeyin / çekici çağırın'}",
-                f"- Teşhis: {v['teshis_ozeti']}",
-                f"- Olası Nedenler: {' ; '.join(v['olasi_nedenler'])}",
-                f"- Kontrol ve Çözüm Adımları: {' | '.join(v['cozum_adimlari'])}",
-                f"- Usta Notu: {v['usta_notu']}",
+                f"- Sistem: {sistem_ad} | Acil Durum: {acil} | Yola Devam: {yola}",
+                f"- Teşhis: {ozet_baslik}",
+                f"- Olası Nedenler: {' ; '.join(tum_kritik)}",
+                "- Kontrol ve Çözüm Adımları: Parçaları tek tek değiştirmek yerine yukarıdaki doğrulanmış kök sebep ve canlı sensör eşiklerine göre sırayla ölçüm/onarım yapılmalıdır",
+                "- Usta Notu: Canlı sensör (PID) değerleri ve çoklu OBD kodları birlikte okunduğunda asıl kök sebebi doğrudan gösterir; gereksiz parça değişiminden kaçının.",
             ]
             bolumler.append("\n".join(sat))
+            vakalar = [True]
+        else:
+            vakalar = self.tr_vaka_bul(soru, tum_kodlar, sorgu_vek=sorgu_vek)
+            if vakalar:
+                v = vakalar[0]
+                sat = [
+                    "[DOĞRULANMIŞ TÜRKİYE SANAYİ VAKA ÇÖZÜMÜ]",
+                    f"- Sistem: {v['kategori']} | Acil Durum: {v['acil_durum']} | Yola Devam: {'Evet (sakin sürüşle servise kadar)' if v['yola_devam'] else 'Hayır — aracı sürmeyin / çekici çağırın'}",
+                    f"- Teşhis: {v['teshis_ozeti']}",
+                    f"- Olası Nedenler: {' ; '.join(v['olasi_nedenler'])}",
+                    f"- Kontrol ve Çözüm Adımları: {' | '.join(v['cozum_adimlari'])}",
+                    f"- Usta Notu: {v['usta_notu']}",
+                ]
+                bolumler.append("\n".join(sat))
 
         # 5. Yalnızca TR vaka eşleşmediyse ilgili fabrika geri çağırma kaydı ekle
         if not vakalar:

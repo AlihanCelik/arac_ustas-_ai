@@ -319,7 +319,7 @@ class AracUstasiRAG:
             # Hibrit anlamsal vektör katkısı (farklı günlük ifadeleri yakalar)
             cos = vek_skorlar.get(idx, 0.0)
             if cos >= 0.48:
-                skor += (cos - 0.45) * 40.0
+                skor += (cos - 0.45) * 55.0
 
             if skor >= 8:
                 sonuclar.append((skor, v))
@@ -462,10 +462,16 @@ class AracUstasiRAG:
 
 
 def ollama_sor(model_adi, soru, baglam, ollama_url="http://localhost:11434", gecmis=None):
+    takip_notu = (
+        "\n[TAKİP SORUSU TALİMATI: Önceki cevaptaki uzun şablonu baştan sona tekrarlama; "
+        "yalnızca kullanıcının yeni sorusuna kısa, doğrudan ve bağlama sadık yanıt ver.]\n"
+        if gecmis
+        else ""
+    )
     if baglam:
-        kullanici_icerigi = f"DOĞRULANMIŞ BİLGİ BANKASI BAĞLAMI:\n{baglam}\n\nKULLANICI SORUSU:\n{soru}"
+        kullanici_icerigi = f"DOĞRULANMIŞ BİLGİ BANKASI BAĞLAMI:\n{baglam}{takip_notu}\nKULLANICI SORUSU:\n{soru}"
     else:
-        kullanici_icerigi = soru
+        kullanici_icerigi = f"{takip_notu}{soru}" if takip_notu else soru
 
     mesajlar = [{"role": "system", "content": SISTEM_PROMPT_V2}]
     if gecmis:
@@ -522,8 +528,14 @@ class SohbetOturumu:
         if yeni_marka:
             self.aktif_marka = yeni_marka
 
+        # Takip sorusu yeni bir teknik konu/parça (ör. DPF, fren, akü) açıyorsa önce doğrudan o soruyu ara,
+        # yetersizse önceki kullanıcı turlarıyla birleştirerek bağlamı koru
         son_sorular = self.kullanici_sorulari[-2:] + [soru]
         birlesik_sorgu = " ".join(son_sorular)
+        if self.kullanici_sorulari and len(kelimeler(soru)) >= 3:
+            tek_baglam = self.rag.baglam_olustur(soru)
+            if tek_baglam and "[BELİRSİZ SORU" not in tek_baglam:
+                return tek_baglam
         return self.rag.baglam_olustur(birlesik_sorgu)
 
     def sor(self, soru, model_adi, ollama_url="http://localhost:11434"):

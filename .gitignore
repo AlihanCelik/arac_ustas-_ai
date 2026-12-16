@@ -17,6 +17,13 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
+.pytest_cache/
+
+# Backend yerel veritabanı ve ortam dosyaları
+.env
+*.db
+*.db-wal
+*.db-shm
 
 # İşletim sistemi / IDE
 .DS_Store

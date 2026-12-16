@@ -236,12 +236,39 @@ python3 scripts/vektor_indeks_olustur.py
 # Çok turlu (multi-turn) etkileşimli RAG + LLM teşhis sohbeti
 python3 scripts/arac_ustasi_rag.py
 
-# Otomatik RAG güvenlik, izolasyon ve regresyon test paketi (40 test, çevrimdışı)
+# Otomatik RAG güvenlik, izolasyon ve regresyon test paketi (41 test, çevrimdışı)
 python3 -m unittest discover -s tests -v
 
 # Canlı senaryo ve 3 turlu hafıza testleri (Ollama ile)
 python3 scripts/arac_ustasi_rag.py --test
 python3 scripts/arac_ustasi_rag.py --multi-test
+```
+
+---
+
+## Faz 2: FastAPI REST & SSE Streaming Backend
+
+Mobil (iOS/Android) ve web istemciler için katmanlı mimariyle geliştirilmiş üretim-hazır API sunucusu (`backend/app/`):
+
+- **Sohbet & Canlı Akış:** `POST /api/v1/chat` · `POST /api/v1/chat/stream` (SSE: anında `meta` acil durum/OBD kartı → `token` akışı → `done`) · `GET/DELETE /api/v1/sessions`
+- **Garaj & Araç Kataloğu:** `GET/POST/PATCH/DELETE /api/v1/garage/vehicles` · `GET /api/v1/garage/catalog/makes` & `/models` (`30.904` motor veritabanından)
+- **ELM327 / OBD-II Analizi:** `GET /api/v1/obd/{code}` · `POST /api/v1/obd/analyze` (çoklu OBD kök-neden + canlı PID + yakıt uyumu + kayıt) · `GET /api/v1/obd/scans`
+- **Altyapı:** SQLite (WAL) kalıcı oturum/garaj/tarama deposu · Sağlayıcı-bağımsız async LLM (`Ollama keep_alive` / `vLLM OpenAI-compatible`) · `X-Request-ID`, `X-Process-Time-Ms`, rate-limit, opsiyonel `X-API-Key` ve Docker desteği.
+
+```bash
+# Sanal ortam ve bağımlılıklar (Python 3.12+)
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Sunucuyu başlat (Swagger UI: http://localhost:8000/docs)
+uvicorn backend.app.main:app --reload --port 8000
+
+# Tüm RAG + API entegrasyon testlerini çalıştır
+pytest -v
+
+# veya Docker ile tek komutta başlat
+docker compose up --build
 ```
 
 ---
@@ -270,8 +297,21 @@ arac_ustasi_ai/
 │   ├── nhtsa_cozum_temizle.py          # NHTSA binek araç temizleme scripti
 │   ├── obd_temizle.py                  # OBD-II yakıt uyumu ve kod tipi temizleyici
 │   └── veri_kontrol.py                 # Veri seti bütünlük ve şema kontrol aracı
+├── backend/
+│   └── app/
+│       ├── main.py                     # FastAPI uygulama fabrikası, lifespan, CORS, hata yönetimi
+│       ├── core/                       # config.py · logging.py · security.py · database.py (SQLite WAL)
+│       ├── middleware/                 # Request-ID, süre ölçümü ve kayan pencereli rate-limiter
+│       ├── schemas/                    # Pydantic v2 şemaları (chat, garage, obd, system)
+│       ├── services/                   # rag_service · llm_service (Ollama/vLLM) · chat_service (SSE)
+│       └── api/v1/                     # /health · /chat & /stream · /sessions · /garage · /obd
 ├── tests/
-│   └── test_rag.py                     # 40 otomatik güvenlik, çapraz marka/BEV, PID ve veri hijyeni testi
+│   ├── test_rag.py                     # 41 otomatik RAG güvenlik, çapraz marka/BEV, PID ve veri hijyeni testi
+│   └── test_api.py                     # 9 FastAPI CRUD, katalog, ELM327, SSE, orphan-guard, tail ve 503 testi
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+├── .env.example
 └── notebooks/
     └── colab_egitim_l4.ipynb           # Colab Pro L4 (Unsloth QLoRA) + Hugging Face push
 ```
@@ -283,7 +323,7 @@ arac_ustasi_ai/
 | Faz | Modül | Durum | Mimari |
 |---|---|---|---|
 | **Faz 1** | Otomotiv Teşhis Beyni (`v3`) | ![](https://img.shields.io/badge/Tamamlandı-22C55E?style=flat-square) | `Qwen2.5-7B` QLoRA (`Val Loss: 0.1457`) + Hibrit Vektör RAG (`bge-m3`) + Çoklu OBD / Canlı PID + Çok Turlu Hafıza |
-| **Faz 2** | API Sunucusu & Mobil Uygulama | ![](https://img.shields.io/badge/Sırada-0EA5E9?style=flat-square) | `FastAPI` REST API (`vLLM`/Ollama) + Cross-platform mobil istemci (iOS/Android sohbet, garaj profili, ELM327 OBD) |
+| **Faz 2** | API Sunucusu & Mobil Uygulama | ![](https://img.shields.io/badge/Backend_Hazır-0EA5E9?style=flat-square) | `FastAPI` REST + SSE API (`Ollama`/vLLM, SQLite WAL, Garaj, ELM327) ✅ · Cross-platform mobil istemci (sırada) |
 | **Faz 3** | Görüntüden Kaporta Ekspertizi | ![](https://img.shields.io/badge/Planlandı-8B5CF6?style=flat-square) | `YOLO11` / Vision tabanlı panel hasarı, göçük ve çizik tespiti |
 | **Faz 4** | Sesten Motor Arızası Tespiti | ![](https://img.shields.io/badge/Planlandı-EC4899?style=flat-square) | Spektrogram/Audio sınıflandırıcı ile zincir, enjektör ve rulman analizi |
 

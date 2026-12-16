@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    container_name: arac-ustasi-api
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      LLM_PROVIDER: ollama
+      LLM_MODEL: hf.co/AlihanCelik/arac-ustasi-ai:Q4_K_M
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_KEEP_ALIVE: 10m
+      DATABASE_PATH: /app/storage/arac_ustasi.db
+      CORS_ORIGINS: "*"
+      RATE_LIMIT_PER_MINUTE: "60"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - arac_ustasi_db:/app/storage
+    restart: unless-stopped
+
+volumes:
+  arac_ustasi_db:

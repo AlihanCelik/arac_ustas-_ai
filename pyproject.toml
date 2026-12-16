@@ -1,0 +1,10 @@
+[project]
+name = "arac-ustasi-ai"
+version = "2.0.0"
+description = "Hibrit Otomotiv Arıza Teşhis Sistemi — Fine-Tuned Qwen2.5-7B + 4 Kaynaklı Doğrulanmış RAG + FastAPI Backend"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

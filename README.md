@@ -13,7 +13,7 @@
 <br>
 
 ![](https://img.shields.io/badge/v3_Val_Loss-0.1457-10B981?style=flat-square)
-![](https://img.shields.io/badge/Canlı_Doğrulama-8%2F8_Geçti-22C55E?style=flat-square)
+![](https://img.shields.io/badge/Otomatik_Test-50%2F50_Geçti-22C55E?style=flat-square)
 ![](https://img.shields.io/badge/Motor_Verisi-30.904-0EA5E9?style=flat-square)
 ![](https://img.shields.io/badge/OBD--II-3.105_(%25100_TR)-F59E0B?style=flat-square)
 ![](https://img.shields.io/badge/TR_Servis_Bülteni-3.243-8B5CF6?style=flat-square)
@@ -21,6 +21,21 @@
 ![](https://img.shields.io/badge/Veri_Sızıntısı-0%25-22C55E?style=flat-square)
 
 </div>
+
+---
+
+## Proje Hakkında — Ne İşe Yarar?
+
+**Araç Ustası AI (Cepte Usta)**, sürücülerin araç arıza belirtilerini, **OBD-II / ELM327 arıza kodlarını** ve canlı sensör verilerini analiz ederek güvenli, doğrulanmış ve adım adım Türkçe ön teşhis sunan **uçtan uca bir yapay zeka otomotiv teşhis platformudur**.
+
+Genel amaçlı dil modelleri otomotiv alanında sıkça OBD-II kodu uydurur, benzinli veya elektrikli araca dizel (DPF) temizliği önerir, Türkiye pazarındaki LPG/ortak motor gerçeklerini karıştırır ve kritik güvenlik anlarında yanlış yönlendirme yapabilir. Bu proje, **ince ayar yapılmış açık kaynaklı bir 7B dil modelini (`Qwen2.5-7B-Instruct QLoRA`)**, **37.300+ kayıtlı Hibrit RAG bilgi bankası**, **deterministik güvenlik kuralları** ve **üretim seviyesi FastAPI arka ucu** ile birleştirerek bu halüsinasyon ve güvenlik risklerini ortadan kaldırır.
+
+### Neler Yapabilir?
+- **Acil Güvenlik Önceliği:** Fren kaybı, kırmızı yağ basıncı, kritik hararet veya kaput dumanı/yangın gibi durumlarda anında **`Acil Durum: Kırmızı · Yola Devam: Hayır`** uyarısı üretir; mobil istemcilere SSE akışında ilk token gelmeden acil durum kartını gönderir.
+- **OBD-II & ELM327 Canlı Sensör (PID) Teşhisi:** `3.105` SAE J2012 kodunun kesin İngilizce + Türkçe tanımını çıkarır, birden fazla kodda ortak kök-nedeni tespit eder (`P0171+P0300+P0420`, `P17BF+P189C` vb.) ve canlı `STFT/LTFT`, şarj voltajı, hararet, DPF mbar ve DSG hidrolik basınç değerlerini eşiklerle yorumlar.
+- **Yakıt & Araç Uyumluluk Koruması:** Benzinli araca dizel kodu (`1.4 TSI + P2002`) veya saf elektrikli (BEV) araca içten yanmalı motor kodu (`Tesla / Togg + P0171`) girildiğinde yanlış tamir önerisini bloke eder; marka, motor hacmi ve yakıt izolasyonuyla çapraz motor zehirlenmesini engeller.
+- **Türkiye Otomobil Pazarı & 2. El Kronik Rehberi:** `30.904` araç-motor kaydı, `30` ortak motor ailesi (`Mercedes A180d → Renault K9K 1.5 dCi`, `C200d → OM626/R9M`, `VW EA288`, `1.2 PureTech`, `Chery 1.6 TGDI`, `Tofaş/Klasikler` dahil) ve `90` sanayi vakasıyla doğru OEM yağ onayı, bakım aralığı ve kronik kontrol listesi sunar.
+- **Çok Turlu Sohbet & Mobil/Web API:** Belirsiz sorularda rastgele teşhis koymak yerine netleştirici takip soruları sorar; FastAPI, SSE canlı akış, dijital garaj CRUD ve SQLite (WAL) oturum hafızasıyla iOS/Android ve web uygulamalarına doğrudan bağlanır.
 
 ---
 
